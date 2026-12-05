@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HERZ · حِرز — Live feed</title>
+<meta name="description" content="Turn a photo into a sticker with your vibe. Digital stickers are always free.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='130 110 385 345'%3E%3Cpath d='M320 210C318 150 270 118 228 122C175 127 135 170 140 225C145 290 220 360 320 445C420 360 495 290 500 225C505 170 465 127 412 122C370 118 322 150 320 210Z' fill='none' stroke='%237b8a72' stroke-width='28'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Noto+Kufi+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#15152a;font-family:Outfit,"Noto Kufi Arabic",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid #6b1d3a;outline-offset:2px}
+.top{display:flex;justify-content:center;padding:20px 0 4px}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:14px 40px;border-bottom:1px solid #eceef5}
+nav{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+nav a,.login{font-size:16px;padding:10px 4px;color:#4a4f6a;cursor:pointer;background:none;border:none;font-family:inherit}
+nav a.on{color:#15152a;font-weight:600;border-bottom:2px solid #15152a}
+.lang{justify-self:end;display:flex;border:1px solid #d6d9e6;border-radius:20px;padding:3px}
+.lang button{min-width:38px;height:32px;border:none;border-radius:16px;font:inherit;font-size:14px;cursor:pointer;background:transparent;color:#4a4f6a}
+.lang button[aria-pressed=true]{background:#111;color:#fff;font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:40px 40px 64px;display:flex;flex-wrap:wrap;gap:56px;align-items:center}
+.col{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.window{width:420px;max-width:100%;height:420px;overflow:hidden}
+.reel{display:flex;flex-direction:column}
+.reel.slide{transition:transform .6s cubic-bezier(.65,0,.35,1)}
+.card{height:420px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:16px}
+.card img{max-width:100%;max-height:100%;object-fit:contain}
+.sound{font-size:15px;display:flex;align-items:center;gap:8px;padding:10px 14px;text-decoration:underline;text-underline-offset:4px}
+.intro{margin:0;font-size:19px;line-height:1.6;color:#4a4f6a;max-width:480px;white-space:pre-line}
+.cta{height:56px;border-radius:28px;background:#111;color:#fff;border:none;font:inherit;font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;padding:0 28px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:22px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.show{opacity:1}
+@media (max-width:640px){header{grid-template-columns:1fr auto;padding:12px 20px}nav{grid-column:1/-1;grid-row:2}main{padding:24px 20px 48px;gap:32px}.window,.card{height:320px}}
+@media (prefers-reduced-motion:no-preference){.beat{stroke-dasharray:1;stroke-dashoffset:1;animation:beat 1s ease-in-out .3s 1 both}@keyframes beat{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}}
+</style>
+</head>
+<body>
+<div class="top"><a href="./" aria-label="HERZ home"><svg width="64" height="57" viewBox="130 110 385 345" fill="none" stroke="#7b8a72" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M320 210C318 150 270 118 228 122C175 127 135 170 140 225C145 290 220 360 320 445C420 360 495 290 500 225C505 170 465 127 412 122C370 118 322 150 320 210Z"/><path class="beat" pathLength="1" d="M205 307H275L290 275L320 330L350 235L385 307H435"/></svg></a></div>
+<header>
+<div><button class="login soon" data-t="login">Log in</button></div>
+<nav aria-label="Main">
+<a class="on" href="./" data-t="feed">Live feed</a>
+<a href="https://storyofspace.myshopify.com" target="_blank" rel="noopener">Story of Space</a>
+<a class="soon" href="#" data-t="create">Create</a>
+</nav>
+<div class="lang" role="group" aria-label="Language"><button id="en" aria-pressed="true">EN</button><button id="ar" aria-pressed="false">ع</button></div>
+</header>
+<main>
+<div class="col">
+<div class="window" aria-label="Live feed of stickers"><div class="reel" id="reel"></div></div>
+<a class="sound" href="https://open.spotify.com/playlist/2K57uMKRo5NxNnyZwYrZ0z?si=91e8bd2e56f843ff" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span data-t="sound">Soundtrack</span></a>
+</div>
+<div class="col" style="gap:22px">
+<p class="intro" data-t="intro">Turn a photo into a sticker with your vibe.
+Digital stickers are always free.</p>
+<button class="cta soon"><span data-t="upload">Upload your sticker</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var stickers=[{src:'sticker-1.webp',alt:'Sticker: No. 1 stress deterrent'},{src:'sticker-2.webp',alt:'Sticker: panda in a supermarket'}];
+  var reel=document.getElementById('reel'),list=stickers.concat([stickers[0]]);
+  list.forEach(function(s){var d=document.createElement('div');d.className='card';var i=document.createElement('img');i.src=s.src;i.alt=s.alt;d.appendChild(i);reel.appendChild(d)});
+  var idx=0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function h(){return reel.parentElement.clientHeight}
+  setInterval(function(){
+    if(document.hidden)return;
+    idx++;reel.classList.toggle('slide',!reduce);reel.style.transform='translateY('+(-idx*h())+'px)';
+    if(idx>=stickers.length)setTimeout(function(){reel.classList.remove('slide');idx=0;reel.style.transform='translateY(0)'},reduce?0:650);
+  },2000);
+  var T={en:{feed:'Live feed',create:'Create',login:'Log in',upload:'Upload your sticker',sound:'Soundtrack',intro:'Turn a photo into a sticker with your vibe.\nDigital stickers are always free.',soon:'Coming soon'},
+         ar:{feed:'البث المباشر',create:'صمّم',login:'تسجيل الدخول',upload:'حمّل ملصقك',sound:'الموسيقى',intro:'حوّل صورتك إلى ملصق بأسلوبك.\nالملصقات الرقمية مجانية دائماً.',soon:'قريباً'}};
+  var lang='en';
+  function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+    document.getElementById('en').setAttribute('aria-pressed',l==='en');document.getElementById('ar').setAttribute('aria-pressed',l==='ar');
+    document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T[l][e.getAttribute('data-t')]})}
+  document.getElementById('en').onclick=function(){setLang('en')};
+  document.getElementById('ar').onclick=function(){setLang('ar')};
+  var toast=document.getElementById('toast'),tm;
+  document.querySelectorAll('.soon').forEach(function(e){e.addEventListener('click',function(ev){ev.preventDefault();toast.textContent=T[lang].soon;toast.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){toast.classList.remove('show')},1800)})});
+})();
+</script>
+</body>
+</html>
