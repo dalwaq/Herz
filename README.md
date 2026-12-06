@@ -1,6 +1,6 @@
 # HERZ · حِرز
 
-**A printing shop with a soundtrack.** Inspired by ōLE (only love exists).
+**A community driven printing shop with a soundtrack.** 
 
 HERZ turns a photo into a sticker in an artist's style. Digital stickers are always free. People pay for printed items, premium templates (unlocked with lollipops) and corporate orders.
 
