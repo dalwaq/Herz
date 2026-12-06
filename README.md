@@ -9,8 +9,8 @@ The name means *Herz* (heart) and *حرز* (safekeeping). The idea behind every 
 ## Founders
 
 - Dalal Alqattan (@thearchlab)
-- Khaled Al Fraih (head of all things tech)
-- Shahad Al Wadani (@wadaniart)
+- Najla Al Nafisi (@thestory.ofspace)
+
 
 ## How the business fits together
 
@@ -21,7 +21,7 @@ Printing sits at the centre. Four arms feed it, 25% each:
 | Tech | App, AI sticker generation, POS |
 | Design | Artist vibes, stickers, templates |
 | Retail | Story of Space (one-of-a-kind pieces, each with a HERZ story card) |
-| Logistics | Transcrate, DHL |
+| Logistics | TBD, DHL |
 
 Flow: Tech → Design → **Print it** (centre) ← Retail. Logistics ships pieces to Retail. Nothing is made in-house: HERZ designs, sells and manages, and partners print, make and deliver.
 
