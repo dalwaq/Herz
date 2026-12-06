@@ -1,0 +1,139 @@
+import { ConvexError, v } from "convex/values";
+import { mutation, query, type QueryCtx } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
+import { occasion, product } from "./schema";
+import { MAX_INFO, MAX_TEXT, VIBES, isFree } from "./catalog";
+import { assertGuest, guestId } from "./guest";
+
+const FEED_SIZE = 24;
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+
+async function toPublic(ctx: QueryCtx, s: Doc<"stickers">) {
+  return {
+    _id: s._id,
+    _creationTime: s._creationTime,
+    product: s.product,
+    occasion: s.occasion,
+    vibe: s.vibe,
+    text: s.text,
+    shared: s.shared,
+    saved: s.saved,
+    url: await ctx.storage.getUrl(s.photo),
+  };
+}
+
+export const generateUploadUrl = mutation({
+  args: { guestId },
+  handler: async (ctx, args) => {
+    assertGuest(args.guestId);
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
+export const create = mutation({
+  args: {
+    guestId,
+    photo: v.id("_storage"),
+    product,
+    occasion,
+    vibe: v.number(),
+    text: v.string(),
+    info: v.string(),
+  },
+  handler: async (ctx, args): Promise<Id<"stickers">> => {
+    assertGuest(args.guestId);
+    const meta = await ctx.db.system.get(args.photo);
+    if (!meta) throw new ConvexError("Photo not found. Please upload it again.");
+    if (!meta.contentType?.startsWith("image/") || meta.size > MAX_PHOTO_BYTES) {
+      await ctx.storage.delete(args.photo);
+      throw new ConvexError("Please upload a JPG, PNG or HEIC photo under 10 MB.");
+    }
+    if (!Number.isInteger(args.vibe) || args.vibe < 0 || args.vibe >= VIBES.length) {
+      throw new ConvexError("Unknown vibe.");
+    }
+    if (!isFree(args.product)) {
+      const wallet = await ctx.db
+        .query("wallets")
+        .withIndex("by_guest", (q) => q.eq("guestId", args.guestId))
+        .unique();
+      if (!wallet?.unlocked.includes(args.product)) {
+        throw new ConvexError("Unlock this template first.");
+      }
+    }
+    return await ctx.db.insert("stickers", {
+      guestId: args.guestId,
+      photo: args.photo,
+      product: args.product,
+      occasion: args.occasion,
+      vibe: args.vibe,
+      text: args.text.trim().slice(0, MAX_TEXT),
+      info: args.info.trim().slice(0, MAX_INFO),
+      saved: false,
+      shared: false,
+    });
+  },
+});
+
+/** One sticker. Shared stickers are public; unshared ones only for their maker. */
+export const get = query({
+  args: { id: v.string(), guestId },
+  handler: async (ctx, args) => {
+    const id = ctx.db.normalizeId("stickers", args.id);
+    if (!id) return null;
+    const s = await ctx.db.get(id);
+    if (!s || (!s.shared && s.guestId !== args.guestId)) return null;
+    return { ...(await toPublic(ctx, s)), mine: s.guestId === args.guestId };
+  },
+});
+
+/** The live feed: the newest stickers people shared. */
+export const feed = query({
+  args: {},
+  handler: async (ctx) => {
+    const rows = await ctx.db
+      .query("stickers")
+      .withIndex("by_shared", (q) => q.eq("shared", true))
+      .order("desc")
+      .take(FEED_SIZE);
+    return await Promise.all(rows.map((s) => toPublic(ctx, s)));
+  },
+});
+
+/** Stickers this visitor saved to their library. */
+export const mine = query({
+  args: { guestId },
+  handler: async (ctx, args) => {
+    assertGuest(args.guestId);
+    const rows = await ctx.db
+      .query("stickers")
+      .withIndex("by_guest", (q) => q.eq("guestId", args.guestId))
+      .order("desc")
+      .take(48);
+    return await Promise.all(rows.filter((s) => s.saved).map((s) => toPublic(ctx, s)));
+  },
+});
+
+async function ownSticker(ctx: QueryCtx, id: Id<"stickers">, guest: string) {
+  assertGuest(guest);
+  const s = await ctx.db.get(id);
+  if (!s || s.guestId !== guest) throw new ConvexError("Sticker not found.");
+  return s;
+}
+
+export const share = mutation({
+  args: { guestId, id: v.id("stickers") },
+  handler: async (ctx, args) => {
+    const s = await ownSticker(ctx, args.id, args.guestId);
+    if (!s.shared) await ctx.db.patch(s._id, { shared: true, sharedAt: Date.now() });
+    return null;
+  },
+});
+
+export const save = mutation({
+  args: { guestId, id: v.id("stickers") },
+  handler: async (ctx, args) => {
+    const s = await ownSticker(ctx, args.id, args.guestId);
+    if (!s.saved) await ctx.db.patch(s._id, { saved: true });
+    return null;
+  },
+});

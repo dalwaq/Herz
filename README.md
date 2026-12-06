@@ -55,11 +55,14 @@ In the phone apps, Apple and Google require their own in-app purchase system for
 ## This repo
 
 ```
-site/              The website, ready to publish
-  index.html       Home: live feed, all stickers, lollipop packs (10/20/60), Story of Space, EN/ع
-  app/             Every app and website screen from the design, English and Arabic, clickable
-  app/index.html   List of all the screens
-  app/dc-lite.js   Small script that makes the screens interactive
+src/               The website: React + TypeScript (strict), Vite, Tailwind CSS, Framer Motion
+  pages/           Home (live feed), Upload, Create, Sticker, Print, Log in, Story of Space
+  components/      Header, heart logo, lollipop sheet, sticker frame, buttons, toasts
+  i18n.tsx         English and Arabic text (Arabic switches the page to right-to-left)
+convex/            Backend on Convex: stickers and photo uploads, live feed, lollipops, print orders
+  catalog.ts       Products, lollipop packs and prices, shared by the backend and the site
+public/img/        Lollipop, stickers, Story of Space photo
+site/              The earlier static preview (still what GitHub Pages and Netlify publish)
 assets/            Lollipop, stickers, Story of Space photo
 docs/              Business plan summary and open questions
 postcards/         Postcard template and stories (see postcards/template/HANDOFF.md)
@@ -67,7 +70,23 @@ stickers/          Notes on the sticker art
 website-app/       Links to the design canvas and screenshots
 ```
 
-The site is a clickable preview. Uploads, AI generation and payments still have to be built.
+### Running the website
+
+Needs [Bun](https://bun.sh).
+
+```
+bun install
+bunx convex dev     # first time: signs in to Convex, pushes the backend, writes VITE_CONVEX_URL to .env.local
+bun run dev         # http://localhost:5173
+```
+
+`bun run typecheck` checks the site and the backend; `bun run build` writes the site to `dist/`.
+
+### What works and what doesn't yet
+
+- **Works:** uploading a photo, choosing a template, occasion, vibe and text, unlocking templates with lollipops, sharing to the live feed (updates for everyone in real time), saving to your library, placing a print order, English and Arabic.
+- **Preview only:** buying lollipops adds them without charging. Print orders are saved as *pending payment*; KNET or card payment still has to be connected.
+- **Not built yet:** sign-in (visitors are anonymous; each browser keeps its own key), AI styling of the photo (the photo is shown framed in the chosen template and vibe colour).
 
 ## Publishing the site
 

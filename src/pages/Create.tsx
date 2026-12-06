@@ -1,0 +1,187 @@
+import { AnimatePresence, motion } from "framer-motion";
+import { useMutation } from "convex/react";
+import { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
+import { MAX_INFO, MAX_TEXT, OCCASIONS, PRODUCTS, UNLOCK_COST, VIBES, isFree, type Occasion, type Product } from "../../convex/catalog";
+import { productKind, useLang } from "../i18n";
+import { useDraft } from "../lib/draft";
+import { errorMessage } from "../lib/errors";
+import { guestId } from "../lib/guest";
+import { useLollipops } from "../components/Lollipops";
+import { StickerArt } from "../components/StickerArt";
+import { useToast } from "../components/Toast";
+import { Arrow, BackButton, Button, Pill } from "../components/ui";
+
+const field = "box-border rounded-[25px] border border-[#777e6f] bg-moss px-5 text-base text-ink placeholder:text-[#5f6656]";
+
+export function Create() {
+  const { t } = useLang();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const { draft } = useDraft();
+  const { balance, unlocked, open } = useLollipops();
+  const unlock = useMutation(api.wallet.unlock);
+  const generateUploadUrl = useMutation(api.stickers.generateUploadUrl);
+  const create = useMutation(api.stickers.create);
+
+  const [product, setProduct] = useState<Product>("sticker");
+  const [occasion, setOccasion] = useState<Occasion>("justBecause");
+  const [vibe, setVibe] = useState(0);
+  const [text, setText] = useState("");
+  const [info, setInfo] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  if (!draft) return <Navigate to="/upload" replace />;
+
+  const locked = !isFree(product) && !unlocked.includes(product);
+  const enough = (balance ?? 0) >= UNLOCK_COST;
+  const kind = productKind(product);
+
+  async function onUnlock() {
+    if (!enough) return open();
+    setBusy(true);
+    try {
+      await unlock({ guestId, product });
+    } catch (err) {
+      toast(errorMessage(err, t.error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onGenerate() {
+    if (!draft) return;
+    setBusy(true);
+    try {
+      const url = await generateUploadUrl({ guestId });
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": draft.file.type || "image/heic" },
+        body: draft.file,
+      });
+      if (!res.ok) throw new Error("upload failed");
+      const { storageId } = (await res.json()) as { storageId: Id<"_storage"> };
+      const id = await create({ guestId, photo: storageId, product, occasion, vibe, text, info });
+      navigate(`/sticker/${id}`, { state: { fresh: true } });
+    } catch (err) {
+      toast(errorMessage(err, t.error));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-[1200px] px-5 pt-6 pb-12 sm:px-10">
+      <BackButton to="/upload" />
+      <div className="mt-6 flex flex-wrap items-start gap-7 sm:mt-10 sm:gap-14">
+        <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-3.5 rounded-3xl bg-white p-5 shadow-[0_6px_24px_rgba(21,21,42,0.08)]">
+          <div className="relative flex h-[380px] items-center justify-center overflow-hidden rounded-2xl bg-moss p-4">
+            <StickerArt product={product} vibe={vibe} text={text} src={draft.previewUrl} alt="" />
+            <AnimatePresence>
+              {locked && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-white/85 px-4 text-center backdrop-blur-[2px]"
+                >
+                  <motion.img
+                    src="/img/lollipop.png"
+                    alt=""
+                    className="h-24 w-auto"
+                    animate={{ rotate: [0, -8, 8, -4, 0] }}
+                    transition={{ duration: 0.9, delay: 0.15 }}
+                  />
+                  <div className="text-xl font-semibold">{t.locked}</div>
+                  <div className="text-slate">{t.unlockWith}</div>
+                  <button
+                    onClick={onUnlock}
+                    disabled={busy}
+                    className={`mt-1 h-10 rounded-full px-5 text-[15px] font-semibold disabled:opacity-50 ${enough ? "bg-black text-white" : "border-[1.5px] border-black bg-white"}`}
+                  >
+                    {enough ? t.unlock : t.getLollipops}
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-lg">{t.occasions[occasion]} · <span className="text-slate">{t.sizes[product]}</span></div>
+            <Link to="/upload" className="flex h-10 items-center rounded-full border border-field px-4 text-sm whitespace-nowrap">
+              {t.changePhoto}
+            </Link>
+          </div>
+        </div>
+
+        <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="product" className="text-lg font-semibold">{t.whatMaking}</label>
+            <div className="relative">
+              <select
+                id="product"
+                value={product}
+                onChange={(e) => setProduct(e.target.value as Product)}
+                className="h-[52px] w-full cursor-pointer appearance-none rounded-[26px] border-[1.5px] border-ink bg-white ps-5 pe-12 text-base font-medium"
+              >
+                {PRODUCTS.map((p) => (
+                  <option key={p} value={p}>{t.products[p]}</option>
+                ))}
+              </select>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="pointer-events-none absolute end-5 top-[17px]"><path d="M6 9l6 6 6-6" /></svg>
+            </div>
+          </div>
+
+          <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
+            <legend className="mb-2.5 p-0 text-lg font-semibold">{t.occasionQ}</legend>
+            <div className="flex flex-wrap gap-2">
+              {OCCASIONS.map((o) => (
+                <Pill key={o} on={o === occasion} onClick={() => setOccasion(o)}>{t.occasions[o]}</Pill>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
+            <legend className="mb-2.5 p-0 text-lg font-semibold">{t.vibeQ}</legend>
+            <div className="flex flex-wrap gap-[18px]">
+              {VIBES.map((v, i) => (
+                <button key={v.name} onClick={() => setVibe(i)} aria-pressed={i === vibe} className="flex flex-col items-center gap-1.5">
+                  <motion.span
+                    className="block size-[60px] rounded-full"
+                    style={{ background: v.color }}
+                    animate={{
+                      boxShadow: i === vibe ? "inset 0 0 0 3px #fff, 0 0 0 2px #111" : "inset 0 0 0 0 #fff, 0 0 0 1px #e2e4ee",
+                      scale: i === vibe ? 1.06 : 1,
+                    }}
+                    whileHover={{ scale: 1.1 }}
+                  />
+                  <span className="text-[13px] text-[#3a3f5c]">{v.name}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="msg" className="text-lg font-semibold">{t.textOn[kind]}</label>
+            <input id="msg" value={text} maxLength={MAX_TEXT} onChange={(e) => setText(e.target.value)} placeholder={t.textPh} className={`${field} h-[50px]`} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="info" className="text-lg font-semibold">{t.info}</label>
+            <textarea id="info" rows={3} value={info} maxLength={MAX_INFO} onChange={(e) => setInfo(e.target.value)} placeholder={t.infoPh} className={`${field} resize-y rounded-[20px] py-3.5 leading-normal`} />
+          </div>
+
+          {locked ? (
+            <Button onClick={onUnlock} disabled={busy} className="w-full !bg-wine">
+              <img src="/img/lollipop.png" alt="" className="h-[26px] w-auto" />
+              {enough ? t.unlockFor : t.getLollipops}
+            </Button>
+          ) : (
+            <Button onClick={onGenerate} disabled={busy} className="w-full">
+              {busy ? t.making : t.cta[kind]} {!busy && <Arrow />}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

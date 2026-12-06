@@ -1,0 +1,58 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+export const product = v.union(
+  v.literal("sticker"),
+  v.literal("pc-a6"),
+  v.literal("pc-5x7"),
+  v.literal("env-c6"),
+  v.literal("env-a7"),
+);
+
+export const paper = v.union(v.literal("sticker"), v.literal("normal"), v.literal("cardstock"));
+
+export const occasion = v.union(
+  v.literal("justBecause"),
+  v.literal("eid"),
+  v.literal("ramadan"),
+  v.literal("gergean"),
+  v.literal("birthday"),
+  v.literal("thankYou"),
+);
+
+export default defineSchema({
+  // A sticker (or postcard / envelope) made from one uploaded photo.
+  stickers: defineTable({
+    guestId: v.string(),
+    photo: v.id("_storage"),
+    product,
+    occasion,
+    vibe: v.number(),
+    text: v.string(),
+    info: v.string(),
+    saved: v.boolean(),
+    shared: v.boolean(),
+    sharedAt: v.optional(v.number()),
+  })
+    .index("by_guest", ["guestId"])
+    .index("by_shared", ["shared", "sharedAt"]),
+
+  // Lollipop balance and unlocked templates for one visitor.
+  wallets: defineTable({
+    guestId: v.string(),
+    balance: v.number(),
+    unlocked: v.array(product),
+  }).index("by_guest", ["guestId"]),
+
+  // A print order. Payment (KNET or card) is not connected yet.
+  orders: defineTable({
+    guestId: v.string(),
+    stickerId: v.id("stickers"),
+    quantity: v.number(),
+    paper,
+    totalFils: v.number(),
+    name: v.string(),
+    phone: v.string(),
+    status: v.literal("pending_payment"),
+  }).index("by_guest", ["guestId"]),
+});

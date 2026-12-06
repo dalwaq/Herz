@@ -1,0 +1,296 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { Occasion, Paper, Product } from "../convex/catalog";
+
+const en = {
+  note: "Preview. Payments and sign-in aren't live yet.",
+  home: "HERZ home",
+  feed: "Live feed",
+  story: "Story of Space",
+  create: "Create",
+  login: "Log in",
+  language: "Language",
+  yourLollipops: "Your lollipops",
+  back: "Back",
+  sound: "Soundtrack",
+  intro: "Turn a photo into a sticker with your vibe.\nDigital stickers are always free.",
+  upload: "Upload your sticker",
+  liveFeedLabel: "Live feed of stickers",
+  allTitle: "All stickers",
+  allSub: "Every sticker shared to the live feed, updating as people share.",
+  libraryTitle: "Your library",
+  librarySub: "Stickers you saved on this device.",
+  lolliTitle: "Lollipops",
+  lolliSub: "Lollipops unlock premium templates like postcards and envelopes.",
+  rule1: "The circle sticker template is always free.",
+  rule2: "Every other template costs 5 lollipops.",
+  lollipops: "lollipops",
+  popular: "Most popular",
+  buy: "Buy",
+  kd: "KD",
+  payNote: "Pay with KNET or card.",
+  previewPay: "Preview: lollipops are added without a charge.",
+  getLollipops: "Get lollipops",
+  sheetBody: "Lollipops unlock every template. The circle sticker is always free.",
+  youHave: (n: number) => `You have ${n} lollipops`,
+  added: (n: number) => `${n} lollipops added`,
+  close: "Close",
+  sosSub: "One-of-a-kind pieces, each with a HERZ story card.",
+  sosLink: "Visit the shop",
+  sosHero: "A table set with flowers, fruit and glassware",
+  sosIntro: "Search through our curated selection of products to help you create the story of your space.",
+  shopNow: "Shop now",
+  popularCollection: "Popular collection",
+  addStoryCard: "Add a story card",
+  footer: "HERZ · حِرز",
+  // upload
+  uploadTitle: "Upload your photo",
+  uploadSub: "Pick a photo to turn into a sticker. We only use the photo you choose.",
+  dropHere: "Drag a photo here, or click to browse",
+  fileTypes: "JPG, PNG or HEIC, up to 10 MB",
+  badFile: "Please choose a JPG, PNG or HEIC photo under 10 MB.",
+  continue: "Continue",
+  choose: "Choose another photo",
+  // create
+  whatMaking: "What are you making?",
+  occasionQ: "What's the occasion?",
+  vibeQ: "Pick a vibe:",
+  textOn: { sticker: "Text on sticker:", postcard: "Text on postcard:", envelope: "Text on envelope:" },
+  textPh: "Enter text here...",
+  info: "Additional information",
+  infoPh: "Enter text here, describe the situation...",
+  changePhoto: "Change photo",
+  locked: "This template is locked",
+  unlockWith: "Unlock it with 5 lollipops",
+  unlock: "Unlock",
+  unlockFor: "Unlock for 5 lollipops",
+  cta: { sticker: "Generate my sticker", postcard: "Make my postcard", envelope: "Make my envelope" },
+  making: "Making it...",
+  products: {
+    sticker: "Sticker (digital, free)",
+    "pc-a6": "Postcard · A6 (148 × 105 mm) — 5 lollipops",
+    "pc-5x7": "Postcard · 5 × 7 in — 5 lollipops",
+    "env-c6": "Envelope · C6 (162 × 114 mm) — 5 lollipops",
+    "env-a7": "Envelope · A7 (5¼ × 7¼ in) — 5 lollipops",
+  } satisfies Record<Product, string>,
+  sizes: {
+    sticker: "Sticker",
+    "pc-a6": "A6 · 148 × 105 mm",
+    "pc-5x7": "5 × 7 in",
+    "env-c6": "C6 · 162 × 114 mm",
+    "env-a7": "A7 · 5¼ × 7¼ in",
+  } satisfies Record<Product, string>,
+  occasions: {
+    justBecause: "Just because",
+    eid: "Eid",
+    ramadan: "Ramadan",
+    gergean: "Gergean",
+    birthday: "Birthday",
+    thankYou: "Thank you",
+  } satisfies Record<Occasion, string>,
+  // result
+  resultTitle: "Your sticker",
+  resultSub: "Ready to save, share or print.",
+  aiSoon: "AI styling in your vibe is coming soon. For now your photo is framed in your template.",
+  save: "Save to library",
+  saved: "Saved to your library",
+  share: "Share to live feed",
+  shared: "Shared to the live feed",
+  print: "Print",
+  notFound: "We couldn't find this sticker.",
+  startOver: "Make a new sticker",
+  // print
+  printTitle: "Print your sticker",
+  quantity: "Quantity",
+  fewer: "Fewer",
+  more: "More",
+  paperType: "Paper type",
+  papers: { sticker: "Sticker", normal: "Normal", cardstock: "Cardstock" } satisfies Record<Paper, string>,
+  total: "Total price",
+  name: "Name",
+  namePh: "Your name",
+  phone: "Phone number",
+  checkout: "Place order",
+  placing: "Placing order...",
+  orderTitle: "Order received",
+  orderBody: "Online payment isn't connected yet. We'll message you on this number to arrange payment and delivery.",
+  orderNo: "Order",
+  // login
+  welcomeBack: "Welcome back",
+  createAccount: "Create your HERZ account",
+  loginSub: "Save your stickers, share to the live feed and track your orders.",
+  signup: "Sign up",
+  apple: "Continue with Apple",
+  google: "Continue with Google",
+  orPhone: "or with your phone",
+  codeNote: "We'll send a code by SMS or WhatsApp.",
+  sendCode: "Send code",
+  guest: "Continue as guest",
+  soon: "Coming soon",
+  error: "Something went wrong. Please try again.",
+  loading: "Loading...",
+  noConvex: "The backend isn't connected yet. Set VITE_CONVEX_URL and reload.",
+};
+
+type Dict = typeof en;
+
+const ar: Dict = {
+  note: "نسخة تجريبية. الدفع وتسجيل الدخول غير مفعّلين بعد.",
+  home: "الصفحة الرئيسية",
+  feed: "البث المباشر",
+  story: "Story of Space",
+  create: "صمّم",
+  login: "تسجيل الدخول",
+  language: "اللغة",
+  yourLollipops: "مصاصاتك",
+  back: "رجوع",
+  sound: "الموسيقى",
+  intro: "حوّل صورتك إلى ملصق بأسلوبك.\nالملصقات الرقمية مجانية دائماً.",
+  upload: "حمّل ملصقك",
+  liveFeedLabel: "بث مباشر للملصقات",
+  allTitle: "كل الملصقات",
+  allSub: "كل ملصق تمت مشاركته في البث المباشر، يتحدث فوراً.",
+  libraryTitle: "مكتبتك",
+  librarySub: "الملصقات التي حفظتها على هذا الجهاز.",
+  lolliTitle: "المصّاصات",
+  lolliSub: "المصّاصات تفتح القوالب المميزة مثل البطاقات البريدية والأظرف.",
+  rule1: "قالب الملصق الدائري مجاني دائماً.",
+  rule2: "كل قالب آخر بـ ٥ مصّاصات.",
+  lollipops: "مصّاصة",
+  popular: "الأكثر طلباً",
+  buy: "شراء",
+  kd: "د.ك",
+  payNote: "الدفع عبر كي نت أو البطاقة.",
+  previewPay: "نسخة تجريبية: تُضاف المصّاصات بدون دفع.",
+  getLollipops: "احصل على مصاصات",
+  sheetBody: "المصاصات تفتح كل القوالب. الملصق الدائري مجاني دائماً.",
+  youHave: (n: number) => `لديك ${n} مصّاصة`,
+  added: (n: number) => `أُضيفت ${n} مصّاصة`,
+  close: "إغلاق",
+  sosSub: "قطع فريدة، كل قطعة مع بطاقة قصة من حِرز.",
+  sosLink: "زوروا المتجر",
+  sosHero: "قطع مختارة على طاولة",
+  sosIntro: "تصفّح مجموعتنا المختارة من القطع لتصنع قصة مساحتك.",
+  shopNow: "تسوّق الآن",
+  popularCollection: "المجموعة الأكثر طلباً",
+  addStoryCard: "أضف بطاقة قصة",
+  footer: "HERZ · حِرز",
+  uploadTitle: "حمّل صورتك",
+  uploadSub: "اختر صورة لتحويلها إلى ملصق. نستخدم فقط الصورة التي تختارها.",
+  dropHere: "اسحب صورة إلى هنا، أو اضغط للتصفح",
+  fileTypes: "JPG أو PNG أو HEIC، حتى ١٠ ميغابايت",
+  badFile: "اختر صورة JPG أو PNG أو HEIC أصغر من ١٠ ميغابايت.",
+  continue: "متابعة",
+  choose: "اختر صورة أخرى",
+  whatMaking: "ماذا تصنع؟",
+  occasionQ: "ما المناسبة؟",
+  vibeQ: "اختر الطابع:",
+  textOn: { sticker: "النص على الملصق:", postcard: "النص على البطاقة:", envelope: "النص على الظرف:" },
+  textPh: "اكتب النص هنا...",
+  info: "معلومات إضافية",
+  infoPh: "اكتب هنا، صِف الموقف...",
+  changePhoto: "تغيير الصورة",
+  locked: "هذا القالب مقفل",
+  unlockWith: "افتحه بـ 5 مصاصات",
+  unlock: "افتح القالب",
+  unlockFor: "افتح بـ 5 مصاصات",
+  cta: { sticker: "اصنع ملصقي", postcard: "اصنع بطاقتي", envelope: "اصنع ظرفي" },
+  making: "جارٍ التحضير...",
+  products: {
+    sticker: "ملصق (رقمي، مجاني)",
+    "pc-a6": "بطاقة بريدية · A6 (148 × 105 مم) — 5 مصاصات",
+    "pc-5x7": "بطاقة بريدية · 5 × 7 إنش — 5 مصاصات",
+    "env-c6": "ظرف · C6 (162 × 114 مم) — 5 مصاصات",
+    "env-a7": "ظرف · A7 (5¼ × 7¼ إنش) — 5 مصاصات",
+  },
+  sizes: {
+    sticker: "ملصق",
+    "pc-a6": "A6 · 148 × 105 مم",
+    "pc-5x7": "5 × 7 إنش",
+    "env-c6": "C6 · 162 × 114 مم",
+    "env-a7": "A7 · 5¼ × 7¼ إنش",
+  },
+  occasions: {
+    justBecause: "بدون مناسبة",
+    eid: "عيد",
+    ramadan: "رمضان",
+    gergean: "قرقيعان",
+    birthday: "عيد ميلاد",
+    thankYou: "شكراً",
+  },
+  resultTitle: "ملصقك الجاهز",
+  resultSub: "جاهز للحفظ أو المشاركة أو الطباعة.",
+  aiSoon: "التصميم بالذكاء الاصطناعي بطابعك قادم قريباً. حالياً تظهر صورتك داخل القالب.",
+  save: "حفظ في المكتبة",
+  saved: "حُفظ في مكتبتك",
+  share: "مشاركة في البث المباشر",
+  shared: "تمت المشاركة في البث المباشر",
+  print: "طباعة",
+  notFound: "لم نجد هذا الملصق.",
+  startOver: "اصنع ملصقاً جديداً",
+  printTitle: "اطبع ملصقك",
+  quantity: "الكمية",
+  fewer: "أقل",
+  more: "أكثر",
+  paperType: "نوع الورق",
+  papers: { sticker: "ملصق", normal: "عادي", cardstock: "ورق مقوّى" },
+  total: "السعر الإجمالي",
+  name: "الاسم",
+  namePh: "اسمك",
+  phone: "رقم الهاتف",
+  checkout: "إتمام الطلب",
+  placing: "جارٍ إرسال الطلب...",
+  orderTitle: "وصلنا طلبك",
+  orderBody: "الدفع الإلكتروني غير مفعّل بعد. سنراسلك على هذا الرقم لترتيب الدفع والتوصيل.",
+  orderNo: "الطلب",
+  welcomeBack: "أهلاً بعودتك",
+  createAccount: "أنشئ حسابك في حِرز",
+  loginSub: "احفظ ملصقاتك، شاركها في البث المباشر، وتابع طلباتك.",
+  signup: "إنشاء حساب",
+  apple: "المتابعة باستخدام Apple",
+  google: "المتابعة باستخدام Google",
+  orPhone: "أو برقم هاتفك",
+  codeNote: "سنرسل لك رمزاً عبر رسالة نصية أو واتساب.",
+  sendCode: "أرسل الرمز",
+  guest: "المتابعة كضيف",
+  soon: "قريباً",
+  error: "حدث خطأ. حاول مرة أخرى.",
+  loading: "جارٍ التحميل...",
+  noConvex: "الخادم غير متصل بعد. أضف VITE_CONVEX_URL ثم أعد التحميل.",
+};
+
+export type Lang = "en" | "ar";
+const DICTS: Record<Lang, Dict> = { en, ar };
+const KEY = "herz.lang";
+
+type Ctx = { lang: Lang; t: Dict; setLang: (l: Lang) => void };
+const LangContext = createContext<Ctx | null>(null);
+
+function initialLang(): Lang {
+  const saved = localStorage.getItem(KEY);
+  return saved === "ar" ? "ar" : "en";
+}
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(initialLang);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  }, [lang]);
+  const setLang = useCallback((l: Lang) => {
+    localStorage.setItem(KEY, l);
+    setLangState(l);
+  }, []);
+  const value = useMemo(() => ({ lang, t: DICTS[lang], setLang }), [lang, setLang]);
+  return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
+}
+
+export function useLang(): Ctx {
+  const ctx = useContext(LangContext);
+  if (!ctx) throw new Error("useLang must be used inside LangProvider");
+  return ctx;
+}
+
+export function productKind(p: Product): "sticker" | "postcard" | "envelope" {
+  if (p === "sticker") return "sticker";
+  return p.startsWith("pc-") ? "postcard" : "envelope";
+}

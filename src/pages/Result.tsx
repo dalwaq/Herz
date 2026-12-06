@@ -1,0 +1,88 @@
+import { motion } from "framer-motion";
+import { useMutation, useQuery } from "convex/react";
+import { useEffect, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
+import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
+import { useLang } from "../i18n";
+import { useDraft } from "../lib/draft";
+import { errorMessage } from "../lib/errors";
+import { guestId } from "../lib/guest";
+import { StickerArt } from "../components/StickerArt";
+import { useToast } from "../components/Toast";
+import { Arrow, BackButton, Button, ButtonLink } from "../components/ui";
+
+export function Result() {
+  const { id = "" } = useParams();
+  const { t } = useLang();
+  const toast = useToast();
+  const sticker = useQuery(api.stickers.get, { id, guestId });
+  const save = useMutation(api.stickers.save);
+  const share = useMutation(api.stickers.share);
+  const [busy, setBusy] = useState(false);
+  const { setFile } = useDraft();
+  const fresh = (useLocation().state as { fresh?: boolean } | null)?.fresh === true;
+
+  // The photo is uploaded now; clear the draft so the next upload starts empty.
+  useEffect(() => {
+    if (fresh) setFile(null);
+  }, [fresh, setFile]);
+
+  if (sticker === undefined) return <p className="p-10 text-center text-slate">{t.loading}</p>;
+  if (sticker === null) {
+    return (
+      <div className="flex flex-col items-center gap-5 p-10 text-center">
+        <p className="text-lg">{t.notFound}</p>
+        <ButtonLink to="/upload">{t.startOver}</ButtonLink>
+      </div>
+    );
+  }
+
+  async function run(fn: typeof save, done: string) {
+    setBusy(true);
+    try {
+      await fn({ guestId, id: id as Id<"stickers"> });
+      toast(done);
+    } catch (err) {
+      toast(errorMessage(err, t.error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const alt = sticker.text || t.occasions[sticker.occasion];
+  return (
+    <div className="mx-auto max-w-[1200px] px-5 pt-6 pb-12 sm:px-10">
+      <BackButton to="/" />
+      <div className="mt-6 flex flex-wrap items-center gap-10 sm:mt-10 sm:gap-14">
+        <div className="flex min-w-0 flex-[1_1_420px] justify-center rounded-3xl bg-moss p-8">
+          <motion.div initial={{ scale: 0.6, rotate: -8, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 200, damping: 16 }}>
+            <StickerArt product={sticker.product} vibe={sticker.vibe} text={sticker.text} src={sticker.url} alt={alt} scale={1.25} />
+          </motion.div>
+        </div>
+        <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
+          <h1 className="m-0 text-[28px] font-semibold sm:text-4xl">{t.resultTitle}</h1>
+          <p className="m-0 text-[17px] text-slate">{t.resultSub}</p>
+          <p className="m-0 rounded-2xl bg-[#fbf3f6] px-4 py-3 text-sm leading-relaxed text-[#5a3344]">{t.aiSoon}</p>
+          {sticker.mine ? (
+            <div className="mt-2 flex flex-col gap-3">
+              <Button variant="secondary" disabled={busy || sticker.saved} onClick={() => run(save, t.saved)}>
+                {sticker.saved ? `✓ ${t.saved}` : t.save}
+              </Button>
+              <Button variant="secondary" disabled={busy || sticker.shared} onClick={() => run(share, t.shared)}>
+                {sticker.shared ? `✓ ${t.shared}` : t.share}
+              </Button>
+              <ButtonLink to={`/print/${sticker._id}`}>
+                {t.print} <Arrow />
+              </ButtonLink>
+            </div>
+          ) : (
+            <ButtonLink to="/upload" className="mt-2">
+              {t.upload} <Arrow />
+            </ButtonLink>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

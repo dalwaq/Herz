@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sage: #7b8a72;
+  --color-wine: #6b1d3a;
+  --color-ink: #15152a;
+  --color-slate: #4a4f6a;
+  --color-line: #eceef5;
+  --color-field: #d6d9e6;
+  --color-moss: #eef0eb;
+  --font-sans: Outfit, "Noto Kufi Arabic", system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html:lang(ar) {
+    --font-sans: "Noto Kufi Arabic", Outfit, system-ui, sans-serif;
+  }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+  button,
+  select,
+  label[for] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  label:has(+ input:focus-visible),
+  input.sr-only:focus-visible + label {
+    outline: 2px solid var(--color-wine);
+    outline-offset: 2px;
+  }
+}
