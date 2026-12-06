@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>HERZ welcome</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@700&amp;family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Madani';src:local('Madani Arabic');font-display:swap}
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.9}
+a:focus-visible,button:focus-visible{outline:2px solid #6b1d3a;outline-offset:2px}
+</style>
+<link rel="stylesheet" href="screens.css">
+</head>
+<body>
+<a class="dc-back" href="index.html">All screens</a>
+<div id="dc-root"></div>
+<template id="dc-tpl">
+<div dir="rtl" lang="ar" style="width: 390px; height: 844px; box-sizing: border-box; font-family: Madani, 'Noto Kufi Arabic', Outfit, system-ui, sans-serif; color: #15152a; background: #ffffff; display: flex; flex-direction: column; align-items: center; padding: 64px 24px 48px; gap: 28px">
+<svg width="100" height="90" viewBox="130 110 385 345" fill="none" stroke="#7b8a72" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M320 210C318 150 270 118 228 122C175 127 135 170 140 225C145 290 220 360 320 445C420 360 495 290 500 225C505 170 465 127 412 122C370 118 322 150 320 210Z"/><path d="M205 307H275L290 275L320 330L350 235L385 307H435"/></svg>
+<div aria-label="بث مباشر للملصقات" style="width: 300px; height: 300px; overflow: hidden; position: relative; flex-shrink: 0">
+<div style="{{reelStyle}}">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+<div style="width: 300px; height: 300px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 14px; box-sizing: border-box">
+<img src="{{c.src}}" alt="{{c.alt}}" style="max-width: 100%; max-height: 100%; object-fit: contain">
+</div>
+</sc-for>
+</div>
+</div>
+<div style="font-size: 13px; color: #8a8a8a; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #d4537e"></span>البث المباشر</div>
+<a href="ArPhotos.html" style="height: 50px; border-radius: 25px; background: #111111; color: #ffffff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 0 28px">حمّل ملصقك</a>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+<div style="font-family: 'Noto Kufi Arabic', sans-serif; font-weight: 700; font-size: 26px; color: #4a4a5a; line-height: 1.1">حِرز</div>
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 1px; color: #4a4a5a">HERZ</div>
+</div>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.timer = setInterval(() => {
+      const n = this.stickers().length;
+      const idx = ((this.state && this.state.idx) || 0) + 1;
+      this.setState({ idx, slide: !this.reduce });
+      if (idx >= n) {
+        this.reset = setTimeout(() => this.setState({ idx: 0, slide: false }), this.reduce ? 0 : 650);
+      }
+    }, 2000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.reset); }
+  stickers() {
+    return [
+      { src: 'img/sticker-stress-deterrent.png', alt: 'ملصق: الرادع الأول للتوتر' },
+      { src: 'img/sticker-panda.png', alt: 'ملصق: باندا في السوبرماركت' }
+    ];
+  }
+  renderVals() {
+    const s = this.state || {};
+    const list = this.stickers();
+    const idx = s.idx || 0;
+    return {
+      cards: list.concat([list[0]]),
+      reelStyle: 'display:flex;flex-direction:column;transform:translateY(' + (-idx * 300) + 'px);' + (s.slide ? 'transition:transform .6s cubic-bezier(.65,0,.35,1)' : '')
+    };
+  }
+}
+</script>
+<script src="dc-lite.js"></script>
+</body>
+</html>

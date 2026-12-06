@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose a photo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@700&amp;family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.9}
+a:focus-visible,button:focus-visible{outline:2px solid #6b1d3a;outline-offset:2px}
+</style>
+<link rel="stylesheet" href="screens.css">
+</head>
+<body>
+<a class="dc-back" href="index.html">All screens</a>
+<div id="dc-root"></div>
+<template id="dc-tpl">
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: Outfit, system-ui, sans-serif; color: #15152a; background: #ffffff; position: relative; display: flex; flex-direction: column; padding: 16px 16px 24px; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 48px">
+<a href="Welcome.html" style="font-size: 16px; color: #6b1d3a; padding: 10px 4px">Cancel</a>
+<div style="font-size: 17px; font-weight: 600">Recents</div>
+<div style="width: 52px"></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
+<a href="Main.html" aria-label="{{t.label}}" style="{{t.style}}"></a>
+</sc-for>
+</div>
+<div style="font-size: 13px; color: #5a6080; text-align: center">Tap a photo to use it</div>
+<sc-if value="{{asking}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(20,20,30,0.45); display: flex; align-items: center; justify-content: center">
+<div role="dialog" aria-label="Photo access" style="width: 290px; background: #ffffff; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; text-align: center">
+<div style="padding: 22px 20px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 17px; font-weight: 600">Allow HERZ to access your photos?</div>
+<div style="font-size: 14px; color: #4a4f6a; line-height: 1.4">Pick a photo from your album to turn into a sticker. We only use the photo you choose.</div>
+</div>
+<button onClick="{{allow}}" style="height: 50px; border: none; border-top: 1px solid #e3e5ee; background: #ffffff; font-family: Outfit, system-ui, sans-serif; font-size: 16px; font-weight: 600; color: #6b1d3a; cursor: pointer">Allow access to photos</button>
+<a href="Welcome.html" style="height: 50px; border-top: 1px solid #e3e5ee; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #15152a">Not now</a>
+</div>
+</div>
+</sc-if>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const imgs = ['img/sticker-panda-round.png', 'img/sticker-kdd-round.png', 'img/story-of-space-hero.png'];
+    const fills = ['#cfe3f3', '#ecd6a8', '#ebb6cf', '#b9e3cf', '#d7d2ea', '#f2c9a8', '#c8d8c0', '#e8e1d4', '#bcd3e8'];
+    const tiles = [];
+    for (let i = 0; i < 15; i++) {
+      const img = i < 3 ? imgs[i] : null;
+      tiles.push({
+        label: 'Photo ' + (i + 1),
+        style: 'display:block;aspect-ratio:1/1;border-radius:4px;' + (img ? 'background:#f4f4f4 url(' + img + ') center/cover no-repeat' : 'background:' + fills[i % fills.length])
+      });
+    }
+    return { tiles, asking: !s.allowed, allow: () => this.setState({ allowed: true }) };
+  }
+}
+</script>
+<script src="dc-lite.js"></script>
+</body>
+</html>

@@ -10,16 +10,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Noto+Kufi+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#fff;color:#15152a;font-family:Outfit,"Noto Kufi Arabic",system-ui,sans-serif}
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#15152a;font-family:Outfit,"Noto Kufi Arabic",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid #6b1d3a;outline-offset:2px}
+.note{background:#7b8a72;color:#fff;text-align:center;font-size:13px;padding:6px 12px}
 .top{display:flex;justify-content:center;padding:20px 0 4px}
 header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:14px 40px;border-bottom:1px solid #eceef5}
 nav{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
 nav a,.login{font-size:16px;padding:10px 4px;color:#4a4f6a;cursor:pointer;background:none;border:none;font-family:inherit}
 nav a.on{color:#15152a;font-weight:600;border-bottom:2px solid #15152a}
-.lang{justify-self:end;display:flex;border:1px solid #d6d9e6;border-radius:20px;padding:3px}
+.right{justify-self:end;display:flex;align-items:center;gap:12px}
+.bal{display:flex;align-items:center;gap:4px;height:40px;padding:0 12px 0 6px;border:1px solid #d6d9e6;border-radius:20px;font-weight:600;font-size:16px}
+.bal img{height:30px}
+.lang{display:flex;border:1px solid #d6d9e6;border-radius:20px;padding:3px}
 .lang button{min-width:38px;height:32px;border:none;border-radius:16px;font:inherit;font-size:14px;cursor:pointer;background:transparent;color:#4a4f6a}
 .lang button[aria-pressed=true]{background:#111;color:#fff;font-weight:600}
 main{max-width:1200px;margin:0 auto;padding:40px 40px 64px;display:flex;flex-wrap:wrap;gap:56px;align-items:center}
@@ -32,22 +37,47 @@ main{max-width:1200px;margin:0 auto;padding:40px 40px 64px;display:flex;flex-wra
 .sound{font-size:15px;display:flex;align-items:center;gap:8px;padding:10px 14px;text-decoration:underline;text-underline-offset:4px}
 .intro{margin:0;font-size:19px;line-height:1.6;color:#4a4f6a;max-width:480px;white-space:pre-line}
 .cta{height:56px;border-radius:28px;background:#111;color:#fff;border:none;font:inherit;font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;padding:0 28px}
+section{max-width:1200px;margin:0 auto;padding:48px 40px;border-top:1px solid #eceef5}
+h2{font-size:32px;line-height:1.1;margin:0 0 8px;font-weight:600}
+.sub{color:#4a4f6a;margin:0 0 28px;font-size:17px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px}
+.grid figure{margin:0;text-align:center}
+.grid img{width:100%;aspect-ratio:1;object-fit:contain}
+.grid figcaption{font-size:15px;color:#4a4f6a;margin-top:8px}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.pack{border:1px solid #d6d9e6;border-radius:20px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative}
+.pack.pop{border:2px solid #6b1d3a}
+.pack .tag{position:absolute;top:-12px;background:#6b1d3a;color:#fff;font-size:13px;padding:3px 12px;border-radius:12px}
+.pops{display:flex;height:96px;align-items:flex-end}
+.pops img{height:96px;margin-inline:-14px}
+.pack b{font-size:22px}
+.price{font-size:17px;color:#4a4f6a;white-space:nowrap}
+.pack button{margin-top:6px;height:44px;border-radius:22px;border:1px solid #111;background:#fff;font:inherit;font-size:15px;padding:0 22px;cursor:pointer}
+.rules{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:8px;color:#4a4f6a;font-size:16px}
+.hero{width:100%;border-radius:20px;display:block}
+.sos{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-top:18px}
+.sos a,.screens a{text-decoration:underline;text-underline-offset:4px}
+.screens{display:flex;flex-wrap:wrap;gap:16px 28px;font-size:17px}
+footer{text-align:center;color:#8a8ea6;font-size:13px;padding:32px 20px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:22px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s}
 .toast.show{opacity:1}
-@media (max-width:640px){header{grid-template-columns:1fr auto;padding:12px 20px}nav{grid-column:1/-1;grid-row:2}main{padding:24px 20px 48px;gap:32px}.window,.card{height:320px}}
+@media (max-width:640px){header{grid-template-columns:1fr auto;padding:12px 20px}nav{grid-column:1/-1;grid-row:2;gap:18px}main{padding:24px 20px 48px;gap:32px}.window,.card{height:320px}section{padding:36px 20px}h2{font-size:28px}}
 @media (prefers-reduced-motion:no-preference){.beat{stroke-dasharray:1;stroke-dashoffset:1;animation:beat 1s ease-in-out .3s 1 both}@keyframes beat{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}}
 </style>
 </head>
 <body>
+<div class="note" data-t="note">Preview. Payments and uploads aren't live yet.</div>
 <div class="top"><a href="./" aria-label="HERZ home"><svg width="64" height="57" viewBox="130 110 385 345" fill="none" stroke="#7b8a72" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M320 210C318 150 270 118 228 122C175 127 135 170 140 225C145 290 220 360 320 445C420 360 495 290 500 225C505 170 465 127 412 122C370 118 322 150 320 210Z"/><path class="beat" pathLength="1" d="M205 307H275L290 275L320 330L350 235L385 307H435"/></svg></a></div>
 <header>
-<div><button class="login soon" data-t="login">Log in</button></div>
+<div><a class="login" href="app/WebLogin.html" data-en="app/WebLogin.html" data-ar="app/ArWebLogin.html" data-t="login">Log in</a></div>
 <nav aria-label="Main">
-<a class="on" href="./" data-t="feed">Live feed</a>
-<a href="https://storyofspace.myshopify.com" target="_blank" rel="noopener">Story of Space</a>
-<a class="soon" href="#" data-t="create">Create</a>
+<a class="on" href="#stickers" data-t="feed">Live feed</a>
+<a href="#lollipops" data-t="lolli">Lollipops</a>
+<a href="#story">Story of Space</a>
+<a href="app/WebCreate.html" data-en="app/WebCreate.html" data-ar="app/ArWebCreate.html" data-t="create">Create</a>
+<a href="app/index.html" data-t="app">App</a>
 </nav>
-<div class="lang" role="group" aria-label="Language"><button id="en" aria-pressed="true">EN</button><button id="ar" aria-pressed="false">ع</button></div>
+<div class="right"><a class="bal" href="#lollipops" aria-label="Your lollipops: 0"><img src="lollipop.png" alt=""><span>0</span></a><div class="lang" role="group" aria-label="Language"><button id="en" aria-pressed="true">EN</button><button id="ar" aria-pressed="false">ع</button></div></div>
 </header>
 <main>
 <div class="col">
@@ -57,33 +87,78 @@ main{max-width:1200px;margin:0 auto;padding:40px 40px 64px;display:flex;flex-wra
 <div class="col" style="gap:22px">
 <p class="intro" data-t="intro">Turn a photo into a sticker with your vibe.
 Digital stickers are always free.</p>
-<button class="cta soon"><span data-t="upload">Upload your sticker</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+<a class="cta" href="app/WebPhotos.html" data-en="app/WebPhotos.html" data-ar="app/ArWebPhotos.html"><span data-t="upload">Upload your sticker</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>
 </main>
+
+<section id="stickers">
+<h2 data-t="allTitle">All stickers</h2>
+<p class="sub" data-t="allSub">Every sticker made so far.</p>
+<div class="grid" id="grid"></div>
+</section>
+
+<section id="lollipops">
+<h2 data-t="lolliTitle">Lollipops</h2>
+<p class="sub" data-t="lolliSub">Lollipops unlock premium templates like postcards and envelopes.</p>
+<div class="packs" id="packs"></div>
+<ul class="rules">
+<li data-t="rule1">The circle sticker template is always free.</li>
+<li data-t="rule2">Every other template costs 5 lollipops.</li>
+</ul>
+</section>
+
+<section id="story">
+<h2>Story of Space</h2>
+<p class="sub" data-t="sosSub">One-of-a-kind pieces, each with a HERZ story card.</p>
+<img class="hero" src="story-of-space-hero.png" alt="A table set with flowers, fruit and glassware">
+<div class="sos"><span></span><a href="https://storyofspace.myshopify.com" target="_blank" rel="noopener" data-t="sosLink">Visit the shop</a></div>
+</section>
+
+<section id="app">
+<h2 data-t="appTitle">The HERZ app</h2>
+<p class="sub" data-t="appSub">Click through every screen of the app and the website, in English and Arabic.</p>
+<div class="screens">
+<a href="app/Splash.html" data-t="appEn">App screens (English)</a>
+<a href="app/ArWelcome.html" data-t="appAr">App screens (Arabic)</a>
+<a href="app/index.html" data-t="appAll">All screens</a>
+</div>
+</section>
+
+<footer>HERZ · حِرز</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-(function(){
-  var stickers=[{src:'sticker-1.webp',alt:'Sticker: No. 1 stress deterrent'},{src:'sticker-2.webp',alt:'Sticker: panda in a supermarket'}];
-  var reel=document.getElementById('reel'),list=stickers.concat([stickers[0]]);
-  list.forEach(function(s){var d=document.createElement('div');d.className='card';var i=document.createElement('img');i.src=s.src;i.alt=s.alt;d.appendChild(i);reel.appendChild(d)});
-  var idx=0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function h(){return reel.parentElement.clientHeight}
-  setInterval(function(){
+{
+  const stickers=[{src:'sticker-1.webp',alt:'Sticker: No. 1 stress deterrent',en:'No. 1 stress deterrent',ar:'رقم ١ لتخفيف التوتر'},{src:'sticker-2.webp',alt:'Sticker: panda in a supermarket',en:'Panda in a supermarket',ar:'باندا في السوبرماركت'}];
+  const packs=[{n:10,p:'1.110 KD',c:1},{n:20,p:'2.110 KD',c:2,pop:true},{n:60,p:'6.110 KD',c:3}];
+  const reel=document.getElementById('reel'),list=stickers.concat([stickers[0]]);
+  list.forEach(s=>{const d=document.createElement('div');d.className='card';const i=document.createElement('img');i.src=s.src;i.alt=s.alt;d.appendChild(i);reel.appendChild(d)});
+  let idx=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const h=()=>reel.parentElement.clientHeight;
+  setInterval(()=>{
     if(document.hidden)return;
     idx++;reel.classList.toggle('slide',!reduce);reel.style.transform='translateY('+(-idx*h())+'px)';
-    if(idx>=stickers.length)setTimeout(function(){reel.classList.remove('slide');idx=0;reel.style.transform='translateY(0)'},reduce?0:650);
+    if(idx>=stickers.length)setTimeout(()=>{reel.classList.remove('slide');idx=0;reel.style.transform='translateY(0)'},reduce?0:650);
   },2000);
-  var T={en:{feed:'Live feed',create:'Create',login:'Log in',upload:'Upload your sticker',sound:'Soundtrack',intro:'Turn a photo into a sticker with your vibe.\nDigital stickers are always free.',soon:'Coming soon'},
-         ar:{feed:'البث المباشر',create:'صمّم',login:'تسجيل الدخول',upload:'حمّل ملصقك',sound:'الموسيقى',intro:'حوّل صورتك إلى ملصق بأسلوبك.\nالملصقات الرقمية مجانية دائماً.',soon:'قريباً'}};
-  var lang='en';
+  const T={en:{note:"Preview. Payments and uploads aren't live yet.",feed:'Live feed',lolli:'Lollipops',create:'Create',app:'App',login:'Log in',upload:'Upload your sticker',sound:'Soundtrack',intro:'Turn a photo into a sticker with your vibe.\nDigital stickers are always free.',soon:'Coming soon',allTitle:'All stickers',allSub:'Every sticker made so far.',lolliTitle:'Lollipops',lolliSub:'Lollipops unlock premium templates like postcards and envelopes.',rule1:'The circle sticker template is always free.',rule2:'Every other template costs 5 lollipops.',sosSub:'One-of-a-kind pieces, each with a HERZ story card.',sosLink:'Visit the shop',appTitle:'The HERZ app',appSub:'Click through every screen of the app and the website, in English and Arabic.',appEn:'App screens (English)',appAr:'App screens (Arabic)',appAll:'All screens',pack:'lollipops',popular:'Most popular',buy:'Buy'},
+         ar:{note:'نسخة تجريبية. الدفع ورفع الصور غير مفعّلين بعد.',feed:'البث المباشر',lolli:'المصّاصات',create:'صمّم',app:'التطبيق',login:'تسجيل الدخول',upload:'حمّل ملصقك',sound:'الموسيقى',intro:'حوّل صورتك إلى ملصق بأسلوبك.\nالملصقات الرقمية مجانية دائماً.',soon:'قريباً',allTitle:'كل الملصقات',allSub:'كل الملصقات التي صُنعت حتى الآن.',lolliTitle:'المصّاصات',lolliSub:'المصّاصات تفتح القوالب المميزة مثل البطاقات البريدية والأظرف.',rule1:'قالب الملصق الدائري مجاني دائماً.',rule2:'كل قالب آخر بـ ٥ مصّاصات.',sosSub:'قطع فريدة، كل قطعة مع بطاقة قصة من حِرز.',sosLink:'زوروا المتجر',appTitle:'تطبيق حِرز',appSub:'تصفّح كل شاشات التطبيق والموقع، بالعربية والإنجليزية.',appEn:'شاشات التطبيق (إنجليزي)',appAr:'شاشات التطبيق (عربي)',appAll:'كل الشاشات',pack:'مصّاصة',popular:'الأكثر طلباً',buy:'اشترِ'}};
+  let lang='en';
+  const grid=document.getElementById('grid'),packsEl=document.getElementById('packs');
+  function render(){
+    grid.innerHTML=stickers.map(s=>'<figure><img src="'+s.src+'" alt="'+s.alt+'"><figcaption>'+s[lang]+'</figcaption></figure>').join('');
+    packsEl.innerHTML=packs.map(k=>'<div class="pack'+(k.pop?' pop':'')+'">'+(k.pop?'<span class="tag">'+T[lang].popular+'</span>':'')+'<div class="pops">'+'<img src="lollipop.png" alt="">'.repeat(k.c)+'</div><b>'+k.n+' '+T[lang].pack+'</b><span class="price">'+k.p+'</span><button class="soon">'+T[lang].buy+'</button></div>').join('');
+    bindSoon(packsEl);
+  }
   function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
     document.getElementById('en').setAttribute('aria-pressed',l==='en');document.getElementById('ar').setAttribute('aria-pressed',l==='ar');
-    document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T[l][e.getAttribute('data-t')]})}
-  document.getElementById('en').onclick=function(){setLang('en')};
-  document.getElementById('ar').onclick=function(){setLang('ar')};
-  var toast=document.getElementById('toast'),tm;
-  document.querySelectorAll('.soon').forEach(function(e){e.addEventListener('click',function(ev){ev.preventDefault();toast.textContent=T[lang].soon;toast.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){toast.classList.remove('show')},1800)})});
-})();
+    document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=T[l][e.getAttribute('data-t')]});
+    document.querySelectorAll('[data-en]').forEach(e=>{e.href=e.getAttribute('data-'+l)});
+    render()}
+  const toast=document.getElementById('toast');let tm;
+  function bindSoon(root){root.querySelectorAll('.soon').forEach(e=>e.addEventListener('click',ev=>{ev.preventDefault();toast.textContent=T[lang].soon;toast.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>toast.classList.remove('show'),1800)}))}
+  document.getElementById('en').onclick=()=>setLang('en');
+  document.getElementById('ar').onclick=()=>setLang('ar');
+  render();
+}
 </script>
 </body>
 </html>

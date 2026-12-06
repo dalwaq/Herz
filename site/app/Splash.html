@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HERZ splash</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@700&amp;family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.9}
+a:focus-visible,button:focus-visible{outline:2px solid #6b1d3a;outline-offset:2px}
+@media (prefers-reduced-motion: no-preference){.beat{stroke-dasharray:1;stroke-dashoffset:0;animation:beat 1.2s ease-in-out 0.4s 1 backwards}@keyframes beat{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}}
+</style>
+<link rel="stylesheet" href="screens.css">
+</head>
+<body>
+<a class="dc-back" href="index.html">All screens</a>
+<div id="dc-root"></div>
+<template id="dc-tpl">
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: Outfit, system-ui, sans-serif; color: #15152a; background: #7b8a72; display: flex; flex-direction: column; align-items: center; padding: 0 0 72px">
+<div style="flex-grow: 1"></div>
+<a href="Welcome.html" aria-label="Open HERZ" style="display: flex; flex-direction: column; align-items: center; gap: 14px"><svg width="140" height="125" viewBox="130 110 385 345" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M320 210C318 150 270 118 228 122C175 127 135 170 140 225C145 290 220 360 320 445C420 360 495 290 500 225C505 170 465 127 412 122C370 118 322 150 320 210Z"/><path class="beat" pathLength="1" d="M205 307H275L290 275L320 330L350 235L385 307H435"/></svg></a>
+<div style="flex-grow: 1"></div>
+<a href="Shop.html" style="font-family: 'Josefin Sans', sans-serif; font-variant: small-caps; letter-spacing: 3px; font-size: 18px; color: #ffffff; padding: 12px">Story of Space</a>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+<script src="dc-lite.js"></script>
+</body>
+</html>

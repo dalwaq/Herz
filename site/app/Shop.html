@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Story of Space shop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@700&amp;family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.9}
+a:focus-visible,button:focus-visible{outline:2px solid #6b1d3a;outline-offset:2px}
+</style>
+<link rel="stylesheet" href="screens.css">
+</head>
+<body>
+<a class="dc-back" href="index.html">All screens</a>
+<div id="dc-root"></div>
+<template id="dc-tpl">
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: Outfit, system-ui, sans-serif; color: #15152a; background: #ffffff; display: flex; flex-direction: column; font-family: 'Josefin Sans', sans-serif; overflow: hidden">
+<div style="background: #d9cdc4; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; flex-shrink: 0">
+<button aria-label="Menu" style="width: 44px; height: 44px; border: none; background: none; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a3f3a" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a href="Splash.html" style="font-variant: small-caps; letter-spacing: 2px; font-size: 15px; color: #4a3f3a">Story of Space</a>
+<div style="display: flex">
+<button aria-label="Search" style="width: 40px; height: 44px; border: none; background: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a3f3a" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+<button aria-label="Cart" style="width: 40px; height: 44px; border: none; background: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a3f3a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2 11h11l2-8H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></button>
+</div>
+</div>
+<img src="img/story-of-space-hero.png" alt="Curated pieces laid out on a table" style="width: 390px; height: 196px; object-fit: cover; flex-shrink: 0">
+<div style="display: flex; justify-content: center; gap: 8px; padding: 10px 0 0"><span style="width: 7px; height: 7px; border-radius: 4px; background: #4a3f3a"></span><span style="width: 7px; height: 7px; border-radius: 4px; border: 1px solid #4a3f3a; box-sizing: border-box"></span></div>
+<div style="padding: 30px 36px 0; text-align: center; font-size: 16px; line-height: 1.6; color: #2c2622">Search through our curated selection of products to help you create the story of your space.</div>
+<div style="display: flex; justify-content: center; padding-top: 20px"><a href="Main.html" style="background: #f1ecae; color: #2c2622; font-size: 14px; font-weight: 600; letter-spacing: 1px; height: 44px; padding: 0 28px; display: flex; align-items: center">Shop Now</a></div>
+<div style="text-align: center; font-size: 28px; color: #2c2622; padding: 36px 0 18px">Popular Collection</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 14px">
+<a href="Main.html" style="display: flex; flex-direction: column; gap: 6px"><span style="display: block; height: 150px; background: #eee url(img/story-of-space-hero.png) 82% 70%/240% no-repeat"></span><span style="font-size: 13px; color: #2c2622">Add a story card</span></a>
+<a href="Main.html" style="display: flex; flex-direction: column; gap: 6px"><span style="display: block; height: 150px; background: #eee url(img/story-of-space-hero.png) 40% 20%/240% no-repeat"></span><span style="font-size: 13px; color: #2c2622">Add a story card</span></a>
+</div>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+<script src="dc-lite.js"></script>
+</body>
+</html>

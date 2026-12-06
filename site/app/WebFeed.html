@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HERZ live feed</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@700&amp;family=Josefin+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.85}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #6b1d3a;outline-offset:2px}
+select{appearance:none;-webkit-appearance:none}
+@media (prefers-reduced-motion: no-preference){.beat{stroke-dasharray:1;stroke-dashoffset:0;animation:beat 1.2s ease-in-out 0.4s 1 backwards}@keyframes beat{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}}
+@media (max-width: 640px){
+.hdr{grid-template-columns:minmax(0,1fr) auto !important;padding:12px 16px !important;row-gap:6px !important}
+.hdr nav{grid-column:1/-1;grid-row:2;justify-content:center;gap:18px !important}
+.wrap{padding:20px 16px 40px !important;gap:28px !important}
+.bar{padding:16px 16px 0 !important}
+.shdr{padding:12px 16px !important}
+.shero{height:240px !important}
+.sbody{padding:32px 16px 48px !important}
+h1{font-size:28px !important}
+}
+</style>
+<link rel="stylesheet" href="screens.css">
+</head>
+<body>
+<a class="dc-back" href="index.html">All screens</a>
+<div id="dc-root"></div>
+<template id="dc-tpl">
+<div dir="{{dir}}" lang="{{lang}}" style="width: 100%; min-height: 860px; box-sizing: border-box; background: #ffffff; font-family: Outfit, system-ui, sans-serif; color: #15152a; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: center; padding: 20px 0 4px"><a href="WebFeed.html" aria-label="HERZ home" style="display: flex"><svg width="64" height="57" viewBox="130 110 385 345" fill="none" stroke="#7b8a72" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M320 210C318 150 270 118 228 122C175 127 135 170 140 225C145 290 220 360 320 445C420 360 495 290 500 225C505 170 465 127 412 122C370 118 322 150 320 210Z"></path><path class="beat" pathLength="1" d="M205 307H275L290 275L320 330L350 235L385 307H435"></path></svg></a></div>
+<header class="hdr" style="display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 14px 40px; border-bottom: 1px solid #eceef5">
+<div style="justify-self: start"><a href="WebLogin.html" style="font-size: 15px; font-weight: 500; padding: 10px 6px">{{t.login}}</a></div>
+<nav aria-label="Main" style="display: flex; gap: 28px; flex-wrap: wrap"><a href="WebFeed.html" style="font-size: 16px; padding: 10px 4px; font-weight: 600; border-bottom: 2px solid #15152a">{{t.feed}}</a><a href="WebShop.html" style="font-size: 16px; padding: 10px 4px; color: #4a4f6a">Story of Space</a><a href="WebCreate.html" style="font-size: 16px; padding: 10px 4px; color: #4a4f6a">{{t.create}}</a></nav>
+<div style="justify-self: end"><div role="group" aria-label="Language" style="display: flex; border: 1px solid #d6d9e6; border-radius: 20px; padding: 3px"><a href="WebFeed.html" aria-current="page" style="min-width: 38px; height: 32px; border-radius: 16px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #111111; color: #ffffff; font-weight: 600">EN</a><a href="ArWebFeed.html" aria-current="false" style="min-width: 38px; height: 32px; border-radius: 16px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: transparent; color: #4a4f6a">ع</a></div></div>
+</header>
+<div class="bar" style="width: 100%; max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 24px 40px 0; display: flex"><a href="WebSplash.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #eef0fb; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15152a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a></div>
+<main class="wrap" style="width: 100%; max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 40px 40px 48px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<div aria-label="Live feed of stickers" style="width: 420px; max-width: 100%; height: 420px; overflow: hidden">
+<div style="{{reelStyle}}">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+<div style="width: 420px; max-width: 100%; height: 420px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box"><img src="{{c.src}}" alt="{{c.alt}}" style="max-width: 100%; max-height: 100%; object-fit: contain"></div>
+</sc-for>
+</div>
+</div>
+<a href="https://open.spotify.com/playlist/2K57uMKRo5NxNnyZwYrZ0z?si=91e8bd2e56f843ff" target="_blank" rel="noopener" style="font-size: 15px; color: #15152a; display: flex; align-items: center; gap: 8px; padding: 10px 14px; text-decoration: underline; text-underline-offset: 4px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15152a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>{{t.sound}}</a>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px; align-items: center; text-align: center">
+<p style="margin: 0; font-size: 19px; line-height: 1.6; color: #4a4f6a; max-width: 480px; white-space: pre-line">{{t.intro}}</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
+<a href="WebPhotos.html" style="height: 56px; border-radius: 28px; background: #111111; color: #ffffff; border: none; font-family: Outfit, system-ui, sans-serif; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; padding: 0 28px">{{t.upload}} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+</div>
+</main>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.timer = setInterval(() => {
+      const n = 3;
+      const idx = ((this.state && this.state.idx) || 0) + 1;
+      this.setState({ idx, slide: !this.reduce });
+      if (idx >= n) this.reset = setTimeout(() => this.setState({ idx: 0, slide: false }), this.reduce ? 0 : 650);
+    }, 2000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.reset); }
+  renderVals() {
+    const s = this.state || {};
+    const list = [
+      { src: 'img/sticker-stress-deterrent.png', alt: 'Sticker: No. 1 stress deterrent' },
+      { src: 'img/sticker-panda.png', alt: 'Sticker: panda in a supermarket' },
+      { src: 'img/lollipop.png', alt: 'Sticker: pastel lollipop' }
+    ];
+    const idx = s.idx || 0;
+    const ar = s.lang === 'ar';
+    const T = ar ? { sound: 'الموسيقى', feed: 'البث المباشر', create: 'صمّم', login: 'تسجيل الدخول', upload: 'حمّل ملصقك', intro: 'حوّل صورتك إلى ملصق بأسلوبك.\nالملصقات الرقمية مجانية دائماً.' }
+      : { sound: 'Soundtrack', feed: 'Live feed', create: 'Create', login: 'Log in', upload: 'Upload your sticker', intro: 'Turn a photo into a sticker with your vibe.\nDigital stickers are always free.' };
+    const pill = (on) => 'min-width:38px;height:32px;border:none;border-radius:16px;font-family:Outfit,"Noto Kufi Arabic",system-ui,sans-serif;font-size:14px;cursor:pointer;' + (on ? 'background:#111111;color:#ffffff;font-weight:600' : 'background:transparent;color:#4a4f6a');
+    return {
+      t: T, dir: ar ? 'rtl' : 'ltr', lang: ar ? 'ar' : 'en',
+      enOn: ar ? 'false' : 'true', arOn: ar ? 'true' : 'false',
+      enStyle: pill(!ar), arStyle: pill(ar),
+      toEn: () => this.setState({ lang: 'en' }), toAr: () => this.setState({ lang: 'ar' }),
+      cards: list.concat([list[0]]),
+      reelStyle: 'display:flex;flex-direction:column;transform:translateY(' + (-idx * 420) + 'px);' + (s.slide ? 'transition:transform .6s cubic-bezier(.65,0,.35,1)' : '')
+    };
+  }
+}
+</script>
+<script src="dc-lite.js"></script>
+</body>
+</html>

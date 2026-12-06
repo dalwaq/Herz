@@ -1,0 +1,7 @@
+/* Frame for the app and website screens */
+html{background:#f3f3f1}
+#dc-root{display:flex;justify-content:center;align-items:flex-start;min-height:100vh}
+#dc-root > [style*="width: 390px"]{margin:24px 0;border-radius:28px;box-shadow:0 2px 24px rgba(20,20,30,.12);position:relative}
+#dc-root > [style*="width: 100%"]{background:#fff}
+.dc-back{position:fixed;z-index:50;left:12px;bottom:12px;background:#111;color:#fff !important;font:600 13px/1 Outfit,system-ui,sans-serif;padding:10px 14px;border-radius:18px;text-decoration:none;opacity:.85}
+.dc-back:hover{opacity:1}

@@ -55,18 +55,25 @@ In the phone apps, Apple and Google require their own in-app purchase system for
 ## This repo
 
 ```
-site/        The live feed page, ready to publish (Netlify reads netlify.toml)
-assets/      Lollipop, sample stickers, Story of Space photo
-docs/        Business plan summary and open questions
-postcard/    Printable postcard template (see postcard/HANDOFF.md)
+site/              The website, ready to publish
+  index.html       Home: live feed, all stickers, lollipop packs (10/20/60), Story of Space, EN/ع
+  app/             Every app and website screen from the design, English and Arabic, clickable
+  app/index.html   List of all the screens
+  app/dc-lite.js   Small script that makes the screens interactive
+assets/            Lollipop, stickers, Story of Space photo
+docs/              Business plan summary and open questions
+postcards/         Postcard template and stories (see postcards/template/HANDOFF.md)
+stickers/          Notes on the sticker art
+website-app/       Links to the design canvas and screenshots
 ```
 
-`site/` is a one-page preview: a sticker reel, Soundtrack link, EN/ع switch, and "Coming soon" on Upload, Create and Log in. The full app (photo upload, AI generation, live feed, ordering) still has to be built.
+The site is a clickable preview. Uploads, AI generation and payments still have to be built.
 
 ## Publishing the site
 
-1. Connect this repo to Netlify (Add new site → Import from GitHub). Every push to `main` goes live.
-2. Add the custom domain in Netlify. At GoDaddy, set the `@` A record to `75.2.60.5` and the `www` CNAME to the Netlify address.
+**GitHub Pages:** on github.com open the repo's Settings › Pages, and under Build and deployment set Source to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` then publishes `site/` on every push to `main`, at https://dalwaq.github.io/Herz/.
+
+**Netlify (optional):** connect this repo to Netlify (Add new site → Import from GitHub); `netlify.toml` publishes `site/`. For a custom domain, at GoDaddy set the `@` A record to `75.2.60.5` and the `www` CNAME to the Netlify address.
 
 ## Fonts
 

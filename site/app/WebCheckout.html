@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Print and checkout</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@700&amp;family=Josefin+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.85}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #6b1d3a;outline-offset:2px}
+select{appearance:none;-webkit-appearance:none}
+@media (prefers-reduced-motion: no-preference){.beat{stroke-dasharray:1;stroke-dashoffset:0;animation:beat 1.2s ease-in-out 0.4s 1 backwards}@keyframes beat{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}}
+@media (max-width: 640px){
+.hdr{grid-template-columns:minmax(0,1fr) auto !important;padding:12px 16px !important;row-gap:6px !important}
+.hdr nav{grid-column:1/-1;grid-row:2;justify-content:center;gap:18px !important}
+.wrap{padding:20px 16px 40px !important;gap:28px !important}
+.bar{padding:16px 16px 0 !important}
+.shdr{padding:12px 16px !important}
+.shero{height:240px !important}
+.sbody{padding:32px 16px 48px !important}
+h1{font-size:28px !important}
+}
+</style>
+<link rel="stylesheet" href="screens.css">
+</head>
+<body>
+<a class="dc-back" href="index.html">All screens</a>
+<div id="dc-root"></div>
+<template id="dc-tpl">
+<div style="width: 100%; min-height: 860px; box-sizing: border-box; background: #ffffff; font-family: Outfit, system-ui, sans-serif; color: #15152a; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: center; padding: 20px 0 4px"><a href="WebFeed.html" aria-label="HERZ home" style="display: flex"><svg width="64" height="57" viewBox="130 110 385 345" fill="none" stroke="#7b8a72" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M320 210C318 150 270 118 228 122C175 127 135 170 140 225C145 290 220 360 320 445C420 360 495 290 500 225C505 170 465 127 412 122C370 118 322 150 320 210Z"/><path class="beat" pathLength="1" d="M205 307H275L290 275L320 330L350 235L385 307H435"/></svg></a></div>
+<header class="hdr" style="display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 14px 40px; border-bottom: 1px solid #eceef5">
+<div style="justify-self: start"><a href="WebLogin.html" style="font-size: 15px; font-weight: 500; padding: 10px 6px">Log in</a></div>
+<nav aria-label="Main" style="display: flex; gap: 28px; flex-wrap: wrap"><a href="WebFeed.html" style="font-size: 16px; padding: 10px 4px; color: #4a4f6a">Live feed</a><a href="WebShop.html" style="font-size: 16px; padding: 10px 4px; color: #4a4f6a">Story of Space</a><a href="WebCreate.html" style="font-size: 16px; padding: 10px 4px; color: #4a4f6a">Create</a></nav>
+<div style="justify-self: end"><div role="group" aria-label="Language" style="display: flex; border: 1px solid #d6d9e6; border-radius: 20px; padding: 3px"><a href="WebCheckout.html" aria-current="page" style="min-width: 38px; height: 32px; border-radius: 16px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #111111; color: #ffffff; font-weight: 600">EN</a><a href="ArWebCheckout.html" aria-current="false" style="min-width: 38px; height: 32px; border-radius: 16px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: transparent; color: #4a4f6a">ع</a></div></div>
+</header>
+<div class="bar" style="width: 100%; max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 24px 40px 0; display: flex"><a href="WebResult.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #eef0fb; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15152a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+<main class="wrap" style="width: 100%; max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 48px 40px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center; align-items: flex-start">
+<div style="flex: 1 1 420px; min-width: 0; display: flex; justify-content: center; background: #ffffff; border-radius: 24px; box-shadow: 0 6px 24px rgba(21,21,42,0.08); padding: 32px"><img src="img/sticker-panda.png" alt="Your sticker" style="width: 320px; max-width: 100%; height: auto"></div>
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 26px; max-width: 480px">
+<h1 style="margin: 0; font-size: 36px; font-weight: 600">Print your sticker</h1>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<div style="font-size: 20px; font-weight: 500">Quantity</div>
+<div style="display: flex; align-items: center; border: 1px solid #d6d9e6; border-radius: 24px; height: 48px">
+<button onClick="{{dec}}" aria-label="Fewer" style="width: 46px; height: 46px; border: none; background: none; font-size: 22px; color: {{decColor}}; cursor: pointer; font-family: Outfit, system-ui, sans-serif">−</button>
+<div style="width: 30px; text-align: center; font-size: 18px; font-weight: 600">{{qty}}</div>
+<button onClick="{{inc}}" aria-label="More" style="width: 46px; height: 46px; border: none; background: none; font-size: 22px; color: #111111; cursor: pointer; font-family: Outfit, system-ui, sans-serif">+</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 20px; font-weight: 500">Paper type</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{papers}}" as="p" hint-placeholder-count="3"><button onClick="{{p.pick}}" style="{{p.style}}">{{p.label}}</button></sc-for></div>
+</div>
+<div style="border-top: 1px solid #e3e5ee; padding-top: 20px; display: flex; align-items: center; justify-content: space-between">
+<div style="font-size: 20px; font-weight: 500">Total price</div>
+<div style="font-size: 22px; font-weight: 600">{{total}} KD</div>
+</div>
+<a href="WebLogin.html" style="height: 56px; border-radius: 28px; background: #111111; color: #ffffff; border: none; font-family: Outfit, system-ui, sans-serif; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; padding: 0 28px">Checkout <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+</main>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  langVals() {
+    const ar = (this.state || {}).lang === 'ar';
+    const pill = (on) => 'min-width:38px;height:32px;border:none;border-radius:16px;font-family:Outfit,"Noto Kufi Arabic",system-ui,sans-serif;font-size:14px;cursor:pointer;' + (on ? 'background:#111111;color:#ffffff;font-weight:600' : 'background:transparent;color:#4a4f6a');
+    return { enOn: ar ? 'false' : 'true', arOn: ar ? 'true' : 'false', enStyle: pill(!ar), arStyle: pill(ar), toEn: () => this.setState({ lang: 'en' }), toAr: () => this.setState({ lang: 'ar' }) };
+  }
+  renderVals() {
+    const s = this.state || {};
+    const qty = s.qty || 1;
+    const paper = s.paper || 'Sticker';
+    const papers = ['Sticker', 'Normal', 'Cardstock'].map((label) => ({
+      label, pick: () => this.setState({ paper: label }),
+      style: 'height:48px;padding:0 20px;border-radius:24px;font-family:Outfit,system-ui,sans-serif;font-size:16px;cursor:pointer;' + (label === paper ? 'background:#111111;color:#ffffff;border:1px solid #111111' : 'background:#ffffff;color:#15152a;border:1px solid #15152a')
+    }));
+    return { ...this.langVals(),  qty, papers, total: (qty * 1.0).toFixed(3), decColor: qty > 1 ? '#111111' : '#b8bccc', inc: () => this.setState({ qty: qty + 1 }), dec: () => this.setState({ qty: Math.max(1, qty - 1) }) };
+  }
+}
+</script>
+<script src="dc-lite.js"></script>
+</body>
+</html>
