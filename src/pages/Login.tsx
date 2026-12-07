@@ -16,7 +16,7 @@ export function Login() {
   const social = "flex h-[52px] w-full items-center justify-center gap-2 rounded-full border border-field bg-white text-base font-medium";
   return (
     <div className="mx-auto max-w-[480px] px-5 pt-6 pb-12">
-      <BackButton to="/" />
+      <BackButton to="/feed" />
       <form onSubmit={soon} className="mt-6 flex flex-col gap-5">
         <div>
           <h1 className="m-0 text-[28px] font-semibold sm:text-4xl">{mode === "login" ? t.welcomeBack : t.createAccount}</h1>

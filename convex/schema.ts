@@ -20,6 +20,10 @@ export const occasion = v.union(
   v.literal("thankYou"),
 );
 
+// Shared stickers wait for a moderator before they appear on the live feed.
+// Rows shared before reviews existed have no status and count as pending.
+export const reviewStatus = v.union(v.literal("pending"), v.literal("approved"));
+
 export default defineSchema({
   // A sticker (or postcard / envelope) made from one uploaded photo.
   stickers: defineTable({
@@ -33,9 +37,10 @@ export default defineSchema({
     saved: v.boolean(),
     shared: v.boolean(),
     sharedAt: v.optional(v.number()),
+    status: v.optional(reviewStatus),
   })
     .index("by_guest", ["guestId"])
-    .index("by_shared", ["shared", "sharedAt"]),
+    .index("by_review", ["shared", "status", "sharedAt"]),
 
   // Lollipop balance and unlocked templates for one visitor.
   wallets: defineTable({

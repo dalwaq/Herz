@@ -31,7 +31,7 @@ export function Upload() {
 
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-5 pt-6 pb-12 sm:px-10">
-      <BackButton to="/" />
+      <BackButton to="/feed" />
       <div>
         <h1 className="m-0 text-[28px] font-semibold sm:text-4xl">{t.uploadTitle}</h1>
         <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.uploadSub}</p>

@@ -53,7 +53,7 @@ export function Result() {
   const alt = sticker.text || t.occasions[sticker.occasion];
   return (
     <div className="mx-auto max-w-[1200px] px-5 pt-6 pb-12 sm:px-10">
-      <BackButton to="/" />
+      <BackButton to="/feed" />
       <div className="mt-6 flex flex-wrap items-center gap-10 sm:mt-10 sm:gap-14">
         <div className="flex min-w-0 flex-[1_1_420px] justify-center rounded-3xl bg-moss p-8">
           <motion.div initial={{ scale: 0.6, rotate: -8, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 200, damping: 16 }}>
@@ -70,8 +70,9 @@ export function Result() {
                 {sticker.saved ? `✓ ${t.saved}` : t.save}
               </Button>
               <Button variant="secondary" disabled={busy || sticker.shared} onClick={() => run(share, t.shared)}>
-                {sticker.shared ? `✓ ${t.shared}` : t.share}
+                {sticker.approved ? `✓ ${t.onFeed}` : sticker.shared ? `✓ ${t.shared}` : t.share}
               </Button>
+              {sticker.shared && !sticker.approved && <p className="m-0 text-center text-sm text-slate">{t.reviewNote}</p>}
               <ButtonLink to={`/print/${sticker._id}`}>
                 {t.print} <Arrow />
               </ButtonLink>

@@ -8,7 +8,7 @@ import { assertGuest, guestId } from "./guest";
 const FEED_SIZE = 24;
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
-async function toPublic(ctx: QueryCtx, s: Doc<"stickers">) {
+export async function toPublic(ctx: QueryCtx, s: Doc<"stickers">) {
   return {
     _id: s._id,
     _creationTime: s._creationTime,
@@ -18,6 +18,7 @@ async function toPublic(ctx: QueryCtx, s: Doc<"stickers">) {
     text: s.text,
     shared: s.shared,
     saved: s.saved,
+    approved: s.status === "approved",
     url: await ctx.storage.getUrl(s.photo),
   };
 }
@@ -74,25 +75,25 @@ export const create = mutation({
   },
 });
 
-/** One sticker. Shared stickers are public; unshared ones only for their maker. */
+/** One sticker. Approved stickers are public; the rest only for their maker. */
 export const get = query({
   args: { id: v.string(), guestId },
   handler: async (ctx, args) => {
     const id = ctx.db.normalizeId("stickers", args.id);
     if (!id) return null;
     const s = await ctx.db.get(id);
-    if (!s || (!s.shared && s.guestId !== args.guestId)) return null;
+    if (!s || (s.status !== "approved" && s.guestId !== args.guestId)) return null;
     return { ...(await toPublic(ctx, s)), mine: s.guestId === args.guestId };
   },
 });
 
-/** The live feed: the newest stickers people shared. */
+/** The live feed: the newest shared stickers a moderator approved. */
 export const feed = query({
   args: {},
   handler: async (ctx) => {
     const rows = await ctx.db
       .query("stickers")
-      .withIndex("by_shared", (q) => q.eq("shared", true))
+      .withIndex("by_review", (q) => q.eq("shared", true).eq("status", "approved"))
       .order("desc")
       .take(FEED_SIZE);
     return await Promise.all(rows.map((s) => toPublic(ctx, s)));
@@ -124,7 +125,8 @@ export const share = mutation({
   args: { guestId, id: v.id("stickers") },
   handler: async (ctx, args) => {
     const s = await ownSticker(ctx, args.id, args.guestId);
-    if (!s.shared) await ctx.db.patch(s._id, { shared: true, sharedAt: Date.now() });
+    // Sharing sends the sticker for review; it reaches the feed once approved.
+    if (!s.shared) await ctx.db.patch(s._id, { shared: true, sharedAt: Date.now(), status: "pending" });
     return null;
   },
 });

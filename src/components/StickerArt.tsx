@@ -16,13 +16,15 @@ type Props = {
   src?: string | null;
   alt: string;
   scale?: number;
+  /** Show as a round sticker whatever the template, as the live feed does. */
+  circle?: boolean;
 };
 
 /** A photo framed in the chosen template, on the chosen vibe colour. */
-export function StickerArt({ product, vibe, text, src, alt, scale = 1 }: Props) {
-  const shape = SHAPES[product];
+export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = false }: Props) {
+  const shape = circle ? SHAPES.sticker : SHAPES[product];
   const color = VIBES[vibe]?.color ?? "#dde1d8";
-  const isSticker = product === "sticker";
+  const isSticker = circle || product === "sticker";
   return (
     <motion.figure
       layout

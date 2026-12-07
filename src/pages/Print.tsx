@@ -65,7 +65,7 @@ export function Print() {
                 <h1 className="m-0 text-[28px] font-semibold sm:text-4xl">{t.orderTitle}</h1>
                 <p className="m-0 text-[17px] leading-relaxed text-slate">{t.orderBody}</p>
                 <p className="m-0 text-sm text-slate">{t.orderNo}: <span className="font-mono">{orderId.slice(-8).toUpperCase()}</span> · {formatKD(total)} {t.kd}</p>
-                <ButtonLink to="/" variant="secondary">{t.feed}</ButtonLink>
+                <ButtonLink to="/feed" variant="secondary">{t.feed}</ButtonLink>
               </motion.div>
             ) : (
               <motion.form key="form" exit={{ opacity: 0 }} onSubmit={onSubmit} className="flex flex-col gap-6">

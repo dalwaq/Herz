@@ -10,7 +10,7 @@ export function Story() {
   return (
     <div>
       <div className="mx-auto max-w-[1200px] px-5 pt-6 sm:px-10">
-        <BackButton to="/" />
+        <BackButton to="/feed" />
       </div>
       <motion.img
         src="/img/story-of-space-hero.png"

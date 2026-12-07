@@ -45,7 +45,7 @@ export function Layout() {
     <div className="flex min-h-dvh flex-col">
       <div className="bg-sage px-3 py-1.5 text-center text-[13px] text-white">{t.note}</div>
       <div className="flex justify-center pt-5 pb-1">
-        <Link to="/" aria-label={t.home}>
+        <Link to="/feed" aria-label={t.home}>
           <Heart beatKey={location.pathname} />
         </Link>
       </div>
@@ -56,7 +56,7 @@ export function Layout() {
           </NavLink>
         </div>
         <nav aria-label="Main" className="col-span-full row-start-2 flex flex-wrap justify-center gap-[18px] sm:col-span-1 sm:row-start-auto sm:gap-7">
-          <NavItem to="/" also={["/sticker"]}>{t.feed}</NavItem>
+          <NavItem to="/feed" also={["/sticker"]}>{t.feed}</NavItem>
           <NavItem to="/story">{t.story}</NavItem>
           <NavItem to="/upload" also={["/create", "/print"]}>{t.create}</NavItem>
         </nav>

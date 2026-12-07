@@ -3,7 +3,7 @@ import { useQuery } from "convex/react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
-import { LOLLIPOP_PACKS, formatKD } from "../../convex/catalog";
+import { LOLLIPOP_PACKS, formatKD, type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { guestId } from "../lib/guest";
 import { useLollipops } from "../components/Lollipops";
@@ -19,7 +19,13 @@ const STARTERS = [
   { src: "/img/sticker-2.webp", en: "Panda in a supermarket", ar: "باندا في السوبرماركت" },
 ];
 
-type FeedItem = { key: string; src: string; alt: string; to?: string };
+/** One reel slide: a shared upload (shown as a circle) or a founders' sticker image. */
+/** Every reel slide is the same size: a 300px circle. */
+const REEL_SCALE = 1.25;
+
+type FeedItem =
+  | { key: string; alt: string; to: string; sticker: { product: Product; vibe: number; text: string; url: string } }
+  | { key: string; alt: string; src: string };
 
 function Reel({ items }: { items: FeedItem[] }) {
   const { t } = useLang();
@@ -45,12 +51,12 @@ function Reel({ items }: { items: FeedItem[] }) {
             exit={reduce ? { opacity: 0 } : { y: "-100%" }}
             transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
           >
-            {item.to ? (
+            {"sticker" in item ? (
               <Link to={item.to} className="flex size-full items-center justify-center">
-                <img src={item.src} alt={item.alt} className="max-h-full max-w-full object-contain" />
+                <StickerArt circle product={item.sticker.product} vibe={item.sticker.vibe} text={item.sticker.text} src={item.sticker.url} alt={item.alt} scale={REEL_SCALE} />
               </Link>
             ) : (
-              <img src={item.src} alt={item.alt} className="max-h-full max-w-full object-contain" />
+              <img src={item.src} alt={item.alt} className="aspect-square object-contain" style={{ width: 240 * REEL_SCALE, maxWidth: "100%" }} />
             )}
           </motion.div>
         )}
@@ -85,7 +91,7 @@ export function Home() {
   const reelItems: FeedItem[] = useMemo(() => {
     const live = (feed ?? [])
       .filter((s) => s.url)
-      .map((s) => ({ key: s._id, src: s.url!, alt: s.text || t.occasions[s.occasion], to: `/sticker/${s._id}` }));
+      .map((s) => ({ key: s._id, alt: s.text || t.occasions[s.occasion], to: `/sticker/${s._id}`, sticker: { product: s.product, vibe: s.vibe, text: s.text, url: s.url! } }));
     const starters = STARTERS.map((s) => ({ key: s.src, src: s.src, alt: s[lang] }));
     return [...live.slice(0, 8), ...starters];
   }, [feed, lang, t]);
@@ -121,7 +127,7 @@ export function Home() {
             {(feed ?? []).map((s) => (
               <motion.div key={s._id} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
                 <Link to={`/sticker/${s._id}`} className="flex flex-col items-center gap-2 text-center">
-                  <StickerArt product={s.product} vibe={s.vibe} src={s.url} alt={s.text || t.occasions[s.occasion]} scale={0.7} />
+                  <StickerArt circle product={s.product} vibe={s.vibe} src={s.url} alt={s.text || t.occasions[s.occasion]} scale={0.7} />
                   <span className="text-[15px] text-slate">{s.text || t.occasions[s.occasion]}</span>
                 </Link>
               </motion.div>
@@ -129,7 +135,7 @@ export function Home() {
           </AnimatePresence>
           {STARTERS.map((s) => (
             <figure key={s.src} className="m-0 text-center">
-              <img src={s.src} alt={s[lang]} className="aspect-square w-full object-contain" />
+              <img src={s.src} alt={s[lang]} className="mx-auto block aspect-square object-contain" style={{ width: 240 * 0.7, maxWidth: "100%" }} />
               <figcaption className="mt-2 text-[15px] text-slate">{s[lang]}</figcaption>
             </figure>
           ))}
