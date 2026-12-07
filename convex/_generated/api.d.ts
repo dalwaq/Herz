@@ -12,6 +12,7 @@ import type * as catalog from "../catalog.js";
 import type * as guest from "../guest.js";
 import type * as moderation from "../moderation.js";
 import type * as orders from "../orders.js";
+import type * as seed from "../seed.js";
 import type * as stickers from "../stickers.js";
 import type * as wallet from "../wallet.js";
 
@@ -26,6 +27,7 @@ declare const fullApi: ApiFromModules<{
   guest: typeof guest;
   moderation: typeof moderation;
   orders: typeof orders;
+  seed: typeof seed;
   stickers: typeof stickers;
   wallet: typeof wallet;
 }>;
