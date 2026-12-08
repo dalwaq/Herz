@@ -1,0 +1,51 @@
+import type { Product } from "../../convex/catalog";
+
+/**
+ * The exact pixel size every upload is saved at, per template: stickers are a square the
+ * circle sits in exactly; postcards and envelopes are their printed size at 300 dpi.
+ */
+export const TEMPLATE_PX: Record<Product, { w: number; h: number }> = {
+  sticker: { w: 1080, h: 1080 },
+  "pc-a6": { w: 1748, h: 1240 }, // 148 × 105 mm
+  "pc-5x7": { w: 2100, h: 1500 }, // 7 × 5 in
+  "env-c6": { w: 1913, h: 1346 }, // 162 × 114 mm
+  "env-a7": { w: 2175, h: 1575 }, // 7.25 × 5.25 in
+};
+
+/**
+ * Crops a photo to the centre of the template's shape and resizes it to TEMPLATE_PX as a JPEG,
+ * so every upload fits its template the same way. Re-encoding also drops the photo's location
+ * data. Returns null when this browser can't read the file (HEIC outside Safari).
+ */
+export async function cropPhoto(file: Blob, product: Product): Promise<Blob | null> {
+  const { w: outW, h: outH } = TEMPLATE_PX[product];
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    // Browsers apply the photo's rotation (EXIF) to these sizes and to drawImage.
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (!w || !h) return null;
+    // The largest centred area with the template's proportions.
+    const scale = Math.min(w / outW, h / outH);
+    const cropW = outW * scale;
+    const cropH = outH * scale;
+    const canvas = document.createElement("canvas");
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    // White behind see-through PNGs; the vibe colour shows through it the same way.
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, outW, outH);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, (w - cropW) / 2, (h - cropH) / 2, cropW, cropH, 0, 0, outW, outH);
+    return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

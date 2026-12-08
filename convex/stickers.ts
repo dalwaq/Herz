@@ -71,18 +71,21 @@ export const create = mutation({
       info: args.info.trim().slice(0, MAX_INFO),
       saved: false,
       shared: false,
+      // Every upload waits for a moderator, whether or not it is ever shared.
+      status: "pending",
     });
   },
 });
 
-/** One sticker. Approved stickers are public; the rest only for their maker. */
+/** One sticker. Approved, shared stickers are public; the rest only for their maker. */
 export const get = query({
   args: { id: v.string(), guestId },
   handler: async (ctx, args) => {
     const id = ctx.db.normalizeId("stickers", args.id);
     if (!id) return null;
     const s = await ctx.db.get(id);
-    if (!s || (s.status !== "approved" && s.guestId !== args.guestId)) return null;
+    const isPublic = s?.shared === true && s.status === "approved";
+    if (!s || (!isPublic && s.guestId !== args.guestId)) return null;
     return { ...(await toPublic(ctx, s)), mine: s.guestId === args.guestId };
   },
 });
@@ -125,8 +128,8 @@ export const share = mutation({
   args: { guestId, id: v.id("stickers") },
   handler: async (ctx, args) => {
     const s = await ownSticker(ctx, args.id, args.guestId);
-    // Sharing sends the sticker for review; it reaches the feed once approved.
-    if (!s.shared) await ctx.db.patch(s._id, { shared: true, sharedAt: Date.now(), status: "pending" });
+    // Every upload is already in review; sharing puts it on the feed once (or as soon as) it is approved.
+    if (!s.shared) await ctx.db.patch(s._id, { shared: true, sharedAt: Date.now(), status: s.status ?? "pending" });
     return null;
   },
 });

@@ -19,8 +19,7 @@ const STARTERS = [
   { src: "/img/sticker-2.webp", en: "Panda in a supermarket", ar: "باندا في السوبرماركت" },
 ];
 
-/** One reel slide: a shared upload (shown as a circle) or a founders' sticker image. */
-/** Every reel slide is the same size: a 300px circle. */
+/** One reel slide: a shared upload or a founders' sticker, both cropped to the same 300px circle. */
 const REEL_SCALE = 1.25;
 
 type FeedItem =
@@ -56,7 +55,7 @@ function Reel({ items }: { items: FeedItem[] }) {
                 <StickerArt circle product={item.sticker.product} vibe={item.sticker.vibe} text={item.sticker.text} src={item.sticker.url} alt={item.alt} scale={REEL_SCALE} />
               </Link>
             ) : (
-              <img src={item.src} alt={item.alt} className="aspect-square object-contain" style={{ width: 240 * REEL_SCALE, maxWidth: "100%" }} />
+              <StickerArt circle product="sticker" src={item.src} alt={item.alt} scale={REEL_SCALE} />
             )}
           </motion.div>
         )}
@@ -134,10 +133,10 @@ export function Home() {
             ))}
           </AnimatePresence>
           {STARTERS.map((s) => (
-            <figure key={s.src} className="m-0 text-center">
-              <img src={s.src} alt={s[lang]} className="mx-auto block aspect-square object-contain" style={{ width: 240 * 0.7, maxWidth: "100%" }} />
-              <figcaption className="mt-2 text-[15px] text-slate">{s[lang]}</figcaption>
-            </figure>
+            <div key={s.src} className="flex flex-col items-center gap-2 text-center">
+              <StickerArt circle product="sticker" src={s.src} alt={s[lang]} scale={0.7} />
+              <span className="text-[15px] text-slate">{s[lang]}</span>
+            </div>
           ))}
         </motion.div>
       </Section>

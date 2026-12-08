@@ -70,9 +70,9 @@ export function Result() {
                 {sticker.saved ? `✓ ${t.saved}` : t.save}
               </Button>
               <Button variant="secondary" disabled={busy || sticker.shared} onClick={() => run(share, t.shared)}>
-                {sticker.approved ? `✓ ${t.onFeed}` : sticker.shared ? `✓ ${t.shared}` : t.share}
+                {!sticker.shared ? t.share : sticker.approved ? `✓ ${t.onFeed}` : `✓ ${t.shared}`}
               </Button>
-              {sticker.shared && !sticker.approved && <p className="m-0 text-center text-sm text-slate">{t.reviewNote}</p>}
+              {!sticker.approved && <p className="m-0 text-center text-sm text-slate">{t.reviewNote}</p>}
               <ButtonLink to={`/print/${sticker._id}`}>
                 {t.print} <Arrow />
               </ButtonLink>

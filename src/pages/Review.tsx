@@ -10,9 +10,9 @@ import { Button } from "../components/ui";
 
 const KEY = "herz.moderator";
 
-type Item = { _id: Id<"stickers">; product: Parameters<typeof StickerArt>[0]["product"]; vibe: number; text: string; url: string | null; occasion: string; _creationTime: number };
+type Item = { _id: Id<"stickers">; product: Parameters<typeof StickerArt>[0]["product"]; vibe: number; text: string; url: string | null; occasion: string; shared: boolean; _creationTime: number };
 
-/** Moderators approve shared stickers before they reach the live feed, or remove them for good. */
+/** Moderators approve every upload (shared ones then reach the live feed), or remove them for good. */
 export function Review() {
   const { t } = useLang();
   const [password, setPassword] = useState(() => sessionStorage.getItem(KEY) ?? "");
@@ -112,10 +112,12 @@ function Card({ item, password, canApprove }: { item: Item; password: string; ca
         {/* Shown exactly as it will look on the live feed: a circle. */}
         <StickerArt circle product={item.product} vibe={item.vibe} text={item.text} src={item.url} alt={alt} scale={0.7} />
       </div>
-      <p className="m-0 text-sm text-slate">{new Date(item._creationTime).toLocaleString()}</p>
+      <p className="m-0 text-sm text-slate">
+        {new Date(item._creationTime).toLocaleString()} · {item.shared ? t.sharedTag : t.privateTag}
+      </p>
       <div className="flex w-full gap-2.5">
         {canApprove && (
-          <Button className="h-11 flex-1 px-4 text-[15px]" disabled={busy} onClick={() => run(approve, t.approvedToast)}>
+          <Button className="h-11 flex-1 px-4 text-[15px]" disabled={busy} onClick={() => run(approve, item.shared ? t.approvedToast : t.approvedPrivateToast)}>
             {t.approve}
           </Button>
         )}

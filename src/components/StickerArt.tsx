@@ -11,7 +11,8 @@ const SHAPES: Record<Product, { w: number; h: number; r: string }> = {
 
 type Props = {
   product: Product;
-  vibe: number;
+  /** Vibe colour behind the photo; leave out for finished artwork shown on white. */
+  vibe?: number;
   text?: string;
   src?: string | null;
   alt: string;
@@ -23,7 +24,7 @@ type Props = {
 /** A photo framed in the chosen template, on the chosen vibe colour. */
 export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = false }: Props) {
   const shape = circle ? SHAPES.sticker : SHAPES[product];
-  const color = VIBES[vibe]?.color ?? "#dde1d8";
+  const color = vibe === undefined ? "#fff" : VIBES[vibe]?.color ?? "#dde1d8";
   const isSticker = circle || product === "sticker";
   return (
     <motion.figure
@@ -40,7 +41,7 @@ export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = 
       transition={{ type: "spring", stiffness: 260, damping: 28 }}
     >
       {src ? (
-        <img src={src} alt={alt} className="absolute inset-0 size-full object-cover" style={{ mixBlendMode: "multiply" }} />
+        <img src={src} alt={alt} className="absolute inset-0 size-full object-cover" style={vibe === undefined ? undefined : { mixBlendMode: "multiply" }} />
       ) : (
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#555b4e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-label={alt} role="img"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
       )}

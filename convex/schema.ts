@@ -20,8 +20,8 @@ export const occasion = v.union(
   v.literal("thankYou"),
 );
 
-// Shared stickers wait for a moderator before they appear on the live feed.
-// Rows shared before reviews existed have no status and count as pending.
+// Every upload waits for a moderator. Only approved uploads their maker shared reach the live feed.
+// Rows made before every upload was reviewed may have no status; they count as pending.
 export const reviewStatus = v.union(v.literal("pending"), v.literal("approved"));
 
 export default defineSchema({
@@ -40,7 +40,8 @@ export default defineSchema({
     status: v.optional(reviewStatus),
   })
     .index("by_guest", ["guestId"])
-    .index("by_review", ["shared", "status", "sharedAt"]),
+    .index("by_review", ["shared", "status", "sharedAt"])
+    .index("by_status", ["status"]),
 
   // Lollipop balance and unlocked templates for one visitor.
   wallets: defineTable({

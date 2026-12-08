@@ -22,20 +22,20 @@ function assertModerator(password: string): void {
   if (!passwordOk(password)) throw new ConvexError("That password didn't work.");
 }
 
-/** Shared stickers waiting for review, and those already on the live feed. Null for a wrong password. */
+/** Every upload waiting for review, and the stickers already on the live feed. Null for a wrong password. */
 export const queue = query({
   args: { password: v.string() },
   handler: async (ctx, args) => {
     if (!passwordOk(args.password)) return null;
     const pending = await ctx.db
       .query("stickers")
-      .withIndex("by_review", (q) => q.eq("shared", true).eq("status", "pending"))
+      .withIndex("by_status", (q) => q.eq("status", "pending"))
       .order("desc")
       .take(PAGE);
-    // Shared before reviews existed: no status yet, so they wait for review too.
+    // Made before every upload was reviewed: no status yet, so they wait for review too.
     const legacy = await ctx.db
       .query("stickers")
-      .withIndex("by_review", (q) => q.eq("shared", true).eq("status", undefined))
+      .withIndex("by_status", (q) => q.eq("status", undefined))
       .order("desc")
       .take(PAGE);
     const live = await ctx.db
@@ -43,7 +43,7 @@ export const queue = query({
       .withIndex("by_review", (q) => q.eq("shared", true).eq("status", "approved"))
       .order("desc")
       .take(PAGE);
-    const waiting = [...pending, ...legacy].sort((a, b) => (b.sharedAt ?? 0) - (a.sharedAt ?? 0));
+    const waiting = [...pending, ...legacy].sort((a, b) => b._creationTime - a._creationTime).slice(0, PAGE);
     return {
       pending: await Promise.all(waiting.map((s) => toPublic(ctx, s))),
       live: await Promise.all(live.map((s) => toPublic(ctx, s))),
@@ -51,13 +51,13 @@ export const queue = query({
   },
 });
 
-/** Put a shared sticker on the live feed. */
+/** Approve an upload. It goes on the live feed once its maker shares it (straight away if they already have). */
 export const approve = mutation({
   args: { password: v.string(), id: v.id("stickers") },
   handler: async (ctx, args) => {
     assertModerator(args.password);
     const s = await ctx.db.get(args.id);
-    if (!s || !s.shared) throw new ConvexError("Sticker not found.");
+    if (!s) throw new ConvexError("Sticker not found.");
     if (s.status !== "approved") await ctx.db.patch(s._id, { status: "approved" });
     return null;
   },

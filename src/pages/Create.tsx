@@ -9,7 +9,7 @@ import { productKind, useLang } from "../i18n";
 import { useDraft } from "../lib/draft";
 import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
-import { squarePhoto } from "../lib/squarePhoto";
+import { cropPhoto } from "../lib/cropPhoto";
 import { useLollipops } from "../components/Lollipops";
 import { StickerArt } from "../components/StickerArt";
 import { useToast } from "../components/Toast";
@@ -56,13 +56,18 @@ export function Create() {
     if (!draft) return;
     setBusy(true);
     try {
-      // Stickers are always round: save the photo as a same-size centred square for the circle.
-      // Postcards and envelopes keep the full photo for their printed shape.
-      const photo = (product === "sticker" && (await squarePhoto(draft.file))) || draft.file;
+      // Every upload is cropped to its template's exact shape and size before it leaves the device.
+      // If this browser can't read the photo, nothing is uploaded rather than an uncropped original.
+      const photo = await cropPhoto(draft.file, product);
+      if (!photo) {
+        toast(t.cantCrop);
+        setBusy(false);
+        return;
+      }
       const url = await generateUploadUrl({ guestId });
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": photo.type || "image/heic" },
+        headers: { "Content-Type": photo.type },
         body: photo,
       });
       if (!res.ok) throw new Error("upload failed");
