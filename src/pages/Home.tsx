@@ -167,7 +167,7 @@ export function Home() {
                 {popular && <span className="absolute -top-3 rounded-xl bg-wine px-3 py-0.5 text-[13px] text-white">{t.popular}</span>}
                 <div className="flex h-24 items-end">
                   {Array.from({ length: i + 1 }, (_, k) => (
-                    <img key={k} src="/img/lollipop.png" alt="" className="-mx-3.5 h-24" />
+                    <img key={k} src="/img/lollipop.png" alt="" className="-mx-3.5 h-24 w-auto max-w-none shrink-0" />
                   ))}
                 </div>
                 <b className="text-[22px]">{p.lollipops} {t.lollipops}</b>
