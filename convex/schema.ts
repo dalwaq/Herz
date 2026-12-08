@@ -20,7 +20,7 @@ export const occasion = v.union(
   v.literal("thankYou"),
 );
 
-// Every upload waits for a moderator. Only approved uploads their maker shared reach the live feed.
+// Every upload waits for a moderator; approving it puts it on the live feed (shared: true).
 // Rows made before every upload was reviewed may have no status; they count as pending.
 export const reviewStatus = v.union(v.literal("pending"), v.literal("approved"));
 

@@ -51,14 +51,16 @@ export const queue = query({
   },
 });
 
-/** Approve an upload. It goes on the live feed once its maker shares it (straight away if they already have). */
+/** Approve an upload, which puts it on the live feed straight away. */
 export const approve = mutation({
   args: { password: v.string(), id: v.id("stickers") },
   handler: async (ctx, args) => {
     assertModerator(args.password);
     const s = await ctx.db.get(args.id);
     if (!s) throw new ConvexError("Sticker not found.");
-    if (s.status !== "approved") await ctx.db.patch(s._id, { status: "approved" });
+    if (s.status !== "approved") {
+      await ctx.db.patch(s._id, { status: "approved", shared: true, sharedAt: Date.now() });
+    }
     return null;
   },
 });

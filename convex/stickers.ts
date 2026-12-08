@@ -71,13 +71,13 @@ export const create = mutation({
       info: args.info.trim().slice(0, MAX_INFO),
       saved: false,
       shared: false,
-      // Every upload waits for a moderator, whether or not it is ever shared.
+      // Every upload waits for a moderator, who puts it on the live feed by approving it.
       status: "pending",
     });
   },
 });
 
-/** One sticker. Approved, shared stickers are public; the rest only for their maker. */
+/** One sticker. Approved (live) stickers are public; the rest only for their maker. */
 export const get = query({
   args: { id: v.string(), guestId },
   handler: async (ctx, args) => {
@@ -123,16 +123,6 @@ async function ownSticker(ctx: QueryCtx, id: Id<"stickers">, guest: string) {
   if (!s || s.guestId !== guest) throw new ConvexError("Sticker not found.");
   return s;
 }
-
-export const share = mutation({
-  args: { guestId, id: v.id("stickers") },
-  handler: async (ctx, args) => {
-    const s = await ownSticker(ctx, args.id, args.guestId);
-    // Every upload is already in review; sharing puts it on the feed once (or as soon as) it is approved.
-    if (!s.shared) await ctx.db.patch(s._id, { shared: true, sharedAt: Date.now(), status: s.status ?? "pending" });
-    return null;
-  },
-});
 
 export const save = mutation({
   args: { guestId, id: v.id("stickers") },
