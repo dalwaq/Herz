@@ -14,6 +14,8 @@ import type * as moderation from "../moderation.js";
 import type * as orders from "../orders.js";
 import type * as seed from "../seed.js";
 import type * as stickers from "../stickers.js";
+import type * as styleRefs from "../styleRefs.js";
+import type * as styles from "../styles.js";
 import type * as wallet from "../wallet.js";
 
 import type {
@@ -29,6 +31,8 @@ declare const fullApi: ApiFromModules<{
   orders: typeof orders;
   seed: typeof seed;
   stickers: typeof stickers;
+  styleRefs: typeof styleRefs;
+  styles: typeof styles;
   wallet: typeof wallet;
 }>;
 

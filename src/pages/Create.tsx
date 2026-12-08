@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useMutation } from "convex/react";
+import { useAction, useMutation } from "convex/react";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
@@ -10,6 +10,7 @@ import { useDraft } from "../lib/draft";
 import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
 import { cropPhoto } from "../lib/cropPhoto";
+import { isStyled } from "../lib/styles";
 import { useLollipops } from "../components/Lollipops";
 import { StickerArt } from "../components/StickerArt";
 import { useToast } from "../components/Toast";
@@ -26,6 +27,7 @@ export function Create() {
   const unlock = useMutation(api.wallet.unlock);
   const generateUploadUrl = useMutation(api.stickers.generateUploadUrl);
   const create = useMutation(api.stickers.create);
+  const restyle = useAction(api.styles.restyle);
 
   const [product, setProduct] = useState<Product>("sticker");
   const [occasion, setOccasion] = useState<Occasion>("justBecause");
@@ -33,6 +35,7 @@ export function Create() {
   const [text, setText] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
+  const [styling, setStyling] = useState(false);
 
   if (!draft) return <Navigate to="/upload" replace />;
 
@@ -58,11 +61,19 @@ export function Create() {
     try {
       // Every upload is cropped to its template's exact shape and size before it leaves the device.
       // If this browser can't read the photo, nothing is uploaded rather than an uncropped original.
-      const photo = await cropPhoto(draft.file, product);
+      let photo = await cropPhoto(draft.file, product);
       if (!photo) {
         toast(t.cantCrop);
         setBusy(false);
         return;
+      }
+      // Vibes with example images redraw the photo in their style, then it is cropped to the template again.
+      if (isStyled(vibe)) {
+        setStyling(true);
+        const styled = await restyle({ guestId, vibe, product, photo: await photo.arrayBuffer() });
+        photo = await cropPhoto(new Blob([styled]), product);
+        setStyling(false);
+        if (!photo) throw new Error("styled image unreadable");
       }
       const url = await generateUploadUrl({ guestId });
       const res = await fetch(url, {
@@ -77,6 +88,7 @@ export function Create() {
     } catch (err) {
       toast(errorMessage(err, t.error));
       setBusy(false);
+      setStyling(false);
     }
   }
 
@@ -115,6 +127,7 @@ export function Create() {
               )}
             </AnimatePresence>
           </div>
+          {isStyled(vibe) && <p className="m-0 text-sm text-slate">{t.styledNote}</p>}
           <div className="flex items-center justify-between gap-3">
             <div className="text-lg">{t.occasions[occasion]} · <span className="text-slate">{t.sizes[product]}</span></div>
             <Link to="/upload" className="flex h-10 items-center rounded-full border border-field px-4 text-sm whitespace-nowrap">
@@ -186,7 +199,7 @@ export function Create() {
             </Button>
           ) : (
             <Button onClick={onGenerate} disabled={busy} className="w-full">
-              {busy ? t.making : t.cta[kind]} {!busy && <Arrow />}
+              {styling ? t.styling : busy ? t.making : t.cta[kind]} {!busy && <Arrow />}
             </Button>
           )}
         </div>

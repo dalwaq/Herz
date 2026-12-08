@@ -43,6 +43,11 @@ export default defineSchema({
     .index("by_review", ["shared", "status", "sharedAt"])
     .index("by_status", ["status"]),
 
+  // One AI restyle of a photo, counted against the daily limits (see styles.ts).
+  restyles: defineTable({
+    guestId: v.string(),
+  }).index("by_guest", ["guestId"]),
+
   // Lollipop balance and unlocked templates for one visitor.
   wallets: defineTable({
     guestId: v.string(),

@@ -9,6 +9,7 @@ import { useDraft } from "../lib/draft";
 import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
 import { StickerArt } from "../components/StickerArt";
+import { isStyled } from "../lib/styles";
 import { useToast } from "../components/Toast";
 import { Arrow, BackButton, Button, ButtonLink } from "../components/ui";
 
@@ -62,7 +63,7 @@ export function Result() {
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
           <h1 className="m-0 text-[28px] font-semibold sm:text-4xl">{t.resultTitle}</h1>
           <p className="m-0 text-[17px] text-slate">{t.resultSub}</p>
-          <p className="m-0 rounded-2xl bg-[#fbf3f6] px-4 py-3 text-sm leading-relaxed text-[#5a3344]">{t.aiSoon}</p>
+          {!isStyled(sticker.vibe) && <p className="m-0 rounded-2xl bg-[#fbf3f6] px-4 py-3 text-sm leading-relaxed text-[#5a3344]">{t.aiSoon}</p>}
           {sticker.mine ? (
             <div className="mt-2 flex flex-col gap-3">
               <Button variant="secondary" disabled={busy || sticker.saved} onClick={() => run(save, t.saved)}>

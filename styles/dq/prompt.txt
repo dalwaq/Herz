@@ -1,0 +1,6 @@
+Redraw the photo as a hand-drawn sketch in exactly the DQ style of the style reference images:
+- Loose, confident black ink and pencil linework, with sketchy construction lines that overshoot corners, light cross-hatching in the shadows and a few stippled dots.
+- Soft, transparent watercolour washes laid over the lines, slightly bleeding past them. A restrained palette: warm amber, honey gold and cream for light, soft greys for shade, and only a gentle hint of the photo's own colours.
+- A light off-white, textured paper background with plenty of breathing room; the drawing feels airy, elegant and unfinished in a deliberate way, like an architect's or product designer's sketch.
+Keep the people, animals and objects from the photo, their poses, faces and the overall composition, so the result is clearly recognisable as the same photo.
+Do not copy the subjects or objects of the reference images. Do not add any text, labels, dimensions, lettering, circular sticker frames or borders, even though some references have them.

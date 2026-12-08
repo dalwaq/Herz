@@ -1,0 +1,13 @@
+# Sticker styles
+
+Each folder here is one vibe that restyles photos with AI (the folder name is the vibe's
+name in lowercase, e.g. `dq` for the DQ vibe).
+
+- Put 3–8 example images in the folder (JPG, PNG or WebP, ideally under 500 KB each,
+  around 1024 px on the long side). Use finished stickers in the style, not photos,
+  and pick examples that agree on line, colour and texture.
+- `prompt.txt` is the instruction sent with them. Edit it to describe the style better.
+
+After adding or changing images, run `bun run styles` (or `node scripts/build-styles.mjs`)
+to rebuild `convex/styleRefs.ts` and `src/lib/styledVibes.generated.ts`, then deploy.
+A vibe only restyles photos once its folder has at least one image.

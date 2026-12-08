@@ -67,6 +67,8 @@ const en = {
   unlockFor: "Unlock for 5 lollipops",
   cta: { sticker: "Generate my sticker", postcard: "Make my postcard", envelope: "Make my envelope" },
   making: "Making it...",
+  styling: "Styling your photo... up to a minute",
+  styledNote: "This vibe redraws your photo in its style with AI.",
   products: {
     sticker: "Sticker (digital, free)",
     "pc-a6": "Postcard · A6 (148 × 105 mm) — 5 lollipops",
@@ -214,6 +216,8 @@ const ar: Dict = {
   unlockFor: "افتح بـ 5 مصاصات",
   cta: { sticker: "اصنع ملصقي", postcard: "اصنع بطاقتي", envelope: "اصنع ظرفي" },
   making: "جارٍ التحضير...",
+  styling: "نرسم صورتك بالطابع... قد يستغرق دقيقة",
+  styledNote: "هذا الطابع يعيد رسم صورتك بأسلوبه بالذكاء الاصطناعي.",
   products: {
     sticker: "ملصق (رقمي، مجاني)",
     "pc-a6": "بطاقة بريدية · A6 (148 × 105 مم) — 5 مصاصات",
