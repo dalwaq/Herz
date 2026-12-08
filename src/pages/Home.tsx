@@ -144,10 +144,10 @@ export function Home() {
 
       {mine && mine.length > 0 && (
         <Section id="library" title={t.libraryTitle} sub={t.librarySub}>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-6">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-6">
             {mine.map((s) => (
               <Link key={s._id} to={`/sticker/${s._id}`} className="flex justify-center">
-                <StickerArt product={s.product} vibe={s.vibe} src={s.url} alt={s.text || t.occasions[s.occasion]} scale={0.6} />
+                <StickerArt circle product={s.product} vibe={s.vibe} src={s.url} alt={s.text || t.occasions[s.occasion]} scale={0.7} />
               </Link>
             ))}
           </div>

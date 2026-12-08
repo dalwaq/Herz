@@ -109,7 +109,8 @@ function Card({ item, password, canApprove }: { item: Item; password: string; ca
   return (
     <li className="flex flex-col items-center gap-4 rounded-3xl bg-moss p-5">
       <div className="flex h-[200px] items-center justify-center">
-        <StickerArt product={item.product} vibe={item.vibe} text={item.text} src={item.url} alt={alt} scale={0.7} />
+        {/* Shown exactly as it will look on the live feed: a circle. */}
+        <StickerArt circle product={item.product} vibe={item.vibe} text={item.text} src={item.url} alt={alt} scale={0.7} />
       </div>
       <p className="m-0 text-sm text-slate">{new Date(item._creationTime).toLocaleString()}</p>
       <div className="flex w-full gap-2.5">

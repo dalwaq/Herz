@@ -44,12 +44,19 @@ const ORDERS: { sticker: number; quantity: number; paper: Infer<typeof paper>; n
 ];
 
 function placeholderSvg(s: DemoSticker): string {
-  const color = VIBES[s.vibe].color;
+  const color = VIBES[s.vibe]?.color ?? VIBES[0].color;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
 <rect width="600" height="600" fill="${color}"/>
 <circle cx="300" cy="260" r="150" fill="#ffffff" opacity="0.6"/>
 <text x="300" y="500" font-family="sans-serif" font-size="44" text-anchor="middle" fill="#333">${s.text}</text>
 </svg>`;
+}
+
+/** Array lookup that fails loudly on a bad demo index instead of inserting undefined. */
+function at<T>(list: readonly T[], i: number): T {
+  const item = list[i];
+  if (item === undefined) throw new Error(`Demo data index ${i} is out of range.`);
+  return item;
 }
 
 /** Uploads placeholder photos, then inserts demo stickers, wallets and orders. */
@@ -80,7 +87,7 @@ export const insert = internalMutation({
     if (existing) return false;
 
     for (const w of WALLETS) {
-      await ctx.db.insert("wallets", { guestId: GUESTS[w.guest], balance: w.balance, unlocked: w.unlocked });
+      await ctx.db.insert("wallets", { guestId: at(GUESTS, w.guest), balance: w.balance, unlocked: w.unlocked });
     }
 
     const now = Date.now();
@@ -89,8 +96,8 @@ export const insert = internalMutation({
       const shared = s.status !== undefined;
       stickerIds.push(
         await ctx.db.insert("stickers", {
-          guestId: GUESTS[s.guest],
-          photo: photos[i],
+          guestId: at(GUESTS, s.guest),
+          photo: at(photos, i),
           product: s.product,
           occasion: s.occasion,
           vibe: s.vibe,
@@ -104,10 +111,10 @@ export const insert = internalMutation({
     }
 
     for (const o of ORDERS) {
-      const s = STICKERS[o.sticker];
+      const s = at(STICKERS, o.sticker);
       await ctx.db.insert("orders", {
-        guestId: GUESTS[s.guest],
-        stickerId: stickerIds[o.sticker],
+        guestId: at(GUESTS, s.guest),
+        stickerId: at(stickerIds, o.sticker),
         quantity: o.quantity,
         paper: o.paper,
         totalFils: PRINT_PRICE_FILS[s.product] * o.quantity,
