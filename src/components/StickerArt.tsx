@@ -1,5 +1,8 @@
 import { motion } from "framer-motion";
+import { useId } from "react";
 import { VIBES, type Product } from "../../convex/catalog";
+import { isStyled } from "../lib/styles";
+import { CAPTION_FONT, HALO, HALO_WIDTH, INK, LETTER_SPACING, MAX_FONT, MIN_FONT, PAPER, RING_RADIUS, TEXT_RADIUS, TEXT_SPAN, isRtl } from "../lib/stickerLayout";
 
 const SHAPES: Record<Product, { w: number; h: number; r: string }> = {
   sticker: { w: 240, h: 240, r: "50%" },
@@ -19,13 +22,20 @@ type Props = {
   scale?: number;
   /** Show as a round sticker whatever the template, as the live feed does. */
   circle?: boolean;
+  /** The image already has its caption and ring drawn in (finished styled stickers). */
+  captioned?: boolean;
 };
 
 /** A photo framed in the chosen template, on the chosen vibe colour. */
-export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = false }: Props) {
+export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = false, captioned = false }: Props) {
   const shape = circle ? SHAPES.sticker : SHAPES[product];
-  const color = vibe === undefined ? "#fff" : VIBES[vibe]?.color ?? "#dde1d8";
   const isSticker = circle || product === "sticker";
+  // Styled vibes are finished drawings: shown on paper, not tinted with the vibe colour.
+  const styled = vibe !== undefined && isStyled(vibe);
+  const color = vibe === undefined ? "#fff" : styled ? PAPER : VIBES[vibe]?.color ?? "#dde1d8";
+  if (styled && isSticker) {
+    return <DrawnSticker text={text} src={src} alt={alt} size={shape.w * scale} captioned={captioned} />;
+  }
   return (
     <motion.figure
       layout
@@ -41,7 +51,7 @@ export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = 
       transition={{ type: "spring", stiffness: 260, damping: 28 }}
     >
       {src ? (
-        <img src={src} alt={alt} className="absolute inset-0 size-full object-cover" style={vibe === undefined ? undefined : { mixBlendMode: "multiply" }} />
+        <img src={src} alt={alt} className="absolute inset-0 size-full object-cover" style={vibe === undefined || styled ? undefined : { mixBlendMode: "multiply" }} />
       ) : (
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#555b4e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-label={alt} role="img"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
       )}
@@ -52,6 +62,81 @@ export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = 
         >
           {text}
         </figcaption>
+      )}
+    </motion.figure>
+  );
+}
+
+// Drawn (AI-styled) round stickers: the artwork fills the whole circle. Finished stickers already
+// have the ink ring and caption drawn into the image (see lib/finishSticker); before that, the
+// preview draws them on top in the same place.
+const R = 100;
+const TEXT_R = R * TEXT_RADIUS;
+const ARC_END = { x: TEXT_R * Math.cos(Math.PI / 2 - TEXT_SPAN / 2), y: TEXT_R * Math.sin(Math.PI / 2 - TEXT_SPAN / 2) };
+/** Bottom arc, left to right, so letters stand upright. */
+const TEXT_ARC = `M ${R - ARC_END.x} ${R + ARC_END.y} A ${TEXT_R} ${TEXT_R} 0 0 0 ${R + ARC_END.x} ${R + ARC_END.y}`;
+const TEXT_ROOM = TEXT_R * TEXT_SPAN;
+/** Rough width of one capital in Architects Daughter, with the letter spacing, per unit of font size. */
+const CHAR_WIDTH = 0.72;
+
+function DrawnSticker({ text, src, alt, size, captioned }: { text?: string; src?: string | null; alt: string; size: number; captioned: boolean }) {
+  const arcId = useId();
+  const caption = captioned ? "" : text?.trim().toUpperCase() ?? "";
+  const chars = [...caption].length;
+  const fontSize = chars ? Math.max(R * MIN_FONT, Math.min(R * MAX_FONT, TEXT_ROOM / (chars * CHAR_WIDTH))) : 0;
+  // Very long captions are squeezed to fit the arc rather than running off it.
+  const squeeze = chars * CHAR_WIDTH * fontSize > TEXT_ROOM;
+  return (
+    <motion.figure
+      layout
+      className="relative m-0 max-w-full overflow-hidden"
+      style={{
+        width: size,
+        aspectRatio: "1 / 1",
+        borderRadius: "50%",
+        background: PAPER,
+        border: "6px solid #fff",
+        boxShadow: "0 0 0 1px #b9bfb1, 0 10px 30px rgba(21,21,42,.12)",
+      }}
+      transition={{ type: "spring", stiffness: 260, damping: 28 }}
+    >
+      {src ? (
+        <img src={src} alt={alt} className="absolute inset-0 size-full rounded-full object-cover" />
+      ) : (
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#555b4e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="absolute top-1/2 left-1/2 -translate-1/2" aria-label={alt} role="img"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
+      )}
+      {!captioned && (
+        <svg viewBox="0 0 200 200" className="pointer-events-none absolute inset-0 size-full" aria-hidden="true">
+          <circle cx={R} cy={R} r={R * RING_RADIUS} fill="none" stroke={INK} strokeWidth="1.1" />
+          <circle cx={R + 0.7} cy={R - 0.5} r={R * (RING_RADIUS - 0.006)} fill="none" stroke={INK} strokeWidth="0.5" opacity="0.55" />
+          {caption && (
+            <>
+              <path id={arcId} d={TEXT_ARC} fill="none" />
+              {[true, false].map((halo) => (
+                <text
+                  key={halo ? "halo" : "ink"}
+                  fill={halo ? "none" : INK}
+                  stroke={halo ? HALO : INK}
+                  strokeWidth={fontSize * (halo ? HALO_WIDTH : 0.025)}
+                  strokeLinejoin="round"
+                  fontSize={fontSize}
+                  letterSpacing={`${LETTER_SPACING}em`}
+                  direction={isRtl(caption) ? "rtl" : "ltr"}
+                  style={{ fontFamily: CAPTION_FONT }}
+                >
+                  <textPath
+                    href={`#${arcId}`}
+                    startOffset="50%"
+                    textAnchor="middle"
+                    {...(squeeze ? { textLength: TEXT_ROOM, lengthAdjust: "spacingAndGlyphs" } : {})}
+                  >
+                    {caption}
+                  </textPath>
+                </text>
+              ))}
+            </>
+          )}
+        </svg>
       )}
     </motion.figure>
   );

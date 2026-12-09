@@ -23,7 +23,7 @@ const STARTERS = [
 const REEL_SCALE = 1.25;
 
 type FeedItem =
-  | { key: string; alt: string; to: string; sticker: { product: Product; vibe: number; text: string; url: string } }
+  | { key: string; alt: string; to: string; sticker: { product: Product; vibe: number; text: string; url: string; captioned: boolean } }
   | { key: string; alt: string; src: string };
 
 function Reel({ items }: { items: FeedItem[] }) {
@@ -52,7 +52,7 @@ function Reel({ items }: { items: FeedItem[] }) {
           >
             {"sticker" in item ? (
               <Link to={item.to} className="flex size-full items-center justify-center">
-                <StickerArt circle product={item.sticker.product} vibe={item.sticker.vibe} text={item.sticker.text} src={item.sticker.url} alt={item.alt} scale={REEL_SCALE} />
+                <StickerArt circle product={item.sticker.product} vibe={item.sticker.vibe} text={item.sticker.text} captioned={item.sticker.captioned} src={item.sticker.url} alt={item.alt} scale={REEL_SCALE} />
               </Link>
             ) : (
               <StickerArt circle product="sticker" src={item.src} alt={item.alt} scale={REEL_SCALE} />
@@ -90,7 +90,7 @@ export function Home() {
   const reelItems: FeedItem[] = useMemo(() => {
     const live = (feed ?? [])
       .filter((s) => s.url)
-      .map((s) => ({ key: s._id, alt: s.text || t.occasions[s.occasion], to: `/sticker/${s._id}`, sticker: { product: s.product, vibe: s.vibe, text: s.text, url: s.url! } }));
+      .map((s) => ({ key: s._id, alt: s.text || t.occasions[s.occasion], to: `/sticker/${s._id}`, sticker: { product: s.product, vibe: s.vibe, text: s.text, url: s.url!, captioned: s.captioned } }));
     const starters = STARTERS.map((s) => ({ key: s.src, src: s.src, alt: s[lang] }));
     return [...live.slice(0, 8), ...starters];
   }, [feed, lang, t]);

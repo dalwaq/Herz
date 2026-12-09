@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Architect's handwriting for DQ sticker captions (SIL Open Font License). */
+@font-face {
+  font-family: "Architects Daughter";
+  src: url("/fonts/ArchitectsDaughter-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
 @theme {
   --color-sage: #7b8a72;
   --color-wine: #6b1d3a;

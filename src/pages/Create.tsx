@@ -10,6 +10,7 @@ import { useDraft } from "../lib/draft";
 import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
 import { cropPhoto } from "../lib/cropPhoto";
+import { finishSticker } from "../lib/finishSticker";
 import { isStyled } from "../lib/styles";
 import { useLollipops } from "../components/Lollipops";
 import { StickerArt } from "../components/StickerArt";
@@ -68,10 +69,16 @@ export function Create() {
         return;
       }
       // Vibes with example images redraw the photo in their style, then it is cropped to the template again.
+      // Round styled stickers then get their ring and caption drawn into the image itself.
+      let captioned = false;
       if (isStyled(vibe)) {
         setStyling(true);
         const styled = await restyle({ guestId, vibe, product, photo: await photo.arrayBuffer() });
         photo = await cropPhoto(new Blob([styled]), product);
+        if (photo && product === "sticker") {
+          photo = await finishSticker(photo, text);
+          captioned = true;
+        }
         setStyling(false);
         if (!photo) throw new Error("styled image unreadable");
       }
@@ -83,7 +90,7 @@ export function Create() {
       });
       if (!res.ok) throw new Error("upload failed");
       const { storageId } = (await res.json()) as { storageId: Id<"_storage"> };
-      const id = await create({ guestId, photo: storageId, product, occasion, vibe, text, info });
+      const id = await create({ guestId, photo: storageId, product, occasion, vibe, text, info, captioned });
       navigate(`/sticker/${id}`, { state: { fresh: true } });
     } catch (err) {
       toast(errorMessage(err, t.error));

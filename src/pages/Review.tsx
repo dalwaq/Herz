@@ -10,7 +10,7 @@ import { Button } from "../components/ui";
 
 const KEY = "herz.moderator";
 
-type Item = { _id: Id<"stickers">; product: Parameters<typeof StickerArt>[0]["product"]; vibe: number; text: string; url: string | null; occasion: string; _creationTime: number };
+type Item = { _id: Id<"stickers">; product: Parameters<typeof StickerArt>[0]["product"]; vibe: number; text: string; url: string | null; occasion: string; captioned: boolean; _creationTime: number };
 
 /** Moderators approve every upload onto the live feed, or remove it for good. */
 export function Review() {
@@ -110,7 +110,7 @@ function Card({ item, password, canApprove }: { item: Item; password: string; ca
     <li className="flex flex-col items-center gap-4 rounded-3xl bg-moss p-5">
       <div className="flex h-[200px] items-center justify-center">
         {/* Shown exactly as it will look on the live feed: a circle. */}
-        <StickerArt circle product={item.product} vibe={item.vibe} text={item.text} src={item.url} alt={alt} scale={0.7} />
+        <StickerArt circle product={item.product} vibe={item.vibe} text={item.text} captioned={item.captioned} src={item.url} alt={alt} scale={0.7} />
       </div>
       <p className="m-0 text-sm text-slate">{new Date(item._creationTime).toLocaleString()}</p>
       <div className="flex w-full gap-2.5">

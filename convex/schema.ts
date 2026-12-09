@@ -38,6 +38,8 @@ export default defineSchema({
     shared: v.boolean(),
     sharedAt: v.optional(v.number()),
     status: v.optional(reviewStatus),
+    // The photo already has its caption (and ring) drawn in, as finished styled stickers do.
+    captioned: v.optional(v.boolean()),
   })
     .index("by_guest", ["guestId"])
     .index("by_review", ["shared", "status", "sharedAt"])
