@@ -19,6 +19,7 @@ export async function toPublic(ctx: QueryCtx, s: Doc<"stickers">) {
     shared: s.shared,
     saved: s.saved,
     approved: s.status === "approved",
+    captioned: s.captioned === true,
     url: await ctx.storage.getUrl(s.photo),
   };
 }
@@ -40,6 +41,7 @@ export const create = mutation({
     vibe: v.number(),
     text: v.string(),
     info: v.string(),
+    captioned: v.optional(v.boolean()),
   },
   handler: async (ctx, args): Promise<Id<"stickers">> => {
     assertGuest(args.guestId);
@@ -71,6 +73,7 @@ export const create = mutation({
       info: args.info.trim().slice(0, MAX_INFO),
       saved: false,
       shared: false,
+      ...(args.captioned ? { captioned: true } : {}),
       // Every upload waits for a moderator, who puts it on the live feed by approving it.
       status: "pending",
     });
