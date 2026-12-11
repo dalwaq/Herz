@@ -27,6 +27,22 @@ const PROTOTYPES = [
       ar: "بطاقة قصة مطبوعة: رسم بالألوان المائية لمنفضة سيراميك مرسومة باليد بجانب قصتها، بحافة مثقوبة",
     },
   },
+  {
+    src: "/img/stories/hand-me-up.webp",
+    title: { en: "Hand-Me-Up", ar: "إرثٌ يرتقي" },
+    alt: {
+      en: "Printed story card for Hand-Me-Up: sketches of a drop-leaf cabinet with mashrabiya doors, shown open and folded, above its story, with a punched chevron edge",
+      ar: "بطاقة قصة مطبوعة: رسومات لخزانة بجناحين قابلين للطي وأبواب مشربية، مفتوحة ومطوية، فوق قصتها، بحافة مثقوبة",
+    },
+  },
+  {
+    src: "/img/stories/the-un-birthday-present.webp",
+    title: { en: "The Un-Birthday Present", ar: "هدية عيد اللاميلاد" },
+    alt: {
+      en: "Printed story card for The Un-Birthday Present: a framed picture of two red brick squares, one set in white mortar and one in black, beside its story, with a punched chevron edge",
+      ar: "بطاقة قصة مطبوعة: لوحة مؤطّرة لمربعين من الطوب الأحمر، أحدهما بملاط أبيض والآخر بملاط أسود، بجانب قصتها، بحافة مثقوبة",
+    },
+  },
 ] as const;
 
 /** The wall the prototype cards were photographed on, so shared cards sit on the same sage. */
