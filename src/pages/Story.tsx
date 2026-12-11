@@ -85,7 +85,7 @@ export function Story() {
             );
           })}
         </div>
-        <ButtonLink to="/upload" variant="secondary">{t.upload}</ButtonLink>
+        <ButtonLink to="/upload?make=pc-story" variant="secondary">{t.uploadStory}</ButtonLink>
       </div>
     </div>
   );
