@@ -22,7 +22,7 @@ nav{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
 nav a,.login{font-size:16px;padding:10px 4px;color:#4a4f6a;cursor:pointer;background:none;border:none;font-family:inherit}
 nav a.on{color:#15152a;font-weight:600;border-bottom:2px solid #15152a}
 .right{justify-self:end;display:flex;align-items:center;gap:12px}
-.bal{display:flex;align-items:center;gap:4px;height:40px;padding:0 12px 0 6px;border:1px solid #d6d9e6;border-radius:20px;font-weight:600;font-size:16px}
+.bal{display:flex;align-items:center;gap:4px;height:40px;padding:0 12px 0 6px;border:1px solid #d6d9e6;border-radius:20px;font:inherit;font-weight:600;font-size:16px;background:#fbf3f6;color:inherit;cursor:pointer}
 .bal img{height:30px}
 .lang{display:flex;border:1px solid #d6d9e6;border-radius:20px;padding:3px}
 .lang button{min-width:38px;height:32px;border:none;border-radius:16px;font:inherit;font-size:14px;cursor:pointer;background:transparent;color:#4a4f6a}
@@ -32,36 +32,57 @@ main{max-width:1200px;margin:0 auto;padding:40px 40px 64px;display:flex;flex-wra
 .window{width:420px;max-width:100%;height:420px;overflow:hidden}
 .reel{display:flex;flex-direction:column}
 .reel.slide{transition:transform .6s cubic-bezier(.65,0,.35,1)}
-.card{height:420px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:16px}
-.card img{width:220px;height:220px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.slot{height:420px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:16px}
+/* Every round sticker on the site: a 220px circle, nothing behind it. */
+.sticker{width:220px;height:220px;border-radius:50%;object-fit:cover;flex-shrink:0;display:block}
 .sound{font-size:15px;display:flex;align-items:center;gap:8px;padding:10px 14px;text-decoration:underline;text-underline-offset:4px}
 .intro{margin:0;font-size:19px;line-height:1.6;color:#4a4f6a;max-width:480px;white-space:pre-line}
 .cta{height:56px;border-radius:28px;background:#111;color:#fff;border:none;font:inherit;font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;padding:0 28px}
 section{max-width:1200px;margin:0 auto;padding:48px 40px;border-top:1px solid #eceef5}
 h2{font-size:32px;line-height:1.1;margin:0 0 8px;font-weight:600}
 .sub{color:#4a4f6a;margin:0 0 28px;font-size:17px;line-height:1.6}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px}
-.grid figure{margin:0;text-align:center}
-.grid img{width:220px;height:220px;border-radius:50%;object-fit:cover;display:block;margin:0 auto}
-.grid figcaption{font-size:15px;color:#4a4f6a;margin-top:8px}
-.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
-.pack{border:1px solid #d6d9e6;border-radius:20px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative}
-.pack.pop{border:2px solid #6b1d3a}
-.pack .tag{position:absolute;top:-12px;background:#6b1d3a;color:#fff;font-size:13px;padding:3px 12px;border-radius:12px}
-.pops{display:flex;height:96px;align-items:flex-end}
-.pops img{height:96px;margin-inline:-14px}
-.pack b{font-size:22px}
-.price{font-size:17px;color:#4a4f6a;white-space:nowrap}
-.pack button{margin-top:6px;height:44px;border-radius:22px;border:1px solid #111;background:#fff;font:inherit;font-size:15px;padding:0 22px;cursor:pointer}
-.rules{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:8px;color:#4a4f6a;font-size:16px}
-.hero{width:100%;border-radius:20px;display:block}
-.sos{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-top:18px}
-.sos a,.screens a{text-decoration:underline;text-underline-offset:4px}
+.makes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.make{display:flex;flex-direction:column;gap:12px;border:1px solid #d6d9e6;border-radius:20px;padding:20px;transition:transform .2s}
+.make:hover{transform:translateY(-4px)}
+.art{height:236px;display:flex;align-items:center;justify-content:center;border-radius:16px;overflow:hidden}
+.art.box{background:#eef0eb;padding:12px}
+.art img.pc{height:100%;width:auto;max-width:100%;object-fit:contain;border:4px solid #fff;border-radius:3px;box-shadow:0 0 0 1px #c9cdc2,0 10px 30px rgba(21,21,42,.12)}
+.art img.wide{width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(21,21,42,.18))}
+.make b{font-size:19px}
+.make span{font-size:15px;line-height:1.4;color:#4a4f6a}
+.artist{border:1px solid #d6d9e6;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:20px}
+.artist-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px}
+.artist h3{margin:0 0 8px;font-size:24px;font-weight:600}
+.artist p{margin:0;max-width:640px;font-size:17px;line-height:1.6;color:#4a4f6a}
+.ghost{height:52px;border-radius:26px;border:1.5px solid #111;display:flex;align-items:center;gap:8px;padding:0 24px;font-size:16px;font-weight:500;white-space:nowrap}
+.pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:720px}
+.pieces div{aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#faf6ee}
+.pieces img{width:100%;height:100%;object-fit:contain;padding:8px;mix-blend-mode:multiply}
 .screens{display:flex;flex-wrap:wrap;gap:16px 28px;font-size:17px}
+.screens a{text-decoration:underline;text-underline-offset:4px}
+/* Lollipop packs and prices live only in this pop-up, opened from the lollipop button. */
+dialog{border:none;border-radius:24px;padding:22px;width:min(440px,calc(100% - 32px));box-shadow:0 20px 60px rgba(21,21,42,.25);color:inherit}
+dialog::backdrop{background:rgba(20,20,30,.45)}
+.sheet{display:flex;flex-direction:column;gap:14px}
+.sheet-top{display:flex;justify-content:space-between;align-items:center}
+.sheet-top h2{font-size:24px;margin:0}
+.x{width:44px;height:44px;border-radius:22px;border:none;background:#f1f2f8;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lead{display:flex;gap:12px;align-items:center}
+.lead>img{height:64px}
+.lead p{margin:0 0 4px;font-size:14px;line-height:1.5;color:#4a4f6a}
+.cost{display:inline-flex;align-items:center;gap:3px;font-weight:600;color:#15152a;vertical-align:middle}
+.cost img{height:1.4em}
+.pack{display:flex;align-items:center;gap:12px;border:1px solid #e3e5ee;border-radius:16px;padding:12px 14px}
+.pack>img{height:40px}
+.pack div{flex:1;display:flex;flex-direction:column;gap:2px}
+.pack small{color:#6b1d3a;font-weight:600;font-size:12px}
+.pack .price{font-size:15px;font-weight:500;white-space:nowrap}
+.pack button{height:40px;border-radius:20px;border:none;background:#111;color:#fff;font:inherit;font-size:15px;font-weight:600;padding:0 18px;cursor:pointer}
+.paynote{margin:0;text-align:center;font-size:12px;color:#5a6080}
 footer{text-align:center;color:#8a8ea6;font-size:13px;padding:32px 20px}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:22px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:22px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
 .toast.show{opacity:1}
-@media (max-width:640px){header{grid-template-columns:1fr auto;padding:12px 20px}nav{grid-column:1/-1;grid-row:2;gap:18px}main{padding:24px 20px 48px;gap:32px}.window,.card{height:320px}section{padding:36px 20px}h2{font-size:28px}}
+@media (max-width:640px){header{grid-template-columns:1fr auto;padding:12px 20px}nav{grid-column:1/-1;grid-row:2;gap:18px}main{padding:24px 20px 48px;gap:32px}.window,.slot{height:320px}section{padding:36px 20px}h2{font-size:28px}.artist{padding:20px}}
 @media (prefers-reduced-motion:no-preference){.beat{stroke-dasharray:1;stroke-dashoffset:1;animation:beat 1s ease-in-out .3s 1 both}@keyframes beat{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}}
 </style>
 </head>
@@ -71,12 +92,11 @@ footer{text-align:center;color:#8a8ea6;font-size:13px;padding:32px 20px}
 <header>
 <div><a class="login" href="app/WebLogin.html" data-en="app/WebLogin.html" data-ar="app/ArWebLogin.html" data-t="login">Log in</a></div>
 <nav aria-label="Main">
-<a class="on" href="#stickers" data-t="feed">Live feed</a>
-<a href="#story">Story of Space</a>
-<a href="app/WebCreate.html" data-en="app/WebCreate.html" data-ar="app/ArWebCreate.html" data-t="create">Create</a>
-<a href="app/index.html" data-t="app">App</a>
+<a class="on" href="./" data-t="feed">Live feed</a>
+<a href="app/WebPhotos.html" data-en="app/WebPhotos.html" data-ar="app/ArWebPhotos.html" data-t="create">Create</a>
+<a href="app/WebShop.html" data-en="app/WebShop.html" data-ar="app/ArWebShop.html" data-t="story">Story of Space</a>
 </nav>
-<div class="right"><a class="bal" href="#lollipops" aria-label="Your lollipops: 0"><img src="lollipop.png" alt=""><span>0</span></a><div class="lang" role="group" aria-label="Language"><button id="en" aria-pressed="true">EN</button><button id="ar" aria-pressed="false">ع</button></div></div>
+<div class="right"><button class="bal" id="bal" type="button" aria-haspopup="dialog" aria-label="Your lollipops: 0"><img src="lollipop.png" alt=""><span>0</span></button><div class="lang" role="group" aria-label="Language"><button id="en" aria-pressed="true">EN</button><button id="ar" aria-pressed="false">ع</button></div></div>
 </header>
 <main>
 <div class="col">
@@ -90,27 +110,27 @@ Digital stickers are always free.</p>
 </div>
 </main>
 
-<section id="stickers">
-<h2 data-t="allTitle">All stickers</h2>
-<p class="sub" data-t="allSub">Every sticker made so far.</p>
-<div class="grid" id="grid"></div>
+<section id="create">
+<h2 data-t="createTitle">Create</h2>
+<p class="sub" data-t="createSub">Pick what to make, then upload your photo or sketch.</p>
+<div class="makes">
+<a class="make" href="app/WebPhotos.html" data-en="app/WebPhotos.html" data-ar="app/ArWebPhotos.html"><div class="art"><img class="sticker" src="sticker-1.webp" alt=""></div><b data-t="stickerName">Sticker</b><span data-t="stickerDesc">A round digital sticker.</span></a>
+<a class="make" href="app/WebPhotos.html" data-en="app/WebPhotos.html" data-ar="app/ArWebPhotos.html"><div class="art box"><img class="pc" src="img/postcard.webp" alt="" loading="lazy"></div><b data-t="postcardName">Postcard</b><span data-t="postcardDesc">A6 or 5 × 7 in, ready to print.</span></a>
+<a class="make" href="app/WebPhotos.html" data-en="app/WebPhotos.html" data-ar="app/ArWebPhotos.html"><div class="art box"><img class="wide" src="img/story-postcard.webp" alt="" loading="lazy"></div><b data-t="storyName">Story postcard</b><span data-t="storyDesc">A5 landscape and punched, with your story and its measurements.</span></a>
+<a class="make" href="app/WebPhotos.html" data-en="app/WebPhotos.html" data-ar="app/ArWebPhotos.html"><div class="art box"><img class="pc" style="width:100%;height:auto;max-height:100%" src="img/invitation.webp" alt="" loading="lazy"></div><b data-t="inviteName">Invitation</b><span data-t="inviteDesc">5 × 7 in, for weddings, parties and gatherings.</span></a>
+</div>
 </section>
 
-<section id="lollipops">
-<h2 data-t="lolliTitle">Lollipops</h2>
-<p class="sub" data-t="lolliSub">Lollipops unlock premium templates like postcards and envelopes.</p>
-<div class="packs" id="packs"></div>
-<ul class="rules">
-<li data-t="rule1">The circle sticker template is always free.</li>
-<li data-t="rule2">Every other template costs 5 lollipops.</li>
-</ul>
-</section>
-
-<section id="story">
-<h2>Story of Space</h2>
-<p class="sub" data-t="sosSub">One-of-a-kind pieces, each with a HERZ story card.</p>
-<img class="hero" src="story-of-space-hero.png" alt="A table set with flowers, fruit and glassware">
-<div class="sos"><span></span><a href="https://storyofspace.myshopify.com" target="_blank" rel="noopener" data-t="sosLink">Visit the shop</a></div>
+<section id="artists">
+<h2 data-t="artistsTitle">Discover artists</h2>
+<p class="sub" data-t="artistsSub">Have your photo redrawn in an artist's hand. Pick their style when you create.</p>
+<article class="artist">
+<div class="artist-top">
+<div><h3>DQ</h3><p data-t="dqBio"></p></div>
+<a class="ghost" href="app/WebPhotos.html" data-en="app/WebPhotos.html" data-ar="app/ArWebPhotos.html"><span data-t="drawDq">Draw in DQ's style</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+<div class="pieces"><div><img src="img/sketch-1.webp" alt="A drawing by DQ, 1" data-alt="1" loading="lazy"></div><div><img src="img/sketch-2.webp" alt="A drawing by DQ, 2" data-alt="2" loading="lazy"></div><div><img src="img/sketch-3.webp" alt="A drawing by DQ, 3" data-alt="3" loading="lazy"></div></div>
+</article>
 </section>
 
 <section id="app">
@@ -124,27 +144,52 @@ Digital stickers are always free.</p>
 </section>
 
 <footer>HERZ · حِرز</footer>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+<div class="sheet">
+<div class="sheet-top"><h2 id="sheetTitle" data-t="getLollipops">Get lollipops</h2><button class="x" id="close" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="lead"><img src="lollipop.png" alt=""><div><p data-t="sheetBody"></p><p id="costs"></p><p style="font-weight:600;color:#15152a" id="have"></p></div></div>
+<div id="packs" style="display:flex;flex-direction:column;gap:10px"></div>
+<p class="paynote" data-t="payNote"></p>
+</div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-  const stickers=[{src:'sticker-1.webp',alt:'Sticker: No. 1 stress deterrent',en:'No. 1 stress deterrent',ar:'رقم ١ لتخفيف التوتر'},{src:'sticker-2.webp',alt:'Sticker: panda in a supermarket',en:'Panda in a supermarket',ar:'باندا في السوبرماركت'}];
-  const packs=[{n:10,p:'1.110 KD',c:1},{n:20,p:'2.110 KD',c:2,pop:true},{n:60,p:'6.110 KD',c:3}];
+  const stickers=[{src:'sticker-1.webp',alt:'Sticker: No. 1 stress deterrent'},{src:'sticker-2.webp',alt:'Sticker: panda in a supermarket'}];
+  const packs=[{n:10,p:'1.110'},{n:20,p:'2.110',pop:true},{n:60,p:'6.110'}];
   const reel=document.getElementById('reel'),list=stickers.concat([stickers[0]]);
-  list.forEach(s=>{const d=document.createElement('div');d.className='card';const i=document.createElement('img');i.src=s.src;i.alt=s.alt;d.appendChild(i);reel.appendChild(d)});
+  list.forEach(s=>{const d=document.createElement('div');d.className='slot';const i=document.createElement('img');i.className='sticker';i.src=s.src;i.alt=s.alt;d.appendChild(i);reel.appendChild(d)});
   let idx=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h=()=>reel.parentElement.clientHeight;
   setInterval(()=>{
     if(document.hidden)return;
     idx++;reel.classList.toggle('slide',!reduce);reel.style.transform='translateY('+(-idx*h())+'px)';
     if(idx>=stickers.length)setTimeout(()=>{reel.classList.remove('slide');idx=0;reel.style.transform='translateY(0)'},reduce?0:650);
-  },2000);
-  const T={en:{note:"Preview. Payments and uploads aren't live yet.",feed:'Live feed',create:'Create',app:'App',login:'Log in',upload:'Upload your sticker',sound:'Soundtrack',intro:'Turn a photo into a sticker with your vibe.\nDigital stickers are always free.',soon:'Coming soon',allTitle:'All stickers',allSub:'Every sticker made so far.',lolliTitle:'Lollipops',lolliSub:'Lollipops unlock premium templates like postcards and envelopes.',rule1:'The circle sticker template is always free.',rule2:'Every other template costs 5 lollipops.',sosSub:'One-of-a-kind pieces, each with a HERZ story card.',sosLink:'Visit the shop',appTitle:'The HERZ app',appSub:'Click through every screen of the app and the website, in English and Arabic.',appEn:'App screens (English)',appAr:'App screens (Arabic)',appAll:'All screens',pack:'lollipops',popular:'Most popular',buy:'Buy'},
-         ar:{note:'نسخة تجريبية. الدفع ورفع الصور غير مفعّلين بعد.',feed:'البث المباشر',create:'صمّم',app:'التطبيق',login:'تسجيل الدخول',upload:'حمّل ملصقك',sound:'الموسيقى',intro:'حوّل صورتك إلى ملصق بأسلوبك.\nالملصقات الرقمية مجانية دائماً.',soon:'قريباً',allTitle:'كل الملصقات',allSub:'كل الملصقات التي صُنعت حتى الآن.',lolliTitle:'المصّاصات',lolliSub:'المصّاصات تفتح القوالب المميزة مثل البطاقات البريدية والأظرف.',rule1:'قالب الملصق الدائري مجاني دائماً.',rule2:'كل قالب آخر بـ ٥ مصّاصات.',sosSub:'قطع فريدة، كل قطعة مع بطاقة قصة من حِرز.',sosLink:'زوروا المتجر',appTitle:'تطبيق حِرز',appSub:'تصفّح كل شاشات التطبيق والموقع، بالعربية والإنجليزية.',appEn:'شاشات التطبيق (إنجليزي)',appAr:'شاشات التطبيق (عربي)',appAll:'كل الشاشات',pack:'مصّاصة',popular:'الأكثر طلباً',buy:'اشترِ'}};
-  let lang='en';
-  const grid=document.getElementById('grid'),packsEl=document.getElementById('packs');
+  },2400);
+  const T={en:{note:"Preview. Payments and uploads aren't live yet.",feed:'Live feed',create:'Create',story:'Story of Space',login:'Log in',upload:'Upload your sticker',sound:'Soundtrack',intro:'Turn a photo into a sticker with your vibe.\nDigital stickers are always free.',soon:'Coming soon',
+    createTitle:'Create',createSub:'Pick what to make, then upload your photo or sketch.',stickerName:'Sticker',stickerDesc:'A round digital sticker.',postcardName:'Postcard',postcardDesc:'A6 or 5 × 7 in, ready to print.',storyName:'Story postcard',storyDesc:'A5 landscape and punched, with your story and its measurements.',inviteName:'Invitation',inviteDesc:'5 × 7 in, for weddings, parties and gatherings.',
+    artistsTitle:'Discover artists',artistsSub:"Have your photo redrawn in an artist's hand. Pick their style when you create.",drawDq:"Draw in DQ's style",piece:'A drawing by DQ, ',
+    dqBio:"DQ is one of the creative minds behind Archlab, where every project starts with a problem worth solving. She's drawn to thoughtful restorations and to using tech to make everyday life work better. Her mind runs in seasons, and she's learned to design with every one of them. Her work is guided by one simple brief: telling stories, with music as her fuel.",
+    appTitle:'The HERZ app',appSub:'Click through every screen of the app and the website, in English and Arabic.',appEn:'App screens (English)',appAr:'App screens (Arabic)',appAll:'All screens',
+    getLollipops:'Get lollipops',sheetBody:'Lollipops unlock every template. The circle sticker is always free.',rule2:'Postcards cost',rule3:'Invitations cost',have:n=>'You have '+n+' lollipops',lollipops:'lollipops',popular:'Most popular',buy:'Buy',kd:'KD',payNote:'Pay with KNET or card. Payments aren\'t live yet.',close:'Close',bal:n=>'Your lollipops: '+n},
+         ar:{note:'نسخة تجريبية. الدفع ورفع الصور غير مفعّلين بعد.',feed:'البث المباشر',create:'صمّم',story:'Story of Space',login:'تسجيل الدخول',upload:'حمّل ملصقك',sound:'الموسيقى',intro:'حوّل صورتك إلى ملصق بأسلوبك.\nالملصقات الرقمية مجانية دائماً.',soon:'قريباً',
+    createTitle:'صمّم',createSub:'اختر ما تريد صنعه، ثم حمّل صورتك أو رسمتك.',stickerName:'ملصق',stickerDesc:'ملصق رقمي دائري.',postcardName:'بطاقة بريدية',postcardDesc:'A6 أو 5 × 7 إنش، جاهزة للطباعة.',storyName:'بطاقة قصة',storyDesc:'A5 بالعرض بحافة مثقّبة، مع قصتك ومقاساتها.',inviteName:'دعوة',inviteDesc:'5 × 7 إنش، للأعراس والحفلات والمناسبات.',
+    artistsTitle:'اكتشف الفنانين',artistsSub:'دع فناناً يعيد رسم صورتك بيده. اختر أسلوبه عند التصميم.',drawDq:'ارسمها بأسلوب DQ',piece:'رسمة من DQ، ',
+    dqBio:'DQ واحدة من العقول المبدعة وراء Archlab، حيث يبدأ كل مشروع بمشكلة تستحق الحل. تنجذب إلى الترميم المدروس، وإلى توظيف التقنية لتجعل الحياة اليومية أسهل. عقلها يعمل بالفصول، وتعلّمت أن تصمّم مع كل فصل منها. ويقود عملها توجيه واحد بسيط: أن تروي القصص، والموسيقى وقودها.',
+    appTitle:'تطبيق حِرز',appSub:'تصفّح كل شاشات التطبيق والموقع، بالعربية والإنجليزية.',appEn:'شاشات التطبيق (إنجليزي)',appAr:'شاشات التطبيق (عربي)',appAll:'كل الشاشات',
+    getLollipops:'احصل على مصاصات',sheetBody:'المصاصات تفتح كل القوالب. الملصق الدائري مجاني دائماً.',rule2:'البطاقات البريدية بـ',rule3:'الدعوات بـ',have:n=>'لديك '+n+' مصّاصة',lollipops:'مصّاصة',popular:'الأكثر طلباً',buy:'شراء',kd:'د.ك',payNote:'الدفع عبر كي نت أو البطاقة. الدفع غير مفعّل بعد.',close:'إغلاق',bal:n=>'مصّاصاتك: '+n}};
+  let lang='en';const bal=0;
+  const sheet=document.getElementById('sheet'),packsEl=document.getElementById('packs');
+  const cost=n=>'<span class="cost">'+n+'<img src="lollipop.png" alt="'+T[lang].lollipops+'"></span>';
   function render(){
-    grid.innerHTML=stickers.map(s=>'<figure><img src="'+s.src+'" alt="'+s.alt+'"><figcaption>'+s[lang]+'</figcaption></figure>').join('');
-    packsEl.innerHTML=packs.map(k=>'<div class="pack'+(k.pop?' pop':'')+'">'+(k.pop?'<span class="tag">'+T[lang].popular+'</span>':'')+'<div class="pops">'+'<img src="lollipop.png" alt="">'.repeat(k.c)+'</div><b>'+k.n+' '+T[lang].pack+'</b><span class="price">'+k.p+'</span><button class="soon">'+T[lang].buy+'</button></div>').join('');
+    const t=T[lang];
+    document.getElementById('costs').innerHTML=t.rule2+' '+cost(5)+'<br>'+t.rule3+' '+cost(10);
+    document.getElementById('have').textContent=t.have(bal);
+    document.getElementById('bal').setAttribute('aria-label',t.bal(bal));
+    document.getElementById('close').setAttribute('aria-label',t.close);
+    document.querySelectorAll('.pieces img').forEach(i=>{i.alt=t.piece+i.dataset.alt});
+    packsEl.innerHTML=packs.map(k=>'<div class="pack"><img src="lollipop.png" alt=""><div><b>'+k.n+' '+t.lollipops+'</b>'+(k.pop?'<small>'+t.popular+'</small>':'')+'</div><span class="price">'+k.p+' '+t.kd+'</span><button class="soon" type="button">'+t.buy+'</button></div>').join('');
     bindSoon(packsEl);
   }
   function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
@@ -154,9 +199,12 @@ Digital stickers are always free.</p>
     render()}
   const toast=document.getElementById('toast');let tm;
   function bindSoon(root){root.querySelectorAll('.soon').forEach(e=>e.addEventListener('click',ev=>{ev.preventDefault();toast.textContent=T[lang].soon;toast.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>toast.classList.remove('show'),1800)}))}
+  document.getElementById('bal').onclick=()=>sheet.showModal();
+  document.getElementById('close').onclick=()=>sheet.close();
+  sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
   document.getElementById('en').onclick=()=>setLang('en');
   document.getElementById('ar').onclick=()=>setLang('ar');
-  render();
+  setLang('en');
 }
 </script>
 </body>

@@ -3,9 +3,8 @@ import { useQuery } from "convex/react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
-import { isFree, unlockCost, type Product } from "../../convex/catalog";
+import type { Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
-import { LollipopCost } from "../components/Lollipops";
 import { guestId } from "../lib/guest";
 import { StickerArt } from "../components/StickerArt";
 import { ARTISTS } from "../lib/artists";
@@ -166,10 +165,8 @@ export function Home() {
             <motion.div key={m.key} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06 }} whileHover={{ y: -4 }}>
               <Link to={`/upload?make=${m.product}`} className="flex h-full flex-col gap-3 rounded-[20px] border border-field p-5">
                 <div aria-hidden="true" className={`flex h-[236px] items-center justify-center rounded-2xl ${m.product === "sticker" ? "" : "overflow-hidden bg-moss p-3"}`}>{m.art}</div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <b className="text-[19px]">{t.makeCards[m.key].name}</b>
-                  <span className="text-sm whitespace-nowrap text-slate">{isFree(m.product) ? t.free : <LollipopCost n={unlockCost(m.product)} className="text-base font-semibold text-ink" />}</span>
-                </div>
+                {/* No prices here: lollipop costs only show in the lollipop pop-up and in Create. */}
+                <b className="text-[19px]">{t.makeCards[m.key].name}</b>
                 <span className="text-[15px] leading-snug text-slate">{t.makeCards[m.key].desc}</span>
               </Link>
             </motion.div>
