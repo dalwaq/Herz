@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import { isFree, type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
+import { LollipopCost } from "../components/Lollipops";
 import { guestId } from "../lib/guest";
 import { StickerArt } from "../components/StickerArt";
 import { ARTISTS } from "../lib/artists";
@@ -149,7 +150,7 @@ export function Home() {
                 <div aria-hidden="true" className="flex h-[190px] items-center justify-center overflow-hidden rounded-2xl bg-moss p-3">{m.art}</div>
                 <div className="flex items-baseline justify-between gap-2">
                   <b className="text-[19px]">{t.makeCards[m.key].name}</b>
-                  <span className="text-sm whitespace-nowrap text-slate">{isFree(m.product) ? t.free : t.costsLollipops}</span>
+                  <span className="text-sm whitespace-nowrap text-slate">{isFree(m.product) ? t.free : <LollipopCost className="text-base font-semibold text-ink" />}</span>
                 </div>
                 <span className="text-[15px] leading-snug text-slate">{t.makeCards[m.key].desc}</span>
               </Link>

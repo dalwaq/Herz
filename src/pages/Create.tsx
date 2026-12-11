@@ -12,7 +12,7 @@ import { guestId } from "../lib/guest";
 import { cropPhoto } from "../lib/cropPhoto";
 import { finishSticker } from "../lib/finishSticker";
 import { PICKABLE_VIBES, isStyled, vibeIcon } from "../lib/styles";
-import { useLollipops } from "../components/Lollipops";
+import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { StickerArt } from "../components/StickerArt";
 import { useToast } from "../components/Toast";
 import { Arrow, BackButton, Button, Pill } from "../components/ui";
@@ -144,7 +144,7 @@ export function Create() {
                     transition={{ duration: 0.9, delay: 0.15 }}
                   />
                   <div className="text-xl font-semibold">{t.locked}</div>
-                  <div className="text-slate">{t.unlockWith}</div>
+                  <div className="flex items-center gap-1.5 text-slate">{t.unlockWith} <LollipopCost className="font-semibold text-ink" /></div>
                   <button
                     onClick={onUnlock}
                     disabled={busy}
@@ -247,8 +247,16 @@ export function Create() {
 
           {locked ? (
             <Button onClick={onUnlock} disabled={busy} className="w-full !bg-wine">
-              <img src="/img/lollipop.png" alt="" className="h-[26px] w-auto" />
-              {enough ? t.unlockFor : t.getLollipops}
+              {enough ? (
+                <>
+                  {t.unlockFor} <LollipopCost />
+                </>
+              ) : (
+                <>
+                  <img src="/img/lollipop.png" alt="" className="h-[26px] w-auto" />
+                  {t.getLollipops}
+                </>
+              )}
             </Button>
           ) : (
             <Button onClick={onGenerate} disabled={busy} className="w-full">
