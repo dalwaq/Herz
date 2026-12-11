@@ -63,8 +63,8 @@ export function Layout() {
         <div className="hidden sm:block" aria-hidden="true" />
         <nav aria-label="Main" className="flex flex-wrap justify-center gap-x-3 sm:gap-x-7">
           <NavItem to="/feed" also={["/sticker"]}>{t.feed}</NavItem>
-          <NavItem to="/story">{t.story}</NavItem>
           <NavItem to="/upload" also={["/create", "/print"]}>{t.create}</NavItem>
+          <NavItem to="/story">{t.story}</NavItem>
         </nav>
         <div className="justify-self-end">
           <BalanceButton />
