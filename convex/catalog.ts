@@ -18,7 +18,7 @@ export function unlockCost(product: Product): number {
 }
 
 /** Every new account starts with this many lollipops. */
-export const SIGN_UP_LOLLIPOPS = 11;
+export const SIGN_UP_LOLLIPOPS = 25;
 
 export const LOLLIPOP_PACKS = [
   { lollipops: 10, priceFils: 1110 },

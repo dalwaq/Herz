@@ -1,10 +1,12 @@
 import { useCompleteChangeEmail, useCompletePasswordRecovery, useCompleteSignUpWithEmailPassword } from "@convex-dev/auth/methods/email-password/react";
-import { useState, type FormEvent, type ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useConvexAuth } from "convex/react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import { useLang } from "../i18n";
 import { useAuthError } from "../lib/auth";
 import { Button, ButtonLink } from "../components/ui";
+import { useCelebrate } from "../components/LollipopRain";
 
 // Landing pages for the links Convex Auth emails. Each link carries `?code=` and only works
 // in the browser that started the flow, which kept its secret.
@@ -24,12 +26,26 @@ function useLinkError() {
   return (error: string) => (error === "MISSING_SECRET" ? t.otherBrowser : t.authErrors[error] ? authError(error) : t.badLink);
 }
 
-/** Opened from the sign-up email: confirms the address and signs the person in. */
+/**
+ * Opened from the sign-up email: confirms the address and signs the person in, then goes
+ * straight to the Create page while lollipops rain down to welcome them (their sign-up gift).
+ */
 export function VerifyEmail() {
   const { t } = useLang();
   const [params] = useSearchParams();
   const state = useCompleteSignUpWithEmailPassword(api.auth, { emailCode: params.get("code") ?? "" });
   const linkError = useLinkError();
+  const { isAuthenticated } = useConvexAuth();
+  const celebrate = useCelebrate();
+  const navigate = useNavigate();
+  const welcomed = useRef(false);
+  // Wait for the new session too, so the Create page doesn't send them back to log in.
+  useEffect(() => {
+    if (state.status !== "complete" || !isAuthenticated || welcomed.current) return;
+    welcomed.current = true;
+    celebrate();
+    navigate("/upload", { replace: true });
+  }, [state.status, isAuthenticated, celebrate, navigate]);
   return (
     <Shell title={t.createAccount}>
       {state.status === "loading" && <p role="status" className="m-0 text-slate">{t.confirming}</p>}

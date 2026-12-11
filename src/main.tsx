@@ -10,6 +10,7 @@ import { LangProvider } from "./i18n";
 import { DraftProvider } from "./lib/draft";
 import { LollipopProvider } from "./components/Lollipops";
 import { ToastProvider } from "./components/Toast";
+import { CelebrationProvider } from "./components/LollipopRain";
 import "./index.css";
 
 const root = createRoot(document.getElementById("root")!);
@@ -34,9 +35,11 @@ if (!url) {
             <LangProvider>
               <ToastProvider>
                 <LollipopProvider>
-                  <DraftProvider>
-                    <App />
-                  </DraftProvider>
+                  <CelebrationProvider>
+                    <DraftProvider>
+                      <App />
+                    </DraftProvider>
+                  </CelebrationProvider>
                 </LollipopProvider>
               </ToastProvider>
             </LangProvider>
