@@ -44,25 +44,30 @@ export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="bg-sage px-3 py-1.5 text-center text-[13px] text-white">{t.note}</div>
-      <div className="flex justify-center pt-5 pb-1">
-        <Link to="/feed" aria-label={t.home}>
-          <Heart beatKey={location.pathname} />
-        </Link>
-      </div>
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 border-b border-line px-5 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:px-10 sm:py-3.5">
+      {/* Top line: log in, the heart in the middle, language switch. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 px-4 pt-5 pb-1 sm:px-10">
         <div className="justify-self-start">
           <NavLink to="/login" className={({ isActive }) => `px-1.5 py-2.5 text-[15px] font-medium ${isActive ? "text-ink underline underline-offset-4" : "text-slate"}`}>
             {t.login}
           </NavLink>
         </div>
-        <nav aria-label="Main" className="col-span-full row-start-2 flex flex-wrap justify-center gap-[18px] sm:col-span-1 sm:row-start-auto sm:gap-7">
+        <Link to="/feed" aria-label={t.home}>
+          <Heart beatKey={location.pathname} />
+        </Link>
+        <div className="justify-self-end">
+          <LangSwitch />
+        </div>
+      </div>
+      {/* Page links in the middle, lollipops on the far side. */}
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 border-b border-line px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-x-4 sm:px-10 sm:py-3.5">
+        <div className="hidden sm:block" aria-hidden="true" />
+        <nav aria-label="Main" className="flex flex-wrap justify-center gap-x-3 sm:gap-x-7">
           <NavItem to="/feed" also={["/sticker"]}>{t.feed}</NavItem>
           <NavItem to="/story">{t.story}</NavItem>
           <NavItem to="/upload" also={["/create", "/print"]}>{t.create}</NavItem>
         </nav>
-        <div className="flex items-center gap-2.5 justify-self-end">
+        <div className="justify-self-end">
           <BalanceButton />
-          <LangSwitch />
         </div>
       </header>
       <main className="flex-1">

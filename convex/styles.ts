@@ -5,15 +5,20 @@ import { product } from "./schema";
 import { VIBES, type Product } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { STYLE_REFS } from "./styleRefs";
+import { fromBase64, toBase64 } from "./base64";
+import { DEFAULT_IMAGINE_MODEL, pickStyleImages, restyleWithImagineArt } from "./imagineRestyle";
 
-// Restyles an uploaded photo in a vibe's style with Google's Gemini image model, using the
-// example images bundled from styles/<vibe>/. Needs GEMINI_API_KEY; GEMINI_IMAGE_MODEL is optional.
+// Restyles an uploaded photo in a vibe's style, using the example images bundled from styles/<vibe>/.
+// With IMAGINE_API_KEY set it uses ImagineArt (IMAGINE_IMAGE_MODEL optional); otherwise Google's
+// Gemini image model with GEMINI_API_KEY (GEMINI_IMAGE_MODEL optional).
 // Convex provides process.env at runtime; the browser build also reads this file for types.
 declare const process: { env: Record<string, string | undefined> };
 
 const DEFAULT_MODEL = "gemini-nano-banana-2.1";
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 const TIMEOUT_MS = 120_000;
+/** ImagineArt takes only two style examples; these are sent first (file names in styles/<vibe>/). */
+const IMAGINE_STYLE_IMAGES: Record<string, readonly string[]> = { dq: ["style.jpeg", "dq-1.jpg"] };
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Restyles one visitor may run per day. */
 const PER_GUEST_DAILY = 10;
@@ -59,14 +64,28 @@ export const restyle = action({
   args: { guestId, vibe: v.number(), product, photo: v.bytes() },
   handler: async (ctx, args): Promise<ArrayBuffer> => {
     assertGuest(args.guestId);
-    const style = STYLE_REFS[VIBES[args.vibe]?.name.toLowerCase() ?? ""];
+    const vibe = VIBES[args.vibe]?.name.toLowerCase() ?? "";
+    const style = STYLE_REFS[vibe];
     if (!style || style.images.length === 0) throw new ConvexError("This vibe doesn't restyle photos yet.");
     if (args.photo.byteLength === 0 || args.photo.byteLength > MAX_PHOTO_BYTES) {
       throw new ConvexError("Please choose a smaller photo.");
     }
+    const imagineKey = process.env.IMAGINE_API_KEY;
     const key = process.env.GEMINI_API_KEY;
-    if (!key) throw new ConvexError("Styling isn't set up yet. Please try again later.");
+    if (!imagineKey && !key) throw new ConvexError("Styling isn't set up yet. Please try again later.");
     await ctx.runMutation(internal.styles.claim, { guestId: args.guestId });
+
+    if (imagineKey) {
+      return await restyleWithImagineArt(ctx.storage, {
+        key: imagineKey,
+        model: process.env.IMAGINE_IMAGE_MODEL || DEFAULT_IMAGINE_MODEL,
+        prompt: style.prompt,
+        photo: args.photo,
+        styleImages: pickStyleImages(style.images, IMAGINE_STYLE_IMAGES[vibe]),
+        aspectRatio: ASPECT[args.product],
+      });
+    }
+    if (!key) throw new ConvexError("Styling isn't set up yet. Please try again later.");
 
     const model = process.env.GEMINI_IMAGE_MODEL || DEFAULT_MODEL;
     const body = {
@@ -122,30 +141,3 @@ type GeminiResponse = {
   candidates?: { finishReason?: string; content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] } }[];
   promptFeedback?: { blockReason?: string };
 };
-
-const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-function toBase64(bytes: Uint8Array): string {
-  let out = "";
-  for (let i = 0; i < bytes.length; i += 3) {
-    const n = ((bytes[i] ?? 0) << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0);
-    out += ALPHABET.charAt((n >> 18) & 63) + ALPHABET.charAt((n >> 12) & 63);
-    out += i + 1 < bytes.length ? ALPHABET.charAt((n >> 6) & 63) : "=";
-    out += i + 2 < bytes.length ? ALPHABET.charAt(n & 63) : "=";
-  }
-  return out;
-}
-
-function fromBase64(text: string): Uint8Array {
-  const clean = text.replace(/[^A-Za-z0-9+/]/g, "");
-  const out = new Uint8Array(Math.floor((clean.length * 3) / 4));
-  const at = (i: number) => (i < clean.length ? ALPHABET.indexOf(clean.charAt(i)) : 0);
-  let o = 0;
-  for (let i = 0; i < clean.length; i += 4) {
-    const n = (at(i) << 18) | (at(i + 1) << 12) | (at(i + 2) << 6) | at(i + 3);
-    if (o < out.length) out[o++] = (n >> 16) & 255;
-    if (o < out.length) out[o++] = (n >> 8) & 255;
-    if (o < out.length) out[o++] = n & 255;
-  }
-  return out;
-}

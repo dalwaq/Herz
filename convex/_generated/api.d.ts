@@ -8,10 +8,12 @@
  * @module
  */
 
+import type * as base64 from "../base64.js";
 import type * as catalog from "../catalog.js";
 import type * as guest from "../guest.js";
 import type * as imagine from "../imagine.js";
 import type * as imagineArt from "../imagineArt.js";
+import type * as imagineRestyle from "../imagineRestyle.js";
 import type * as moderation from "../moderation.js";
 import type * as orders from "../orders.js";
 import type * as seed from "../seed.js";
@@ -27,10 +29,12 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  base64: typeof base64;
   catalog: typeof catalog;
   guest: typeof guest;
   imagine: typeof imagine;
   imagineArt: typeof imagineArt;
+  imagineRestyle: typeof imagineRestyle;
   moderation: typeof moderation;
   orders: typeof orders;
   seed: typeof seed;
