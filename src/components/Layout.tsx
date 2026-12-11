@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useConvexAuth } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
 import { Link, NavLink, useLocation, useOutlet } from "react-router-dom";
 import { useLang, type Lang } from "../i18n";
 import { Heart } from "./Heart";
@@ -60,6 +61,20 @@ function AccountLink() {
   );
 }
 
+/** Review and Accounts, shown only to admins. */
+function AdminLinks() {
+  const { t } = useLang();
+  const { isAuthenticated } = useConvexAuth();
+  const me = useQuery(api.users.me, isAuthenticated ? {} : "skip");
+  if (!me?.isAdmin) return null;
+  return (
+    <>
+      <NavItem to="/review">{t.reviewNav}</NavItem>
+      <NavItem to="/accounts">{t.accountsTitle}</NavItem>
+    </>
+  );
+}
+
 export function Layout() {
   const { t } = useLang();
   const location = useLocation();
@@ -86,6 +101,7 @@ export function Layout() {
           <NavItem to="/feed" also={["/sticker"]}>{t.feed}</NavItem>
           <NavItem to="/upload" also={["/create", "/print"]}>{t.create}</NavItem>
           <NavItem to="/story">{t.story}</NavItem>
+          <AdminLinks />
         </nav>
         <div className="justify-self-end">
           <BalanceButton />

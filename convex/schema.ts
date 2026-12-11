@@ -33,6 +33,8 @@ export default defineSchema({
   // app's own record of the person, which their stickers point at.
   users: defineTable({
     method: v.string(),
+    // "admin" opens the review and accounts pages. Everyone else has no role.
+    role: v.optional(v.literal("admin")),
   }),
 
   // A sticker (or postcard / invitation / envelope) made from one uploaded photo.

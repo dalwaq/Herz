@@ -1,6 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
-import { RequireAccount } from "./lib/auth";
+import { RequireAccount, RequireAdmin } from "./lib/auth";
 import { Accounts } from "./pages/Accounts";
 import { ConfirmEmail, ResetPassword, VerifyEmail } from "./pages/AuthLinks";
 import { Create } from "./pages/Create";
@@ -30,8 +30,8 @@ export function App() {
         <Route path="reset-password" element={<ResetPassword />} />
         <Route path="confirm-email" element={<ConfirmEmail />} />
         <Route path="story" element={<Story />} />
-        <Route path="review" element={<Review />} />
-        <Route path="accounts" element={<Accounts />} />
+        <Route path="review" element={<RequireAdmin><Review /></RequireAdmin>} />
+        <Route path="accounts" element={<RequireAdmin><Accounts /></RequireAdmin>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

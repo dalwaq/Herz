@@ -1,4 +1,5 @@
-import { useConvexAuth } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
 import { useRef, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useLang } from "../i18n";
@@ -28,6 +29,30 @@ export function RequireAccount({ children }: { children: ReactNode }) {
     if (location.pathname + location.search !== guarded) return null;
     const next = encodeURIComponent(guarded);
     return <Navigate to={`/login?mode=signup&gate=1&next=${next}`} replace />;
+  }
+  return <>{children}</>;
+}
+
+/** Admin pages: signed-out people go to log in first; signed-in people who aren't admins are told so. */
+export function RequireAdmin({ children }: { children: ReactNode }) {
+  return (
+    <RequireAccount>
+      <AdminCheck>{children}</AdminCheck>
+    </RequireAccount>
+  );
+}
+
+function AdminCheck({ children }: { children: ReactNode }) {
+  const { t } = useLang();
+  const me = useQuery(api.users.me);
+  if (me === undefined) return <p className="px-5 py-16 text-center text-slate">{t.loading}</p>;
+  if (!me?.isAdmin) {
+    return (
+      <div className="mx-auto max-w-[420px] px-5 pt-10 pb-16 text-center">
+        <h1 className="m-0 text-[28px] font-semibold">{t.adminsOnly}</h1>
+        <p className="mt-3 text-slate">{t.adminsOnlySub}</p>
+      </div>
+    );
   }
   return <>{children}</>;
 }

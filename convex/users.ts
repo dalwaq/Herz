@@ -19,12 +19,14 @@ export const createEmailPasswordUser = internalMutation({
   },
 });
 
-/** Whether the caller is signed in, for the header and the sign-up gate. */
+/** Whether the caller is signed in (and an admin), for the header, the sign-up gate and admin pages. */
 export const me = query({
   args: {},
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
-    return userId === null ? null : { _id: userId };
+    if (userId === null) return null;
+    const user = await ctx.db.get(userId);
+    return { _id: userId, isAdmin: user?.role === "admin" };
   },
 });
 
@@ -47,5 +49,22 @@ export async function requireUser(ctx: QueryCtx | MutationCtx): Promise<Id<"user
 export async function requireUserInAction(ctx: ActionCtx): Promise<Id<"users">> {
   const userId = await ctx.runQuery(internal.users.currentUserId, {});
   if (userId === null) throw new ConvexError(SIGN_UP_FIRST);
+  return userId;
+}
+
+const ADMINS_ONLY = "This page is for admins.";
+
+/** The signed-in admin's id, or null for anyone else (signed out or not an admin). */
+export async function adminId(ctx: QueryCtx | MutationCtx): Promise<Id<"users"> | null> {
+  const userId = await getAuthUserId(ctx);
+  if (userId === null) return null;
+  const user = await ctx.db.get(userId);
+  return user?.role === "admin" ? userId : null;
+}
+
+/** {@link adminId}, refusing anyone who isn't an admin. */
+export async function requireAdmin(ctx: QueryCtx | MutationCtx): Promise<Id<"users">> {
+  const userId = await adminId(ctx);
+  if (userId === null) throw new ConvexError(ADMINS_ONLY);
   return userId;
 }
