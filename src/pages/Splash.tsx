@@ -24,7 +24,7 @@ export function Splash() {
         to="/story"
         className="p-3 font-['Josefin_Sans',sans-serif] text-lg tracking-[3px] [font-variant:small-caps] transition-opacity hover:opacity-85 focus-visible:outline-pure sm:text-[22px] sm:tracking-[4px]"
       >
-        {t.story}
+        {t.splashStory}
       </Link>
     </div>
   );
