@@ -64,7 +64,7 @@ class Component extends DCLogic {
     return { enOn: ar ? 'false' : 'true', arOn: ar ? 'true' : 'false', enStyle: pill(!ar), arStyle: pill(ar), toEn: () => this.setState({ lang: 'en' }), toAr: () => this.setState({ lang: 'ar' }) };
   }
   renderVals() {
-    const imgs = ['img/sticker-panda-round.png', 'img/sticker-kdd-round.png', 'img/story-of-space-hero.png'];
+    const imgs = ['img/sticker-panda.webp', 'img/sticker-kdd.webp', 'img/story-of-space-hero.png'];
     const fills = ['#cfe3f3', '#ecd6a8', '#ebb6cf', '#b9e3cf', '#d7d2ea', '#f2c9a8', '#c8d8c0', '#e8e1d4', '#bcd3e8'];
     const tiles = [];
     for (let i = 0; i < 12; i++) {

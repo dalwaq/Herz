@@ -21,7 +21,7 @@ const STARTERS = [
 
 /** The templates offered under Create on the live feed, each shown with an example. */
 const MAKE = [
-  { key: "sticker", product: "sticker", art: <StickerArt circle product="sticker" src="/img/sticker-1.webp" alt="" scale={0.65} /> },
+  { key: "sticker", product: "sticker", art: <StickerArt circle product="sticker" src="/img/sticker-1.webp" alt="" /> },
   {
     key: "postcard",
     product: "pc-a6",
@@ -63,9 +63,6 @@ const MAKE = [
   },
 ] as const satisfies readonly { key: string; product: Product; art: React.ReactNode }[];
 
-/** One reel slide: a shared upload or a founders' sticker, both cropped to the same 300px circle. */
-const REEL_SCALE = 1.25;
-
 type FeedItem =
   | { key: string; alt: string; to: string; sticker: { product: Product; vibe: number; text: string; url: string; captioned: boolean } }
   | { key: string; alt: string; src: string };
@@ -96,10 +93,10 @@ function Reel({ items }: { items: FeedItem[] }) {
           >
             {"sticker" in item ? (
               <Link to={item.to} className="flex size-full items-center justify-center">
-                <StickerArt circle product={item.sticker.product} vibe={item.sticker.vibe} text={item.sticker.text} captioned={item.sticker.captioned} src={item.sticker.url} alt={item.alt} scale={REEL_SCALE} />
+                <StickerArt circle product={item.sticker.product} vibe={item.sticker.vibe} text={item.sticker.text} captioned={item.sticker.captioned} src={item.sticker.url} alt={item.alt} />
               </Link>
             ) : (
-              <StickerArt circle product="sticker" src={item.src} alt={item.alt} scale={REEL_SCALE} />
+              <StickerArt circle product="sticker" src={item.src} alt={item.alt} />
             )}
           </motion.div>
         )}
@@ -164,11 +161,11 @@ export function Home() {
       </div>
 
       <Section id="create" title={t.createTitle} sub={t.createSub}>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
           {MAKE.map((m, i) => (
             <motion.div key={m.key} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06 }} whileHover={{ y: -4 }}>
               <Link to={`/upload?make=${m.product}`} className="flex h-full flex-col gap-3 rounded-[20px] border border-field p-5">
-                <div aria-hidden="true" className="flex h-[190px] items-center justify-center overflow-hidden rounded-2xl bg-moss p-3">{m.art}</div>
+                <div aria-hidden="true" className={`flex h-[236px] items-center justify-center rounded-2xl ${m.product === "sticker" ? "" : "overflow-hidden bg-moss p-3"}`}>{m.art}</div>
                 <div className="flex items-baseline justify-between gap-2">
                   <b className="text-[19px]">{t.makeCards[m.key].name}</b>
                   <span className="text-sm whitespace-nowrap text-slate">{isFree(m.product) ? t.free : <LollipopCost n={unlockCost(m.product)} className="text-base font-semibold text-ink" />}</span>
@@ -205,10 +202,10 @@ export function Home() {
 
       {mine && mine.length > 0 && (
         <Section id="library" title={t.libraryTitle} sub={t.librarySub}>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-6">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-6">
             {mine.map((s) => (
               <Link key={s._id} to={`/sticker/${s._id}`} className="flex justify-center">
-                <StickerArt circle product={s.product} vibe={s.vibe} src={s.url} alt={s.text || t.occasions[s.occasion]} scale={0.7} />
+                <StickerArt circle product={s.product} vibe={s.vibe} src={s.url} alt={s.text || t.occasions[s.occasion]} />
               </Link>
             ))}
           </div>

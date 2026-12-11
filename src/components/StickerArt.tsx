@@ -5,6 +5,9 @@ import { isStyled } from "../lib/styles";
 import { StoryCard } from "./StoryCard";
 import { CAPTION_FONT, HALO, HALO_WIDTH, INK, LETTER_SPACING, MAX_FONT, MIN_FONT, PAPER, RING_RADIUS, TEXT_RADIUS, TEXT_SPAN, isRtl } from "../lib/stickerLayout";
 
+/** Every round sticker on the site is this many pixels across, wherever it is shown. */
+export const STICKER_SIZE = 220;
+
 const SHAPES: Record<Product, { w: number; h: number; r: string }> = {
   sticker: { w: 240, h: 240, r: "50%" },
   "pc-a6": { w: 320, h: 227, r: "10px" },
@@ -22,6 +25,7 @@ type Props = {
   text?: string;
   src?: string | null;
   alt: string;
+  /** Size of postcards, invitations and envelopes; round stickers are always STICKER_SIZE. */
   scale?: number;
   /** Show as a round sticker whatever the template, as the live feed does. */
   circle?: boolean;
@@ -44,14 +48,14 @@ export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = 
   const styled = vibe !== undefined && isStyled(vibe);
   const color = vibe === undefined ? "#fff" : styled ? PAPER : VIBES[vibe]?.color ?? "#dde1d8";
   if (styled && isSticker) {
-    return <DrawnSticker text={text} src={src} alt={alt} size={shape.w * scale} captioned={captioned} />;
+    return <DrawnSticker text={text} src={src} alt={alt} size={STICKER_SIZE} captioned={captioned} />;
   }
   return (
     <motion.figure
       layout
       className="relative m-0 flex max-w-full flex-col items-center justify-center overflow-hidden"
       style={{
-        width: shape.w * scale,
+        width: isSticker ? STICKER_SIZE : shape.w * scale,
         aspectRatio: `${shape.w} / ${shape.h}`,
         borderRadius: shape.r,
         background: color,
@@ -68,7 +72,7 @@ export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = 
       {text && (
         <figcaption
           className="absolute inset-x-3 bottom-[12%] rounded-full bg-white/85 px-3 py-1 text-center font-semibold leading-tight text-ink"
-          style={{ fontSize: 15 * scale }}
+          style={{ fontSize: 15 * (isSticker ? STICKER_SIZE / SHAPES.sticker.w : scale) }}
         >
           {text}
         </figcaption>

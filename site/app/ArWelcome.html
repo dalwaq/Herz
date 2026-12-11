@@ -24,7 +24,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #6b1d3a;outline-offset:2p
 <div style="{{reelStyle}}">
 <sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
 <div style="width: 300px; height: 300px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 14px; box-sizing: border-box">
-<img src="{{c.src}}" alt="{{c.alt}}" style="max-width: 100%; max-height: 100%; object-fit: contain">
+<img src="{{c.src}}" alt="{{c.alt}}" style="width: 220px; height: 220px; border-radius: 50%; object-fit: cover; flex-shrink: 0">
 </div>
 </sc-for>
 </div>
@@ -54,8 +54,8 @@ class Component extends DCLogic {
   componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.reset); }
   stickers() {
     return [
-      { src: 'img/sticker-stress-deterrent.png', alt: 'ملصق: الرادع الأول للتوتر' },
-      { src: 'img/sticker-panda.png', alt: 'ملصق: باندا في السوبرماركت' }
+      { src: 'img/sticker-kdd.webp', alt: 'ملصق: الرادع الأول للتوتر' },
+      { src: 'img/sticker-panda.webp', alt: 'ملصق: باندا في السوبرماركت' }
     ];
   }
   renderVals() {

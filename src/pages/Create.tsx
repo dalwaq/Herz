@@ -127,7 +127,7 @@ export function Create() {
       <BackButton to="/upload" />
       <div className="mt-6 flex flex-wrap items-start gap-7 sm:mt-10 sm:gap-14">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-3.5 rounded-3xl bg-white p-5 shadow-[0_6px_24px_rgba(21,21,42,0.08)]">
-          <div className="relative flex h-[380px] items-center justify-center overflow-hidden rounded-2xl bg-moss p-4">
+          <div className={`relative flex h-[380px] items-center justify-center overflow-hidden rounded-2xl p-4 ${product === "sticker" ? "" : "bg-moss"}`}>
             <StickerArt product={product} vibe={vibe} text={text} src={draft.previewUrl} alt="" story={story} measure={measure} layout={layout} />
             <AnimatePresence>
               {locked && (

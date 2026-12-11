@@ -108,13 +108,13 @@ function Card({ item, password, canApprove }: { item: Item; password: string; ca
 
   return (
     <li className="flex flex-col items-center gap-4 rounded-3xl bg-moss p-5">
-      <div className="flex h-[200px] items-center justify-center">
+      <div className="flex h-[236px] items-center justify-center">
         {item.product === "pc-story" ? (
           // Story postcards are shown whole, as on the Stories page, so the story can be checked too.
           <StickerArt product={item.product} vibe={item.vibe} text={item.text} src={item.url} alt={alt} scale={0.7} story={item.story} measure={item.measure} layout={item.layout} />
         ) : (
           // Shown exactly as it will look on the live feed: a circle.
-          <StickerArt circle product={item.product} vibe={item.vibe} text={item.text} captioned={item.captioned} src={item.url} alt={alt} scale={0.7} />
+          <StickerArt circle product={item.product} vibe={item.vibe} text={item.text} captioned={item.captioned} src={item.url} alt={alt} />
         )}
       </div>
       {item.product === "pc-story" && (item.text || item.story || item.measure) && (

@@ -55,7 +55,7 @@ export function Print() {
     <div className="mx-auto max-w-[1200px] px-5 pt-6 pb-12 sm:px-10">
       <BackButton to={`/sticker/${id}`} />
       <div className="mt-6 flex flex-wrap items-start gap-10 sm:mt-10 sm:gap-14">
-        <div className="flex min-w-0 flex-[1_1_420px] justify-center rounded-3xl bg-moss p-8">
+        <div className={`flex min-w-0 flex-[1_1_420px] justify-center rounded-3xl p-8 ${sticker.product === "sticker" ? "" : "bg-moss"}`}>
           <StickerArt product={sticker.product} vibe={sticker.vibe} text={sticker.text} captioned={sticker.captioned} src={sticker.url} alt={sticker.text || t.occasions[sticker.occasion]} scale={1.1} story={sticker.story} measure={sticker.measure} layout={sticker.layout} />
         </div>
         <div className="min-w-0 flex-[1_1_380px]">
