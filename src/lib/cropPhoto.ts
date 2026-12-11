@@ -6,13 +6,13 @@ import type { Product } from "../../convex/catalog";
  */
 export const TEMPLATE_PX: Record<Product, { w: number; h: number; fit?: true }> = {
   sticker: { w: 1080, h: 1080 },
-  "pc-a6": { w: 1748, h: 1240 }, // 148 × 105 mm
-  "pc-5x7": { w: 2100, h: 1500 }, // 7 × 5 in
+  "pc-a6": { w: 1748, h: 1240 }, // 14.8 × 10.5 cm
+  "pc-5x7": { w: 2100, h: 1500 }, // 17.8 × 12.7 cm (sold as 13 × 18 cm)
   // Story postcards show the whole sketch, uncropped, within this size (see StoryCard).
   "pc-story": { w: 2400, h: 2400, fit: true },
-  invite: { w: 2100, h: 1500 }, // 7 × 5 in
-  "env-c6": { w: 1913, h: 1346 }, // 162 × 114 mm
-  "env-a7": { w: 2175, h: 1575 }, // 7.25 × 5.25 in
+  invite: { w: 2100, h: 1500 }, // 17.8 × 12.7 cm (sold as 13 × 18 cm)
+  "env-c6": { w: 1913, h: 1346 }, // 16.2 × 11.4 cm
+  "env-a7": { w: 2175, h: 1575 }, // 18.4 × 13.3 cm
 };
 
 /**

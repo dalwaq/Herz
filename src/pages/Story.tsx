@@ -1,5 +1,6 @@
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useQuery } from "convex/react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import { useLang } from "../i18n";
@@ -28,9 +29,79 @@ const PROTOTYPES = [
   },
 ] as const;
 
+/** The wall the prototype cards were photographed on, so shared cards sit on the same sage. */
+const SAGE = "#aeb59b";
+
+type Slide = { key: string; media: ReactNode; caption?: string; to?: string; label?: string };
+
+/** One story card at a time, sliding in from the left and out to the right, like the sticker reel. */
+function StoryReel({ slides, label }: { slides: Slide[]; label: string }) {
+  const reduce = useReducedMotion();
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (slides.length < 2 || paused) return;
+    const id = window.setInterval(() => {
+      if (!document.hidden) setI((n) => (n + 1) % slides.length);
+    }, 3000);
+    return () => window.clearInterval(id);
+  }, [slides.length, paused]);
+  const slide = slides[i % Math.max(slides.length, 1)];
+  if (!slide) return null;
+  return (
+    <div
+      className="flex w-full max-w-[720px] flex-col items-center gap-2"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div role="region" aria-roledescription="carousel" aria-label={label} className="relative aspect-[1200/804] w-full overflow-hidden" style={{ background: SAGE }}>
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={slide.key}
+            className="absolute inset-0 flex items-center justify-center"
+            initial={reduce ? { opacity: 0 } : { x: "-100%" }}
+            animate={reduce ? { opacity: 1 } : { x: "0%" }}
+            exit={reduce ? { opacity: 0 } : { x: "100%" }}
+            transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
+          >
+            {slide.to ? (
+              <Link to={slide.to} aria-label={slide.label} className="flex size-full items-center justify-center p-[5%]">
+                {slide.media}
+              </Link>
+            ) : (
+              slide.media
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <p aria-live="polite" className="m-0 min-h-[1.5em] text-[15px] text-slate">{slide.caption}</p>
+    </div>
+  );
+}
+
 export function Story() {
   const { t, lang } = useLang();
   const stories = useQuery(api.stickers.stories);
+  const slides: Slide[] = [
+    ...PROTOTYPES.map((p) => ({
+      key: p.src,
+      caption: p.title[lang],
+      media: <img src={p.src} alt={p.alt[lang]} className="block size-full object-cover" />,
+    })),
+    ...(stories ?? []).map((s) => {
+      const label = s.text || t.occasions[s.occasion];
+      const isStory = s.product === "pc-story";
+      return {
+        key: s._id,
+        to: `/sticker/${s._id}`,
+        label,
+        caption: isStory ? undefined : label,
+        media: <StickerArt product={s.product} vibe={s.vibe} text={s.text} src={s.url} alt={label} scale={isStory ? 1.54 : 1.1} story={s.story} measure={s.measure} layout={s.layout} />,
+      };
+    }),
+  ];
   return (
     <div>
       <div className="mx-auto max-w-[1200px] px-5 pt-6 sm:px-10">
@@ -52,39 +123,7 @@ export function Story() {
         </a>
         <h2 className="mt-8 mb-0 text-2xl font-semibold">{t.stories}</h2>
         <p className="m-0 text-[17px] text-slate">{t.storiesSub}</p>
-        <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-5">
-          {PROTOTYPES.map((p, i) => (
-            <motion.figure
-              key={p.src}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.05 }}
-              className="m-0 flex flex-col items-center gap-2 text-center"
-            >
-              <img src={p.src} alt={p.alt[lang]} loading="lazy" className="block aspect-[1200/780] w-full object-cover drop-shadow-[0_6px_14px_rgba(21,21,42,0.18)]" />
-              <figcaption className="text-[15px] text-slate">{p.title[lang]}</figcaption>
-            </motion.figure>
-          ))}
-          {(stories ?? []).map((s, i) => {
-            const label = s.text || t.occasions[s.occasion];
-            return (
-              <motion.div
-                key={s._id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: Math.min(i, 8) * 0.05 }}
-                whileHover={{ y: -4 }}
-              >
-                <Link to={`/sticker/${s._id}`} className="flex flex-col items-center gap-2 text-center">
-                  <StickerArt product={s.product} vibe={s.vibe} text={s.text} src={s.url} alt={label} scale={s.product === "pc-story" ? 1 : 0.6} story={s.story} measure={s.measure} layout={s.layout} />
-                  {s.product !== "pc-story" && <span className="text-[15px] text-slate">{label}</span>}
-                </Link>
-              </motion.div>
-            );
-          })}
-        </div>
+        <StoryReel label={t.stories} slides={slides} />
         <ButtonLink to="/upload?make=pc-story" variant="secondary">{t.uploadStory}</ButtonLink>
       </div>
     </div>

@@ -21,6 +21,11 @@ select{appearance:none;-webkit-appearance:none}
 .sbody{padding:32px 16px 48px !important}
 h1{font-size:28px !important}
 }
+/* Stories carousel: one card at a time, sliding in from the left and out to the right. */
+.sreel{display:grid;overflow:hidden;width:100%;max-width:720px;margin:0 auto}
+.sslide{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateX(-100%)}
+.sslide:first-child{transform:none}
+.sslide img{display:block;width:100%;height:auto;aspect-ratio:1200/804;object-fit:cover;background:#aeb59b}
 </style>
 <link rel="stylesheet" href="screens.css">
 </head>
@@ -43,15 +48,41 @@ h1{font-size:28px !important}
 <p style="margin: 0; text-align: center; font-size: 20px; line-height: 1.6; max-width: 560px">Search through our curated selection of products to help you create the story of your space.</p>
 <a href="WebCreate.html" style="background: #f1ecae; font-size: 15px; font-weight: 600; letter-spacing: 1px; height: 48px; padding: 0 32px; display: flex; align-items: center">Shop Now</a>
 <h2 style="margin: 40px 0 8px; font-size: 36px; font-weight: 400">Stories</h2>
-<div style="width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px">
-<a href="WebCreate.html" style="display: flex; flex-direction: column; gap: 10px"><img src="img/story-better-late-than-ugly.webp" alt="Printed story card for Better Late Than Ugly: a watercolour of a hand-painted ceramic ashtray beside its story, with a punched chevron edge" style="display: block; width: 100%; aspect-ratio: 1200 / 780; object-fit: cover; background: #eee"><span style="font-size: 17px">Better Late Than Ugly</span></a>
-<a href="WebCreate.html" style="display: flex; flex-direction: column; gap: 10px"><img src="img/story-twenty-three-lights.webp" alt="Printed story card for Twenty-Three Lights: sketches of an alabaster chandelier taken apart into single pendant lights, above its story, with a punched chevron edge" style="display: block; width: 100%; aspect-ratio: 1200 / 780; object-fit: cover; background: #eee"><span style="font-size: 17px">Twenty-Three Lights</span></a>
+<div class="sreel" id="sreel" role="region" aria-roledescription="carousel" aria-label="Stories">
+<a class="sslide" href="WebCreate.html"><img src="img/story-better-late-than-ugly.webp" alt="Printed story card for Better Late Than Ugly: a watercolour of a hand-painted ceramic ashtray beside its story, with a punched chevron edge"><span style="font-size: 17px">Better Late Than Ugly</span></a>
+<a class="sslide" href="WebCreate.html"><img src="img/story-twenty-three-lights.webp" alt="Printed story card for Twenty-Three Lights: sketches of an alabaster chandelier taken apart into single pendant lights, above its story, with a punched chevron edge"><span style="font-size: 17px">Twenty-Three Lights</span></a>
 </div>
 </div>
 </div>
 </template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
 class Component extends DCLogic {
+  componentDidMount() {
+    // Stories carousel: the next card slides in from the left while the current one leaves to the right.
+    const reel = document.getElementById('sreel');
+    if (!reel) return;
+    const slides = Array.prototype.slice.call(reel.children);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, paused = false;
+    slides.forEach((s, k) => { s.inert = k !== 0; });
+    reel.addEventListener('mouseenter', () => { paused = true; });
+    reel.addEventListener('mouseleave', () => { paused = false; });
+    reel.addEventListener('focusin', () => { paused = true; });
+    reel.addEventListener('focusout', () => { paused = false; });
+    this.timer = setInterval(() => {
+      if (paused || document.hidden || slides.length < 2) return;
+      const a = slides[cur], b = slides[(cur + 1) % slides.length];
+      b.style.transition = 'none';
+      b.style.transform = 'translateX(-100%)';
+      void b.offsetWidth;
+      a.style.transition = b.style.transition = reduce ? 'none' : 'transform .6s cubic-bezier(.65,0,.35,1)';
+      a.style.transform = 'translateX(100%)';
+      b.style.transform = 'none';
+      a.inert = true; b.inert = false;
+      cur = (cur + 1) % slides.length;
+    }, 3000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
   renderVals() {
     return {};
   }

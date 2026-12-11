@@ -11,6 +11,11 @@
 body{margin:0}
 a{color:inherit;text-decoration:none}a:hover{opacity:.9}
 a:focus-visible,button:focus-visible{outline:2px solid #6b1d3a;outline-offset:2px}
+/* Stories carousel: one card at a time, sliding in from the left and out to the right. */
+.sreel{display:grid;overflow:hidden;width:100%;max-width:720px;margin:0 auto}
+.sslide{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateX(-100%)}
+.sslide:first-child{transform:none}
+.sslide img{display:block;width:100%;height:auto;aspect-ratio:1200/804;object-fit:cover;background:#aeb59b}
 </style>
 <link rel="stylesheet" href="screens.css">
 </head>
@@ -32,14 +37,42 @@ a:focus-visible,button:focus-visible{outline:2px solid #6b1d3a;outline-offset:2p
 <div style="padding: 30px 36px 0; text-align: center; font-size: 16px; line-height: 1.6; color: #2c2622">تصفّح مجموعتنا المختارة من القطع لتصنع قصة مساحتك.</div>
 <div style="display: flex; justify-content: center; padding-top: 20px"><a href="ArMain.html" style="background: #f1ecae; color: #2c2622; font-size: 14px; font-weight: 600; letter-spacing: 1px; height: 44px; padding: 0 28px; display: flex; align-items: center">تسوّق الآن</a></div>
 <div style="text-align: center; font-size: 28px; color: #2c2622; padding: 36px 0 18px">القصص</div>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 14px">
-<a href="ArMain.html" style="display: flex; flex-direction: column; gap: 6px"><img src="img/story-better-late-than-ugly.webp" alt="بطاقة قصة مطبوعة: رسم بالألوان المائية لمنفضة سيراميك مرسومة باليد بجانب قصتها، بحافة مثقوبة" style="display: block; width: 100%; aspect-ratio: 1200 / 780; object-fit: cover; background: #eee"><span style="font-size: 13px; color: #2c2622">أن تتأخر خيرٌ من أن تكون قبيحاً</span></a>
-<a href="ArMain.html" style="display: flex; flex-direction: column; gap: 6px"><img src="img/story-twenty-three-lights.webp" alt="بطاقة قصة مطبوعة: رسومات لثريا من المرمر فُكّت إلى مصابيح معلّقة منفردة، فوق قصتها، بحافة مثقوبة" style="display: block; width: 100%; aspect-ratio: 1200 / 780; object-fit: cover; background: #eee"><span style="font-size: 13px; color: #2c2622">ثلاثة وعشرون ضوءاً</span></a>
+<div style="padding: 0 14px">
+<div class="sreel" id="sreel" role="region" aria-roledescription="carousel" aria-label="القصص">
+<a class="sslide" href="ArMain.html"><img src="img/story-better-late-than-ugly.webp" alt="بطاقة قصة مطبوعة: رسم بالألوان المائية لمنفضة سيراميك مرسومة باليد بجانب قصتها، بحافة مثقوبة"><span style="font-size: 13px; color: #2c2622">أن تتأخر خيرٌ من أن تكون قبيحاً</span></a>
+<a class="sslide" href="ArMain.html"><img src="img/story-twenty-three-lights.webp" alt="بطاقة قصة مطبوعة: رسومات لثريا من المرمر فُكّت إلى مصابيح معلّقة منفردة، فوق قصتها، بحافة مثقوبة"><span style="font-size: 13px; color: #2c2622">ثلاثة وعشرون ضوءاً</span></a>
+</div>
 </div>
 </div>
 </template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
+  componentDidMount() {
+    // Stories carousel: the next card slides in from the left while the current one leaves to the right.
+    const reel = document.getElementById('sreel');
+    if (!reel) return;
+    const slides = Array.prototype.slice.call(reel.children);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, paused = false;
+    slides.forEach((s, k) => { s.inert = k !== 0; });
+    reel.addEventListener('mouseenter', () => { paused = true; });
+    reel.addEventListener('mouseleave', () => { paused = false; });
+    reel.addEventListener('focusin', () => { paused = true; });
+    reel.addEventListener('focusout', () => { paused = false; });
+    this.timer = setInterval(() => {
+      if (paused || document.hidden || slides.length < 2) return;
+      const a = slides[cur], b = slides[(cur + 1) % slides.length];
+      b.style.transition = 'none';
+      b.style.transform = 'translateX(-100%)';
+      void b.offsetWidth;
+      a.style.transition = b.style.transition = reduce ? 'none' : 'transform .6s cubic-bezier(.65,0,.35,1)';
+      a.style.transform = 'translateX(100%)';
+      b.style.transform = 'none';
+      a.inert = true; b.inert = false;
+      cur = (cur + 1) % slides.length;
+    }, 3000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
   renderVals() { return {}; }
 }
 </script>
