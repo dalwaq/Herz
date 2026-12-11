@@ -1,12 +1,16 @@
 import { motion } from "framer-motion";
+import { useQuery } from "convex/react";
+import { Link } from "react-router-dom";
+import { api } from "../../convex/_generated/api";
 import { useLang } from "../i18n";
+import { StickerArt } from "../components/StickerArt";
 import { BackButton, ButtonLink } from "../components/ui";
 
 const SHOP = "https://storyofspace.myshopify.com";
-const CROPS = ["15% 30%", "45% 20%", "80% 70%", "60% 85%"];
 
 export function Story() {
   const { t } = useLang();
+  const stories = useQuery(api.stickers.stories);
   return (
     <div>
       <div className="mx-auto max-w-[1200px] px-5 pt-6 sm:px-10">
@@ -26,25 +30,28 @@ export function Story() {
         <a href={SHOP} target="_blank" rel="noopener" className="inline-flex h-14 items-center rounded-full bg-black px-7 text-[17px] font-semibold text-white">
           {t.shopNow}
         </a>
-        <h2 className="mt-8 mb-0 text-2xl font-semibold">{t.popularCollection}</h2>
+        <h2 className="mt-8 mb-0 text-2xl font-semibold">{t.stories}</h2>
+        <p className="m-0 text-[17px] text-slate">{t.storiesSub}</p>
+        {stories && stories.length === 0 && <p className="m-0 text-[15px] text-slate">{t.storiesEmpty}</p>}
         <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">
-          {CROPS.map((pos, i) => (
-            <motion.a
-              key={pos}
-              href={SHOP}
-              target="_blank"
-              rel="noopener"
-              className="flex flex-col gap-2 text-start"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
-              whileHover={{ y: -4 }}
-            >
-              <span className="block h-[260px] rounded-2xl" style={{ background: `#eee url(/img/story-of-space-hero.png) ${pos}/300% no-repeat` }} />
-              <span className="text-[15px] text-slate">{t.addStoryCard}</span>
-            </motion.a>
-          ))}
+          {(stories ?? []).map((s, i) => {
+            const label = s.text || t.occasions[s.occasion];
+            return (
+              <motion.div
+                key={s._id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: Math.min(i, 8) * 0.05 }}
+                whileHover={{ y: -4 }}
+              >
+                <Link to={`/sticker/${s._id}`} className="flex flex-col items-center gap-2 text-center">
+                  <StickerArt product={s.product} vibe={s.vibe} src={s.url} alt={label} scale={0.6} />
+                  <span className="text-[15px] text-slate">{label}</span>
+                </Link>
+              </motion.div>
+            );
+          })}
         </div>
         <ButtonLink to="/upload" variant="secondary">{t.upload}</ButtonLink>
       </div>

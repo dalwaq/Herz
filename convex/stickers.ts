@@ -6,6 +6,7 @@ import { MAX_INFO, MAX_TEXT, VIBES, isFree } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 
 const FEED_SIZE = 24;
+const POSTCARDS = ["pc-a6", "pc-5x7"] as const;
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 export async function toPublic(ctx: QueryCtx, s: Doc<"stickers">) {
@@ -102,6 +103,29 @@ export const feed = query({
       .withIndex("by_review", (q) => q.eq("shared", true).eq("status", "approved"))
       .order("desc")
       .take(FEED_SIZE);
+    return await Promise.all(rows.map((s) => toPublic(ctx, s)));
+  },
+});
+
+/** Stories: the newest shared postcards (both sizes) a moderator approved. */
+export const stories = query({
+  args: {},
+  handler: async (ctx) => {
+    const sizes = await Promise.all(
+      POSTCARDS.map((p) =>
+        ctx.db
+          .query("stickers")
+          .withIndex("by_product_and_shared_and_status_and_sharedAt", (q) =>
+            q.eq("product", p).eq("shared", true).eq("status", "approved"),
+          )
+          .order("desc")
+          .take(FEED_SIZE),
+      ),
+    );
+    const rows = sizes
+      .flat()
+      .sort((a, b) => (b.sharedAt ?? 0) - (a.sharedAt ?? 0))
+      .slice(0, FEED_SIZE);
     return await Promise.all(rows.map((s) => toPublic(ctx, s)));
   },
 });

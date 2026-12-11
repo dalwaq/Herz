@@ -43,6 +43,7 @@ export default defineSchema({
   })
     .index("by_guest", ["guestId"])
     .index("by_review", ["shared", "status", "sharedAt"])
+    .index("by_product_and_shared_and_status_and_sharedAt", ["product", "shared", "status", "sharedAt"])
     .index("by_status", ["status"]),
 
   // One AI restyle of a photo, counted against the daily limits (see styles.ts).
