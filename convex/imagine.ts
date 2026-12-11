@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { action } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { assertGuest, guestId } from "./guest";
+import { requireUserInAction } from "./users";
 import { ImagineError, generateImage } from "./imagineArt";
 
 // Draws a round sticker from a short description, in DQ's style, with the ImagineArt API.
@@ -29,6 +30,7 @@ export const sticker = action({
   args: { guestId, idea: v.string() },
   handler: async (ctx, args): Promise<ArrayBuffer> => {
     assertGuest(args.guestId);
+    await requireUserInAction(ctx);
     const idea = args.idea.trim().replace(/\s+/g, " ");
     if (idea.length < MIN_IDEA) throw new ConvexError("Tell us a little more about your sticker.");
     if (idea.length > MAX_IDEA) throw new ConvexError(`Please keep the description under ${MAX_IDEA} characters.`);

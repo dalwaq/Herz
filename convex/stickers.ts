@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { occasion, product, storyLayout } from "./schema";
 import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, VIBES, isFree } from "./catalog";
 import { assertGuest, guestId } from "./guest";
+import { requireUser } from "./users";
 
 const FEED_SIZE = 24;
 const POSTCARDS = ["pc-story", "pc-a6", "pc-5x7"] as const;
@@ -32,6 +33,7 @@ export const generateUploadUrl = mutation({
   args: { guestId },
   handler: async (ctx, args) => {
     assertGuest(args.guestId);
+    await requireUser(ctx);
     return await ctx.storage.generateUploadUrl();
   },
 });
@@ -52,6 +54,7 @@ export const create = mutation({
   },
   handler: async (ctx, args): Promise<Id<"stickers">> => {
     assertGuest(args.guestId);
+    const userId = await requireUser(ctx);
     const meta = await ctx.db.system.get(args.photo);
     if (!meta) throw new ConvexError("Photo not found. Please upload it again.");
     if (!meta.contentType?.startsWith("image/") || meta.size > MAX_PHOTO_BYTES) {
@@ -64,7 +67,7 @@ export const create = mutation({
     if (!isFree(args.product)) {
       const wallet = await ctx.db
         .query("wallets")
-        .withIndex("by_guest", (q) => q.eq("guestId", args.guestId))
+        .withIndex("by_user", (q) => q.eq("userId", userId))
         .unique();
       if (!wallet?.unlocked.includes(args.product)) {
         throw new ConvexError("Unlock this template first.");
@@ -72,6 +75,7 @@ export const create = mutation({
     }
     return await ctx.db.insert("stickers", {
       guestId: args.guestId,
+      userId,
       photo: args.photo,
       product: args.product,
       occasion: args.occasion,

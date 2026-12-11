@@ -7,6 +7,9 @@ export type Product = (typeof PRODUCTS)[number];
 /** The circle sticker template is always free; every other template costs this many lollipops. */
 export const UNLOCK_COST = 5;
 
+/** Every new account starts with this many lollipops. */
+export const SIGN_UP_LOLLIPOPS = 11;
+
 export const LOLLIPOP_PACKS = [
   { lollipops: 10, priceFils: 1110 },
   { lollipops: 20, priceFils: 2110, popular: true },

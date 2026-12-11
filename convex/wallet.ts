@@ -1,25 +1,33 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError, v } from "convex/values";
-import { mutation, query, type MutationCtx } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
+import { mutation, query, type QueryCtx } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
 import { product } from "./schema";
 import { LOLLIPOP_PACKS, UNLOCK_COST, isFree } from "./catalog";
 import { assertGuest, guestId } from "./guest";
+import { requireUser } from "./users";
 
-async function findWallet(ctx: MutationCtx, id: string): Promise<Doc<"wallets"> | null> {
-  return await ctx.db
-    .query("wallets")
-    .withIndex("by_guest", (q) => q.eq("guestId", id))
-    .unique();
+type Owner = { userId: Id<"users"> } | { guestId: string };
+
+/** Signed-in people use their account's wallet; signed-out visitors use their browser's. */
+async function owner(ctx: QueryCtx, guest: string): Promise<Owner> {
+  const userId = await getAuthUserId(ctx);
+  if (userId !== null) return { userId };
+  assertGuest(guest);
+  return { guestId: guest };
+}
+
+async function findWallet(ctx: QueryCtx, who: Owner): Promise<Doc<"wallets"> | null> {
+  if ("userId" in who) {
+    return await ctx.db.query("wallets").withIndex("by_user", (q) => q.eq("userId", who.userId)).unique();
+  }
+  return await ctx.db.query("wallets").withIndex("by_guest", (q) => q.eq("guestId", who.guestId)).unique();
 }
 
 export const get = query({
   args: { guestId },
   handler: async (ctx, args) => {
-    assertGuest(args.guestId);
-    const wallet = await ctx.db
-      .query("wallets")
-      .withIndex("by_guest", (q) => q.eq("guestId", args.guestId))
-      .unique();
+    const wallet = await findWallet(ctx, await owner(ctx, args.guestId));
     return { balance: wallet?.balance ?? 0, unlocked: wallet?.unlocked ?? [] };
   },
 });
@@ -31,14 +39,14 @@ export const get = query({
 export const buyPack = mutation({
   args: { guestId, lollipops: v.number() },
   handler: async (ctx, args) => {
-    assertGuest(args.guestId);
     const pack = LOLLIPOP_PACKS.find((p) => p.lollipops === args.lollipops);
     if (!pack) throw new ConvexError("Unknown lollipop pack.");
-    const wallet = await findWallet(ctx, args.guestId);
+    const who = await owner(ctx, args.guestId);
+    const wallet = await findWallet(ctx, who);
     if (wallet) {
       await ctx.db.patch(wallet._id, { balance: wallet.balance + pack.lollipops });
     } else {
-      await ctx.db.insert("wallets", { guestId: args.guestId, balance: pack.lollipops, unlocked: [] });
+      await ctx.db.insert("wallets", { ...who, balance: pack.lollipops, unlocked: [] });
     }
     return null;
   },
@@ -47,9 +55,8 @@ export const buyPack = mutation({
 export const unlock = mutation({
   args: { guestId, product },
   handler: async (ctx, args) => {
-    assertGuest(args.guestId);
     if (isFree(args.product)) return null;
-    const wallet = await findWallet(ctx, args.guestId);
+    const wallet = await findWallet(ctx, await owner(ctx, args.guestId));
     if (wallet?.unlocked.includes(args.product)) return null;
     if (!wallet || wallet.balance < UNLOCK_COST) {
       throw new ConvexError("Not enough lollipops.");
@@ -58,6 +65,29 @@ export const unlock = mutation({
       balance: wallet.balance - UNLOCK_COST,
       unlocked: [...wallet.unlocked, args.product],
     });
+    return null;
+  },
+});
+
+/** After signing in, moves lollipops and templates the visitor got as a guest into their account. */
+export const claimGuestWallet = mutation({
+  args: { guestId },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const userId = await requireUser(ctx);
+    assertGuest(args.guestId);
+    const guest = await findWallet(ctx, { guestId: args.guestId });
+    if (!guest) return null;
+    const mine = await findWallet(ctx, { userId });
+    if (mine) {
+      await ctx.db.patch(mine._id, {
+        balance: mine.balance + guest.balance,
+        unlocked: [...new Set([...mine.unlocked, ...guest.unlocked])],
+      });
+    } else {
+      await ctx.db.insert("wallets", { userId, balance: guest.balance, unlocked: guest.unlocked });
+    }
+    await ctx.db.delete(guest._id);
     return null;
   },
 });

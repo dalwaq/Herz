@@ -13,6 +13,9 @@
     "imagine:test": "bun scripts/imagine-test.ts"
   },
   "dependencies": {
+    "@auth/core": "0.37.0",
+    "@convex-dev/auth": "^2.1.0",
+    "@convex-dev/resend": "^0.2.10",
     "convex": "^1.51.1",
     "framer-motion": "^15.0.1",
     "react": "^19.3.1",

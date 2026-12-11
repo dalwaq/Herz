@@ -28,6 +28,12 @@ export const occasion = v.union(
 export const reviewStatus = v.union(v.literal("pending"), v.literal("approved"));
 
 export default defineSchema({
+  // One account (Convex Auth). Sign-in details live in the auth components; this row is the
+  // app's own record of the person, which their stickers point at.
+  users: defineTable({
+    method: v.string(),
+  }),
+
   // A sticker (or postcard / envelope) made from one uploaded photo.
   stickers: defineTable({
     guestId: v.string(),
@@ -47,6 +53,8 @@ export default defineSchema({
     story: v.optional(v.string()),
     measure: v.optional(v.string()),
     layout: v.optional(storyLayout),
+    // The account that made it. Older rows, made before sign-up was required, have none.
+    userId: v.optional(v.id("users")),
   })
     .index("by_guest", ["guestId"])
     .index("by_review", ["shared", "status", "sharedAt"])
@@ -58,12 +66,16 @@ export default defineSchema({
     guestId: v.string(),
   }).index("by_guest", ["guestId"]),
 
-  // Lollipop balance and unlocked templates for one visitor.
+  // Lollipop balance and unlocked templates. An account's wallet has userId; a
+  // signed-out visitor's has guestId and moves into their account when they sign in.
   wallets: defineTable({
-    guestId: v.string(),
+    guestId: v.optional(v.string()),
+    userId: v.optional(v.id("users")),
     balance: v.number(),
     unlocked: v.array(product),
-  }).index("by_guest", ["guestId"]),
+  })
+    .index("by_guest", ["guestId"])
+    .index("by_user", ["userId"]),
 
   // A print order. Payment (KNET or card) is not connected yet.
   orders: defineTable({

@@ -1,8 +1,11 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { useAuthActions } from "@convex-dev/auth/react";
+import { useConvexAuth } from "convex/react";
 import { Link, NavLink, useLocation, useOutlet } from "react-router-dom";
 import { useLang, type Lang } from "../i18n";
 import { Heart } from "./Heart";
 import { BalanceButton } from "./Lollipops";
+import { useToast } from "./Toast";
 
 function LangSwitch() {
   const { lang, setLang, t } = useLang();
@@ -37,6 +40,26 @@ function NavItem({ to, children, also = [] }: { to: string; children: string; al
   );
 }
 
+/** Log in when signed out; log out when signed in. */
+function AccountLink() {
+  const { t } = useLang();
+  const toast = useToast();
+  const { isAuthenticated } = useConvexAuth();
+  const { signOut } = useAuthActions();
+  if (isAuthenticated) {
+    return (
+      <button onClick={() => void signOut().then(() => toast(t.loggedOut))} className="px-1.5 py-2.5 text-[15px] font-medium text-slate hover:text-ink">
+        {t.logout}
+      </button>
+    );
+  }
+  return (
+    <NavLink to="/login" className={({ isActive }) => `px-1.5 py-2.5 text-[15px] font-medium ${isActive ? "text-ink underline underline-offset-4" : "text-slate"}`}>
+      {t.login}
+    </NavLink>
+  );
+}
+
 export function Layout() {
   const { t } = useLang();
   const location = useLocation();
@@ -47,9 +70,7 @@ export function Layout() {
       {/* Top line: log in, the heart in the middle, language switch. */}
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 px-4 pt-5 pb-1 sm:px-10">
         <div className="justify-self-start">
-          <NavLink to="/login" className={({ isActive }) => `px-1.5 py-2.5 text-[15px] font-medium ${isActive ? "text-ink underline underline-offset-4" : "text-slate"}`}>
-            {t.login}
-          </NavLink>
+          <AccountLink />
         </div>
         <Link to="/feed" aria-label={t.home}>
           <Heart beatKey={location.pathname} />

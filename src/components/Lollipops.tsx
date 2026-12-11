@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
+import { Link } from "react-router-dom";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { LOLLIPOP_PACKS, formatKD } from "../../convex/catalog";
@@ -19,6 +20,12 @@ export function useLollipops(): Ctx {
 
 export function LollipopProvider({ children }: { children: ReactNode }) {
   const wallet = useQuery(api.wallet.get, { guestId });
+  const { isAuthenticated } = useConvexAuth();
+  const claim = useMutation(api.wallet.claimGuestWallet);
+  // Lollipops bought before signing in move into the account.
+  useEffect(() => {
+    if (isAuthenticated) void claim({ guestId }).catch(() => {});
+  }, [isAuthenticated, claim]);
   const [isOpen, setOpen] = useState(false);
   const open = useCallback(() => setOpen(true), []);
   const close = useCallback(() => setOpen(false), []);
@@ -36,6 +43,7 @@ export function LollipopProvider({ children }: { children: ReactNode }) {
 
 function Sheet({ balance, onClose }: { balance: number; onClose: () => void }) {
   const { t } = useLang();
+  const { isAuthenticated } = useConvexAuth();
   const toast = useToast();
   const buy = useMutation(api.wallet.buyPack);
   const [busy, setBusy] = useState<number | null>(null);
@@ -99,6 +107,11 @@ function Sheet({ balance, onClose }: { balance: number; onClose: () => void }) {
             <p className="text-sm font-semibold">{t.youHave(balance)}</p>
           </div>
         </div>
+        {!isAuthenticated && (
+          <Link to="/login?mode=signup" onClick={onClose} className="rounded-2xl bg-[#fbf3f6] px-3.5 py-3 text-center text-[15px] font-semibold underline-offset-4 hover:underline">
+            {t.signUpGift}
+          </Link>
+        )}
         {LOLLIPOP_PACKS.map((p) => (
           <div key={p.lollipops} className="flex items-center gap-3 rounded-2xl border border-[#e3e5ee] px-3.5 py-3">
             <img src="/img/lollipop.png" alt="" className="h-10 w-auto" />

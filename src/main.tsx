@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { ConvexProvider, ConvexReactClient } from "convex/react";
+import { ConvexReactClient } from "convex/react";
+import { ConvexAuthProvider } from "@convex-dev/auth/react";
+import { api } from "../convex/_generated/api";
 import { MotionConfig } from "framer-motion";
 import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
@@ -23,7 +25,10 @@ if (!url) {
   const convex = new ConvexReactClient(url);
   root.render(
     <StrictMode>
-      <ConvexProvider client={convex}>
+      <ConvexAuthProvider
+        client={convex}
+        api={{ refreshSession: api.auth.refreshSession, signOut: api.auth.signOut, isAuthenticated: api.auth.isAuthenticated }}
+      >
         <MotionConfig reducedMotion="user">
           <BrowserRouter>
             <LangProvider>
@@ -37,7 +42,7 @@ if (!url) {
             </LangProvider>
           </BrowserRouter>
         </MotionConfig>
-      </ConvexProvider>
+      </ConvexAuthProvider>
     </StrictMode>,
   );
 }
