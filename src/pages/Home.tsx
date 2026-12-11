@@ -3,10 +3,9 @@ import { useQuery } from "convex/react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
-import { LOLLIPOP_PACKS, formatKD, type Product } from "../../convex/catalog";
+import { type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { guestId } from "../lib/guest";
-import { useLollipops } from "../components/Lollipops";
 import { StickerArt } from "../components/StickerArt";
 import { Arrow, ButtonLink } from "../components/ui";
 
@@ -83,7 +82,6 @@ function Section({ id, title, sub, children }: { id: string; title: string; sub:
 
 export function Home() {
   const { t, lang } = useLang();
-  const { open } = useLollipops();
   const feed = useQuery(api.stickers.feed);
   const mine = useQuery(api.stickers.mine, { guestId });
 
@@ -152,37 +150,6 @@ export function Home() {
           </div>
         </Section>
       )}
-
-      <Section id="lollipops" title={t.lolliTitle} sub={t.lolliSub}>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-5">
-          {LOLLIPOP_PACKS.map((p, i) => {
-            const popular = "popular" in p && p.popular;
-            return (
-              <motion.div
-                key={p.lollipops}
-                whileHover={{ y: -4 }}
-                className={`relative flex flex-col items-center gap-2.5 rounded-[20px] p-6 ${popular ? "border-2 border-wine" : "border border-field"}`}
-              >
-                {popular && <span className="absolute -top-3 rounded-xl bg-wine px-3 py-0.5 text-[13px] text-white">{t.popular}</span>}
-                <div className="flex h-24 items-end">
-                  {Array.from({ length: i + 1 }, (_, k) => (
-                    <img key={k} src="/img/lollipop.png" alt="" className="-mx-3.5 h-24 w-auto max-w-none shrink-0" />
-                  ))}
-                </div>
-                <b className="text-[22px]">{p.lollipops} {t.lollipops}</b>
-                <span className="text-[17px] whitespace-nowrap text-slate">{formatKD(p.priceFils)} {t.kd}</span>
-                <button onClick={open} className="mt-1.5 h-11 rounded-full border border-black bg-white px-[22px] text-[15px]">
-                  {t.buy}
-                </button>
-              </motion.div>
-            );
-          })}
-        </div>
-        <ul className="mt-6 grid list-none gap-2 p-0 text-base text-slate">
-          <li>{t.rule1}</li>
-          <li>{t.rule2}</li>
-        </ul>
-      </Section>
 
       <Section id="story" title={t.story} sub={t.sosSub}>
         <Link to="/story">
