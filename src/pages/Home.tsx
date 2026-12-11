@@ -12,7 +12,6 @@ import { ARTISTS } from "../lib/artists";
 import { Arrow, ButtonLink } from "../components/ui";
 
 const SPOTIFY = "https://open.spotify.com/playlist/2K57uMKRo5NxNnyZwYrZ0z?si=91e8bd2e56f843ff";
-const SHOP = "https://storyofspace.myshopify.com";
 
 /** The founders' first stickers, shown until (and alongside) what people share. */
 const STARTERS = [
@@ -193,15 +192,6 @@ export function Home() {
           </div>
         </Section>
       )}
-
-      <Section id="story" title={t.story} sub={t.sosSub}>
-        <Link to="/story">
-          <motion.img whileHover={{ scale: 1.01 }} src="/img/story-of-space-hero.png" alt={t.sosHero} className="block w-full rounded-[20px]" />
-        </Link>
-        <div className="mt-4 flex justify-end">
-          <a href={SHOP} target="_blank" rel="noopener" className="underline underline-offset-4">{t.sosLink}</a>
-        </div>
-      </Section>
     </>
   );
 }
