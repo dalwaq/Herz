@@ -95,6 +95,7 @@ function Sheet({ balance, onClose }: { balance: number; onClose: () => void }) {
           <img src="/img/lollipop.png" alt="" className="h-16 w-auto" />
           <div className="flex flex-col gap-1">
             <p className="text-sm leading-normal text-slate">{t.sheetBody}</p>
+            <p className="text-sm leading-normal text-slate">{t.rule2}</p>
             <p className="text-sm font-semibold">{t.youHave(balance)}</p>
           </div>
         </div>
