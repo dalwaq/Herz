@@ -11,3 +11,7 @@ name in lowercase, e.g. `dq` for the DQ vibe).
 After adding or changing images, run `bun run styles` (or `node scripts/build-styles.mjs`)
 to rebuild `convex/styleRefs.ts` and `src/lib/styledVibes.generated.ts`, then deploy.
 A vibe only restyles photos once its folder has at least one image.
+
+The backend restyles with ImagineArt when `IMAGINE_API_KEY` is set, otherwise with Gemini
+(`GEMINI_API_KEY`). Gemini gets every example (up to 8); ImagineArt accepts only two, chosen in
+`IMAGINE_STYLE_IMAGES` in `convex/styles.ts` (DQ uses `style.jpeg` and `dq-1.jpg`).
