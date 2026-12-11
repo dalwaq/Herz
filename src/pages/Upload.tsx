@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useAction } from "convex/react";
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import { useLang } from "../i18n";
 import { isAcceptedPhoto, useDraft } from "../lib/draft";
@@ -14,6 +14,9 @@ const MAX_IDEA = 300;
 export function Upload() {
   const { t } = useLang();
   const navigate = useNavigate();
+  // A template picked on the live feed (?make=pc-story) carries on to Create.
+  const [params] = useSearchParams();
+  const make = params.get("make");
   const { draft, setFile } = useDraft();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -120,7 +123,7 @@ export function Upload() {
       {error && <p role="alert" className="m-0 text-wine">{error}</p>}
       {draft && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap gap-3">
-          <Button onClick={() => navigate("/create")}>
+          <Button onClick={() => navigate(make ? `/create?make=${encodeURIComponent(make)}` : "/create")}>
             {t.continue} <Arrow />
           </Button>
           <Button variant="secondary" onClick={() => input.current?.click()}>

@@ -3,10 +3,11 @@ import { useQuery } from "convex/react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
-import { type Product } from "../../convex/catalog";
+import { isFree, type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { guestId } from "../lib/guest";
 import { StickerArt } from "../components/StickerArt";
+import { ARTISTS } from "../lib/artists";
 import { Arrow, ButtonLink } from "../components/ui";
 
 const SPOTIFY = "https://open.spotify.com/playlist/2K57uMKRo5NxNnyZwYrZ0z?si=91e8bd2e56f843ff";
@@ -17,6 +18,28 @@ const STARTERS = [
   { src: "/img/sticker-1.webp", en: "No. 1 stress deterrent", ar: "رقم ١ لتخفيف التوتر" },
   { src: "/img/sticker-2.webp", en: "Panda in a supermarket", ar: "باندا في السوبرماركت" },
 ];
+
+/** The templates offered under Create on the live feed, each shown with an example. */
+const MAKE = [
+  { key: "sticker", product: "sticker", art: <StickerArt circle product="sticker" src="/img/sticker-1.webp" alt="" scale={0.65} /> },
+  { key: "postcard", product: "pc-a6", art: <StickerArt product="pc-a6" src="/img/sticker-panda.png" alt="" scale={0.62} /> },
+  {
+    key: "story",
+    product: "pc-story",
+    art: (
+      <StickerArt
+        product="pc-story"
+        src="/img/artists/dq/dq-5.jpg"
+        alt=""
+        scale={0.62}
+        text="Twenty-three lights"
+        story="This started as a single alabaster chandelier. We took it apart and gave every cylinder its own ceiling plate."
+        measure="8cm Dia. | 30cm H"
+      />
+    ),
+  },
+  { key: "envelope", product: "env-c6", art: <StickerArt product="env-c6" src="/img/story-of-space-hero.png" alt="" scale={0.62} /> },
+] as const satisfies readonly { key: string; product: Product; art: React.ReactNode }[];
 
 /** One reel slide: a shared upload or a founders' sticker, both cropped to the same 300px circle. */
 const REEL_SCALE = 1.25;
@@ -118,25 +141,44 @@ export function Home() {
         </div>
       </div>
 
-      <Section id="stickers" title={t.allTitle} sub={t.allSub}>
-        <motion.div layout className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-6">
-          <AnimatePresence initial={false}>
-            {(feed ?? []).map((s) => (
-              <motion.div key={s._id} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-                <Link to={`/sticker/${s._id}`} className="flex flex-col items-center gap-2 text-center">
-                  <StickerArt circle product={s.product} vibe={s.vibe} src={s.url} alt={s.text || t.occasions[s.occasion]} scale={0.7} />
-                  <span className="text-[15px] text-slate">{s.text || t.occasions[s.occasion]}</span>
-                </Link>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-          {STARTERS.map((s) => (
-            <div key={s.src} className="flex flex-col items-center gap-2 text-center">
-              <StickerArt circle product="sticker" src={s.src} alt={s[lang]} scale={0.7} />
-              <span className="text-[15px] text-slate">{s[lang]}</span>
-            </div>
+      <Section id="create" title={t.createTitle} sub={t.createSub}>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5">
+          {MAKE.map((m, i) => (
+            <motion.div key={m.key} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06 }} whileHover={{ y: -4 }}>
+              <Link to={`/upload?make=${m.product}`} className="flex h-full flex-col gap-3 rounded-[20px] border border-field p-5">
+                <div aria-hidden="true" className="flex h-[190px] items-center justify-center overflow-hidden rounded-2xl bg-moss p-3">{m.art}</div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <b className="text-[19px]">{t.makeCards[m.key].name}</b>
+                  <span className="text-sm whitespace-nowrap text-slate">{isFree(m.product) ? t.free : t.costsLollipops}</span>
+                </div>
+                <span className="text-[15px] leading-snug text-slate">{t.makeCards[m.key].desc}</span>
+              </Link>
+            </motion.div>
           ))}
-        </motion.div>
+        </div>
+      </Section>
+
+      <Section id="artists" title={t.artistsTitle} sub={t.artistsSub}>
+        <div className="flex flex-col gap-6">
+          {ARTISTS.map((a) => (
+            <article key={a.id} className="flex flex-col gap-5 rounded-3xl border border-field p-5 sm:p-7">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-2">
+                  <h3 className="m-0 text-2xl font-semibold">{a.name}</h3>
+                  <p className="m-0 max-w-[640px] text-[17px] leading-relaxed text-slate">{a.bio[lang]}</p>
+                </div>
+                <ButtonLink to="/upload" variant="secondary">{t.drawInStyle(a.name)} <Arrow /></ButtonLink>
+              </div>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
+                {a.pieces.map((src, i) => (
+                  <motion.div key={src} whileHover={{ scale: 1.03 }} className="aspect-square overflow-hidden rounded-2xl bg-[#faf6ee]">
+                    <img src={src} alt={t.pieceAlt(a.name, i + 1)} loading="lazy" className="size-full object-contain p-2 mix-blend-multiply" />
+                  </motion.div>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
       </Section>
 
       {mine && mine.length > 0 && (

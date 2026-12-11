@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useAction, useMutation } from "convex/react";
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, OCCASIONS, PRODUCTS, STORY_LAYOUTS, UNLOCK_COST, VIBES, isFree, type Occasion, type Product, type StoryLayout } from "../../convex/catalog";
@@ -30,7 +30,8 @@ export function Create() {
   const create = useMutation(api.stickers.create);
   const restyle = useAction(api.styles.restyle);
 
-  const [product, setProduct] = useState<Product>("sticker");
+  const [params] = useSearchParams();
+  const [product, setProduct] = useState<Product>(() => PRODUCTS.find((p) => p === params.get("make")) ?? "sticker");
   const [occasion, setOccasion] = useState<Occasion>("justBecause");
   const [vibe, setVibe] = useState(PICKABLE_VIBES[0] ?? 0);
   const [text, setText] = useState("");
