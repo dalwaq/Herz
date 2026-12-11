@@ -22,7 +22,18 @@ const STARTERS = [
 /** The templates offered under Create on the live feed, each shown with an example. */
 const MAKE = [
   { key: "sticker", product: "sticker", art: <StickerArt circle product="sticker" src="/img/sticker-1.webp" alt="" scale={0.65} /> },
-  { key: "postcard", product: "pc-a6", art: <StickerArt product="pc-a6" src="/img/sticker-panda.png" alt="" scale={0.62} /> },
+  {
+    key: "postcard",
+    product: "pc-a6",
+    art: (
+      <img
+        src="/img/postcards/khan-el-khalili.webp"
+        alt=""
+        loading="lazy"
+        className="h-full w-auto rounded-[3px] border-4 border-white object-contain shadow-[0_0_0_1px_#c9cdc2,0_10px_30px_rgba(21,21,42,.12)]"
+      />
+    ),
+  },
   {
     key: "story",
     product: "pc-story",
