@@ -6,7 +6,8 @@ import { useLang } from "../i18n";
 // The welcome party for a new account: lollipops rain down the screen over the Create page,
 // with a card saying the sign-up gift is in the wallet. Triggered once, when sign-up completes.
 
-const DROPS = 36;
+// One falling lollipop for each lollipop in the sign-up gift.
+const DROPS = SIGN_UP_LOLLIPOPS;
 const SHOW_MS = 5200;
 
 const CelebrateContext = createContext<() => void>(() => {});
@@ -36,9 +37,9 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
 type Drop = { left: number; size: number; delay: number; duration: number; spin: number; sway: number };
 
 function makeDrops(): Drop[] {
-  return Array.from({ length: DROPS }, () => ({
-    left: Math.random() * 100,
-    size: 34 + Math.random() * 34,
+  return Array.from({ length: DROPS }, (_, i) => ({
+    left: ((i + 0.15 + Math.random() * 0.7) / DROPS) * 96,
+    size: 40 + Math.random() * 30,
     delay: Math.random() * 1.6,
     duration: 2.4 + Math.random() * 1.8,
     spin: (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360),
