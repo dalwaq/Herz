@@ -191,9 +191,9 @@ export function Home() {
                 </div>
                 <ButtonLink to="/upload" variant="secondary">{t.drawInStyle(a.name)} <Arrow /></ButtonLink>
               </div>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
-                {a.pieces.map((src, i) => (
-                  <motion.div key={src} whileHover={{ scale: 1.03 }} className="aspect-square overflow-hidden rounded-2xl bg-[#faf6ee]">
+              <div className="grid max-w-[720px] grid-cols-3 gap-3">
+                {a.pieces.slice(0, 3).map((src, i) => (
+                  <motion.div key={src} whileHover={{ scale: 1.03 }} className="aspect-[3/4] overflow-hidden rounded-2xl bg-[#faf6ee]">
                     <img src={src} alt={t.pieceAlt(a.name, i + 1)} loading="lazy" className="size-full object-contain p-2 mix-blend-multiply" />
                   </motion.div>
                 ))}
