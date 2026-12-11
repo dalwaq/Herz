@@ -11,7 +11,7 @@ import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
 import { cropPhoto } from "../lib/cropPhoto";
 import { finishSticker } from "../lib/finishSticker";
-import { isStyled } from "../lib/styles";
+import { PICKABLE_VIBES, isStyled } from "../lib/styles";
 import { useLollipops } from "../components/Lollipops";
 import { StickerArt } from "../components/StickerArt";
 import { useToast } from "../components/Toast";
@@ -32,7 +32,7 @@ export function Create() {
 
   const [product, setProduct] = useState<Product>("sticker");
   const [occasion, setOccasion] = useState<Occasion>("justBecause");
-  const [vibe, setVibe] = useState(0);
+  const [vibe, setVibe] = useState(PICKABLE_VIBES[0] ?? 0);
   const [text, setText] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -173,7 +173,7 @@ export function Create() {
           <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
             <legend className="mb-2.5 p-0 text-lg font-semibold">{t.vibeQ}</legend>
             <div className="flex flex-wrap gap-[18px]">
-              {VIBES.map((v, i) => (
+              {VIBES.map((v, i) => ({ v, i })).filter(({ i }) => PICKABLE_VIBES.includes(i)).map(({ v, i }) => (
                 <button key={v.name} onClick={() => setVibe(i)} aria-pressed={i === vibe} className="flex flex-col items-center gap-1.5">
                   <motion.span
                     className="block size-[60px] rounded-full"
