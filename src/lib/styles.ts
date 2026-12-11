@@ -8,6 +8,17 @@ export function isStyled(vibe: number): boolean {
 }
 
 /**
+ * Pictures shown on a vibe's circle in the picker, keyed by lowercase vibe name (files in public/).
+ * The vibe's colour shows behind the picture, and alone if the picture is missing.
+ */
+const VIBE_ICONS: Partial<Record<string, string>> = { dq: "/img/vibes/dq.webp" };
+
+export function vibeIcon(vibe: number): string | undefined {
+  const name = VIBES[vibe]?.name.toLowerCase();
+  return name === undefined ? undefined : VIBE_ICONS[name];
+}
+
+/**
  * Vibes offered in the picker, as indexes into VIBES (indexes stay stable for saved stickers).
  * Only vibes with example images are shown; the rest are hidden until their styles/ folder has images.
  */

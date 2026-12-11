@@ -11,7 +11,7 @@ import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
 import { cropPhoto } from "../lib/cropPhoto";
 import { finishSticker } from "../lib/finishSticker";
-import { PICKABLE_VIBES, isStyled } from "../lib/styles";
+import { PICKABLE_VIBES, isStyled, vibeIcon } from "../lib/styles";
 import { useLollipops } from "../components/Lollipops";
 import { StickerArt } from "../components/StickerArt";
 import { useToast } from "../components/Toast";
@@ -184,7 +184,7 @@ export function Create() {
                 <button key={v.name} onClick={() => setVibe(i)} aria-pressed={i === vibe} className="flex flex-col items-center gap-1.5">
                   <motion.span
                     className="block size-[60px] rounded-full"
-                    style={{ background: v.color }}
+                    style={{ background: vibeIcon(i) ? `url("${vibeIcon(i)}") center / cover no-repeat ${v.color}` : v.color }}
                     animate={{
                       boxShadow: i === vibe ? "inset 0 0 0 3px #fff, 0 0 0 2px #111" : "inset 0 0 0 0 #fff, 0 0 0 1px #e2e4ee",
                       scale: i === vibe ? 1.06 : 1,
