@@ -53,7 +53,7 @@ const MAKE = [
     product: "invite",
     art: (
       <img
-        src="/img/invitations/wedding.webp"
+        src="/img/invitations/wedding-2.webp"
         alt=""
         loading="lazy"
         className="max-h-full w-full rounded-[3px] border-4 border-white object-contain shadow-[0_0_0_1px_#c9cdc2,0_10px_30px_rgba(21,21,42,.12)]"
