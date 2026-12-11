@@ -47,7 +47,7 @@ export function VerifyEmail() {
     navigate("/upload", { replace: true });
   }, [state.status, isAuthenticated, celebrate, navigate]);
   return (
-    <Shell title={t.createAccount}>
+    <Shell title={t.confirmEmailTitle}>
       {state.status === "loading" && <p role="status" className="m-0 text-slate">{t.confirming}</p>}
       {state.status === "complete" && (
         <>

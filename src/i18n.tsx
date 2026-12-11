@@ -179,6 +179,7 @@ const en = {
   // login
   welcomeBack: "Welcome back",
   createAccount: "Create your HERZ account",
+  confirmEmailTitle: "Confirm your email",
   loginSub: "Save your stickers, share to the live feed and track your orders.",
   signup: "Sign up",
   apple: "Continue with Apple",
@@ -403,6 +404,7 @@ const ar: Dict = {
   orderNo: "الطلب",
   welcomeBack: "أهلاً بعودتك",
   createAccount: "أنشئ حسابك في حِرز",
+  confirmEmailTitle: "تأكيد بريدك الإلكتروني",
   loginSub: "احفظ ملصقاتك، شاركها في البث المباشر، وتابع طلباتك.",
   signup: "إنشاء حساب",
   apple: "المتابعة باستخدام Apple",
