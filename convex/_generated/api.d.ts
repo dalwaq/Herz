@@ -10,6 +10,8 @@
 
 import type * as catalog from "../catalog.js";
 import type * as guest from "../guest.js";
+import type * as imagine from "../imagine.js";
+import type * as imagineArt from "../imagineArt.js";
 import type * as moderation from "../moderation.js";
 import type * as orders from "../orders.js";
 import type * as seed from "../seed.js";
@@ -27,6 +29,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   catalog: typeof catalog;
   guest: typeof guest;
+  imagine: typeof imagine;
+  imagineArt: typeof imagineArt;
   moderation: typeof moderation;
   orders: typeof orders;
   seed: typeof seed;

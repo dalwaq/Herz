@@ -1,9 +1,15 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useRef, useState, type DragEvent } from "react";
+import { useAction } from "convex/react";
+import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../../convex/_generated/api";
 import { useLang } from "../i18n";
 import { isAcceptedPhoto, useDraft } from "../lib/draft";
+import { errorMessage } from "../lib/errors";
+import { guestId } from "../lib/guest";
 import { Arrow, BackButton, Button } from "../components/ui";
+
+const MAX_IDEA = 300;
 
 export function Upload() {
   const { t } = useLang();
@@ -12,6 +18,9 @@ export function Upload() {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const drawSticker = useAction(api.imagine.sticker);
+  const [idea, setIdea] = useState("");
+  const [drawing, setDrawing] = useState(false);
 
   function pick(f: File | undefined) {
     if (!f) return;
@@ -21,6 +30,22 @@ export function Upload() {
     }
     setError(null);
     setFile(f);
+  }
+
+  // Draws a sticker from a description in DQ's style (ImagineArt, on the server), then uses it like an uploaded photo.
+  async function onDraw(e: FormEvent) {
+    e.preventDefault();
+    if (drawing || idea.trim().length < 3) return;
+    setDrawing(true);
+    setError(null);
+    try {
+      const bytes = await drawSticker({ guestId, idea });
+      setFile(new File([bytes], "herz-sticker.png", { type: "image/png" }), true);
+    } catch (err) {
+      setError(errorMessage(err, t.error));
+    } finally {
+      setDrawing(false);
+    }
   }
 
   function onDrop(e: DragEvent) {
@@ -74,6 +99,24 @@ export function Upload() {
           )}
         </AnimatePresence>
       </motion.label>
+      <form onSubmit={onDraw} className="flex flex-col gap-2 rounded-3xl bg-white p-5 shadow-[0_6px_24px_rgba(21,21,42,0.08)]">
+        <h2 className="m-0 text-xl font-semibold">{t.orDescribe}</h2>
+        <p className="m-0 text-slate">{t.describeSub}</p>
+        <label htmlFor="idea" className="sr-only">{t.describeLabel}</label>
+        <textarea
+          id="idea"
+          rows={2}
+          value={idea}
+          maxLength={MAX_IDEA}
+          onChange={(e) => setIdea(e.target.value)}
+          placeholder={t.describePh}
+          disabled={drawing}
+          className="mt-1 box-border resize-y rounded-[20px] border border-[#777e6f] bg-moss px-5 py-3.5 text-base leading-normal text-ink placeholder:text-[#5f6656]"
+        />
+        <Button type="submit" disabled={drawing || idea.trim().length < 3} className="self-start">
+          {drawing ? t.drawing : t.drawIt} {!drawing && <Arrow />}
+        </Button>
+      </form>
       {error && <p role="alert" className="m-0 text-wine">{error}</p>}
       {draft && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap gap-3">

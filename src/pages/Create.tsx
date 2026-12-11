@@ -71,7 +71,14 @@ export function Create() {
       // Vibes with example images redraw the photo in their style, then it is cropped to the template again.
       // Round styled stickers then get their ring and caption drawn into the image itself.
       let captioned = false;
-      if (isStyled(vibe)) {
+      if (draft.drawn) {
+        // Already drawn in DQ's style from a description: only round stickers need their ring and caption.
+        if (product === "sticker") {
+          photo = await finishSticker(photo, text);
+          captioned = true;
+        }
+        if (!photo) throw new Error("drawn image unreadable");
+      } else if (isStyled(vibe)) {
         setStyling(true);
         const styled = await restyle({ guestId, vibe, product, photo: await photo.arrayBuffer() });
         photo = await cropPhoto(new Blob([styled]), product);
@@ -134,7 +141,7 @@ export function Create() {
               )}
             </AnimatePresence>
           </div>
-          {isStyled(vibe) && <p className="m-0 text-sm text-slate">{t.styledNote}</p>}
+          {isStyled(vibe) && !draft.drawn && <p className="m-0 text-sm text-slate">{t.styledNote}</p>}
           <div className="flex items-center justify-between gap-3">
             <div className="text-lg">{t.occasions[occasion]} · <span className="text-slate">{t.sizes[product]}</span></div>
             <Link to="/upload" className="flex h-10 items-center rounded-full border border-field px-4 text-sm whitespace-nowrap">

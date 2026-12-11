@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 // The photo picked on the upload page, kept in memory until "Generate" uploads it.
-type Draft = { file: File; previewUrl: string } | null;
-type Ctx = { draft: Draft; setFile: (f: File | null) => void };
+// `drawn` marks an image already drawn by AI in a vibe's style (from a description), so it isn't restyled again.
+type Draft = { file: File; previewUrl: string; drawn?: boolean } | null;
+type Ctx = { draft: Draft; setFile: (f: File | null, drawn?: boolean) => void };
 
 const DraftContext = createContext<Ctx | null>(null);
 
@@ -16,8 +17,8 @@ export function isAcceptedPhoto(f: File): boolean {
 
 export function DraftProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<Draft>(null);
-  const setFile = useCallback((f: File | null) => {
-    setDraft(f ? { file: f, previewUrl: URL.createObjectURL(f) } : null);
+  const setFile = useCallback((f: File | null, drawn = false) => {
+    setDraft(f ? { file: f, previewUrl: URL.createObjectURL(f), ...(drawn ? { drawn: true } : {}) } : null);
   }, []);
   useEffect(() => () => {
     if (draft) URL.revokeObjectURL(draft.previewUrl);

@@ -82,6 +82,17 @@ bun run dev         # http://localhost:5173
 
 `bun run typecheck` checks the site and the backend; `bun run build` writes the site to `dist/`.
 
+### Drawing stickers from a description (ImagineArt)
+
+On the upload page, visitors can describe a sticker instead of uploading a photo, and it is drawn in DQ's style by the [ImagineArt API](https://api.imagine.art/v1/models). The key stays on the server: the browser never sees it.
+
+1. Make an API key in your ImagineArt account.
+2. Open `.env.local` in the project folder (it is git-ignored, so the key is never committed) and add a line: `IMAGINE_API_KEY=your-key`
+3. Run `bun run imagine:test` to generate one test image and print its URL.
+4. Run `bun run imagine:key` to copy the key to your Convex deployment, where the site's backend reads it. Run it again whenever you change the key, and once more for the production deployment (`bunx convex env set IMAGINE_API_KEY ... --prod`) when you go live.
+
+The code: `convex/imagineArt.ts` has the reusable `generateImage(prompt, options)` (start, check status every 2 seconds, timeout, clear errors for a bad key, no credits and rate limits). `convex/imagine.ts` adds DQ's style to the visitor's description; edit `DQ_STYLE` there to tune the look. Drawings count against the same daily limits as photo restyles.
+
 ### What works and what doesn't yet
 
 - **Works:** uploading a photo, choosing a template, occasion, vibe and text, unlocking templates with lollipops, sharing to the live feed (updates for everyone in real time), saving to your library, placing a print order, English and Arabic.
