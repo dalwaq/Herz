@@ -5,9 +5,12 @@ export const product = v.union(
   v.literal("sticker"),
   v.literal("pc-a6"),
   v.literal("pc-5x7"),
+  v.literal("pc-story"),
   v.literal("env-c6"),
   v.literal("env-a7"),
 );
+
+export const storyLayout = v.union(v.literal("side"), v.literal("top"));
 
 export const paper = v.union(v.literal("sticker"), v.literal("normal"), v.literal("cardstock"));
 
@@ -40,6 +43,10 @@ export default defineSchema({
     status: v.optional(reviewStatus),
     // The photo already has its caption (and ring) drawn in, as finished styled stickers do.
     captioned: v.optional(v.boolean()),
+    // Story postcards only: the story under the title (text), the measurements and the layout.
+    story: v.optional(v.string()),
+    measure: v.optional(v.string()),
+    layout: v.optional(storyLayout),
   })
     .index("by_guest", ["guestId"])
     .index("by_review", ["shared", "status", "sharedAt"])

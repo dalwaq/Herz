@@ -1,13 +1,15 @@
 import { motion } from "framer-motion";
 import { useId } from "react";
-import { VIBES, type Product } from "../../convex/catalog";
+import { VIBES, type Product, type StoryLayout } from "../../convex/catalog";
 import { isStyled } from "../lib/styles";
+import { StoryCard } from "./StoryCard";
 import { CAPTION_FONT, HALO, HALO_WIDTH, INK, LETTER_SPACING, MAX_FONT, MIN_FONT, PAPER, RING_RADIUS, TEXT_RADIUS, TEXT_SPAN, isRtl } from "../lib/stickerLayout";
 
 const SHAPES: Record<Product, { w: number; h: number; r: string }> = {
   sticker: { w: 240, h: 240, r: "50%" },
   "pc-a6": { w: 320, h: 227, r: "10px" },
   "pc-5x7": { w: 314, h: 224, r: "10px" },
+  "pc-story": { w: 420, h: 250, r: "0" },
   "env-c6": { w: 320, h: 225, r: "6px" },
   "env-a7": { w: 314, h: 227, r: "6px" },
 };
@@ -24,10 +26,17 @@ type Props = {
   circle?: boolean;
   /** The image already has its caption and ring drawn in (finished styled stickers). */
   captioned?: boolean;
+  /** Story postcards: the story, measurements and layout shown beside or under the sketch. */
+  story?: string;
+  measure?: string;
+  layout?: StoryLayout;
 };
 
 /** A photo framed in the chosen template, on the chosen vibe colour. */
-export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = false, captioned = false }: Props) {
+export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = false, captioned = false, story, measure, layout }: Props) {
+  if (product === "pc-story" && !circle) {
+    return <StoryCard src={src} alt={alt} title={text} story={story} measure={measure} layout={layout} width={SHAPES["pc-story"].w * scale} />;
+  }
   const shape = circle ? SHAPES.sticker : SHAPES[product];
   const isSticker = circle || product === "sticker";
   // Styled vibes are finished drawings: shown on paper, not tinted with the vibe colour.

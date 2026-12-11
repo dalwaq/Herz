@@ -57,7 +57,7 @@ export function Result() {
       <div className="mt-6 flex flex-wrap items-center gap-10 sm:mt-10 sm:gap-14">
         <div className="flex min-w-0 flex-[1_1_420px] justify-center rounded-3xl bg-moss p-8">
           <motion.div initial={{ scale: 0.6, rotate: -8, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 200, damping: 16 }}>
-            <StickerArt product={sticker.product} vibe={sticker.vibe} text={sticker.text} captioned={sticker.captioned} src={sticker.url} alt={alt} scale={1.25} />
+            <StickerArt product={sticker.product} vibe={sticker.vibe} text={sticker.text} captioned={sticker.captioned} src={sticker.url} alt={alt} scale={1.25} story={sticker.story} measure={sticker.measure} layout={sticker.layout} />
           </motion.div>
         </div>
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">

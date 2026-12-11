@@ -10,7 +10,7 @@ import { Button } from "../components/ui";
 
 const KEY = "herz.moderator";
 
-type Item = { _id: Id<"stickers">; product: Parameters<typeof StickerArt>[0]["product"]; vibe: number; text: string; url: string | null; occasion: string; captioned: boolean; _creationTime: number };
+type Item = { _id: Id<"stickers">; product: Parameters<typeof StickerArt>[0]["product"]; vibe: number; text: string; url: string | null; occasion: string; captioned: boolean; _creationTime: number; story: string; measure: string; layout: "side" | "top" };
 
 /** Moderators approve every upload onto the live feed, or remove it for good. */
 export function Review() {
@@ -109,9 +109,21 @@ function Card({ item, password, canApprove }: { item: Item; password: string; ca
   return (
     <li className="flex flex-col items-center gap-4 rounded-3xl bg-moss p-5">
       <div className="flex h-[200px] items-center justify-center">
-        {/* Shown exactly as it will look on the live feed: a circle. */}
-        <StickerArt circle product={item.product} vibe={item.vibe} text={item.text} captioned={item.captioned} src={item.url} alt={alt} scale={0.7} />
+        {item.product === "pc-story" ? (
+          // Story postcards are shown whole, as on the Stories page, so the story can be checked too.
+          <StickerArt product={item.product} vibe={item.vibe} text={item.text} src={item.url} alt={alt} scale={0.7} story={item.story} measure={item.measure} layout={item.layout} />
+        ) : (
+          // Shown exactly as it will look on the live feed: a circle.
+          <StickerArt circle product={item.product} vibe={item.vibe} text={item.text} captioned={item.captioned} src={item.url} alt={alt} scale={0.7} />
+        )}
       </div>
+      {item.product === "pc-story" && (item.text || item.story || item.measure) && (
+        <div dir="auto" className="max-h-40 w-full overflow-y-auto rounded-2xl bg-white px-4 py-3 text-sm leading-relaxed whitespace-pre-line">
+          {item.text && <b className="block">{item.text}</b>}
+          {item.story}
+          {item.measure && <span className="mt-1 block text-slate">{item.measure}</span>}
+        </div>
+      )}
       <p className="m-0 text-sm text-slate">{new Date(item._creationTime).toLocaleString()}</p>
       <div className="flex w-full gap-2.5">
         {canApprove && (

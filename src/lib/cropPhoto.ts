@@ -4,10 +4,12 @@ import type { Product } from "../../convex/catalog";
  * The exact pixel size every upload is saved at, per template: stickers are a square the
  * circle sits in exactly; postcards and envelopes are their printed size at 300 dpi.
  */
-export const TEMPLATE_PX: Record<Product, { w: number; h: number }> = {
+export const TEMPLATE_PX: Record<Product, { w: number; h: number; fit?: true }> = {
   sticker: { w: 1080, h: 1080 },
   "pc-a6": { w: 1748, h: 1240 }, // 148 × 105 mm
   "pc-5x7": { w: 2100, h: 1500 }, // 7 × 5 in
+  // Story postcards show the whole sketch, uncropped, within this size (see StoryCard).
+  "pc-story": { w: 2400, h: 2400, fit: true },
   "env-c6": { w: 1913, h: 1346 }, // 162 × 114 mm
   "env-a7": { w: 2175, h: 1575 }, // 7.25 × 5.25 in
 };
@@ -18,7 +20,7 @@ export const TEMPLATE_PX: Record<Product, { w: number; h: number }> = {
  * data. Returns null when this browser can't read the file (HEIC outside Safari).
  */
 export async function cropPhoto(file: Blob, product: Product): Promise<Blob | null> {
-  const { w: outW, h: outH } = TEMPLATE_PX[product];
+  const template = TEMPLATE_PX[product];
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -28,6 +30,10 @@ export async function cropPhoto(file: Blob, product: Product): Promise<Blob | nu
     const w = img.naturalWidth;
     const h = img.naturalHeight;
     if (!w || !h) return null;
+    // Fitted templates keep the photo's own proportions, only shrinking it to the size limit.
+    const fit = template.fit ? Math.min(1, template.w / w, template.h / h) : 0;
+    const outW = template.fit ? Math.round(w * fit) : template.w;
+    const outH = template.fit ? Math.round(h * fit) : template.h;
     // The largest centred area with the template's proportions.
     const scale = Math.min(w / outW, h / outH);
     const cropW = outW * scale;

@@ -33,7 +33,7 @@ export function Story() {
         <h2 className="mt-8 mb-0 text-2xl font-semibold">{t.stories}</h2>
         <p className="m-0 text-[17px] text-slate">{t.storiesSub}</p>
         {stories && stories.length === 0 && <p className="m-0 text-[15px] text-slate">{t.storiesEmpty}</p>}
-        <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">
+        <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-5">
           {(stories ?? []).map((s, i) => {
             const label = s.text || t.occasions[s.occasion];
             return (
@@ -46,8 +46,8 @@ export function Story() {
                 whileHover={{ y: -4 }}
               >
                 <Link to={`/sticker/${s._id}`} className="flex flex-col items-center gap-2 text-center">
-                  <StickerArt product={s.product} vibe={s.vibe} src={s.url} alt={label} scale={0.6} />
-                  <span className="text-[15px] text-slate">{label}</span>
+                  <StickerArt product={s.product} vibe={s.vibe} text={s.text} src={s.url} alt={label} scale={s.product === "pc-story" ? 1 : 0.6} story={s.story} measure={s.measure} layout={s.layout} />
+                  {s.product !== "pc-story" && <span className="text-[15px] text-slate">{label}</span>}
                 </Link>
               </motion.div>
             );

@@ -1,12 +1,12 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
-import { occasion, product } from "./schema";
-import { MAX_INFO, MAX_TEXT, VIBES, isFree } from "./catalog";
+import { occasion, product, storyLayout } from "./schema";
+import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, VIBES, isFree } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 
 const FEED_SIZE = 24;
-const POSTCARDS = ["pc-a6", "pc-5x7"] as const;
+const POSTCARDS = ["pc-story", "pc-a6", "pc-5x7"] as const;
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 export async function toPublic(ctx: QueryCtx, s: Doc<"stickers">) {
@@ -21,6 +21,9 @@ export async function toPublic(ctx: QueryCtx, s: Doc<"stickers">) {
     saved: s.saved,
     approved: s.status === "approved",
     captioned: s.captioned === true,
+    story: s.story ?? "",
+    measure: s.measure ?? "",
+    layout: s.layout ?? "side",
     url: await ctx.storage.getUrl(s.photo),
   };
 }
@@ -43,6 +46,9 @@ export const create = mutation({
     text: v.string(),
     info: v.string(),
     captioned: v.optional(v.boolean()),
+    story: v.optional(v.string()),
+    measure: v.optional(v.string()),
+    layout: v.optional(storyLayout),
   },
   handler: async (ctx, args): Promise<Id<"stickers">> => {
     assertGuest(args.guestId);
@@ -75,6 +81,13 @@ export const create = mutation({
       saved: false,
       shared: false,
       ...(args.captioned ? { captioned: true } : {}),
+      ...(args.product === "pc-story"
+        ? {
+            story: (args.story ?? "").trim().slice(0, MAX_STORY),
+            measure: (args.measure ?? "").trim().slice(0, MAX_MEASURE),
+            layout: args.layout ?? "side",
+          }
+        : {}),
       // Every upload waits for a moderator, who puts it on the live feed by approving it.
       status: "pending",
     });
@@ -107,7 +120,7 @@ export const feed = query({
   },
 });
 
-/** Stories: the newest shared postcards (both sizes) a moderator approved. */
+/** Stories: the newest shared postcards (Story postcards and both plain sizes) a moderator approved. */
 export const stories = query({
   args: {},
   handler: async (ctx) => {
