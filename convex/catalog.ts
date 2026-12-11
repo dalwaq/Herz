@@ -1,11 +1,21 @@
 // Products, packs and prices shared by the backend and the website.
 // Prices are stored in fils (1 KD = 1000 fils) to avoid rounding errors.
 
-export const PRODUCTS = ["sticker", "pc-a6", "pc-5x7", "pc-story", "env-c6", "env-a7"] as const;
+export const PRODUCTS = ["sticker", "pc-a6", "pc-5x7", "pc-story", "invite", "env-c6", "env-a7"] as const;
 export type Product = (typeof PRODUCTS)[number];
 
-/** The circle sticker template is always free; every other template costs this many lollipops. */
-export const UNLOCK_COST = 5;
+/** Templates people can pick in Create. Envelopes are hidden until their template is ready; add them back here. */
+export const OFFERED = ["sticker", "pc-a6", "pc-5x7", "pc-story", "invite"] as const satisfies readonly Product[];
+
+export function isOffered(product: Product): boolean {
+  return (OFFERED as readonly Product[]).includes(product);
+}
+
+/** Lollipops to unlock a template: the circle sticker is free, invitations 10, postcards 5. */
+export function unlockCost(product: Product): number {
+  if (isFree(product)) return 0;
+  return product === "invite" ? 10 : 5;
+}
 
 /** Every new account starts with this many lollipops. */
 export const SIGN_UP_LOLLIPOPS = 11;
@@ -25,6 +35,7 @@ export const PRINT_PRICE_FILS: Record<Product, number> = {
   "pc-a6": 1110,
   "pc-5x7": 1110,
   "pc-story": 1110,
+  invite: 1110,
   "env-c6": 1110,
   "env-a7": 1110,
 };

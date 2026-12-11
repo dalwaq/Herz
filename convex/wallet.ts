@@ -3,7 +3,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { product } from "./schema";
-import { LOLLIPOP_PACKS, UNLOCK_COST, isFree } from "./catalog";
+import { LOLLIPOP_PACKS, isFree, isOffered, unlockCost } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUser } from "./users";
 
@@ -56,13 +56,15 @@ export const unlock = mutation({
   args: { guestId, product },
   handler: async (ctx, args) => {
     if (isFree(args.product)) return null;
+    if (!isOffered(args.product)) throw new ConvexError("This template isn't available yet.");
     const wallet = await findWallet(ctx, await owner(ctx, args.guestId));
     if (wallet?.unlocked.includes(args.product)) return null;
-    if (!wallet || wallet.balance < UNLOCK_COST) {
+    const cost = unlockCost(args.product);
+    if (!wallet || wallet.balance < cost) {
       throw new ConvexError("Not enough lollipops.");
     }
     await ctx.db.patch(wallet._id, {
-      balance: wallet.balance - UNLOCK_COST,
+      balance: wallet.balance - cost,
       unlocked: [...wallet.unlocked, args.product],
     });
     return null;

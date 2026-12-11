@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, OCCASIONS, PRODUCTS, STORY_LAYOUTS, UNLOCK_COST, VIBES, isFree, type Occasion, type Product, type StoryLayout } from "../../convex/catalog";
+import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, OCCASIONS, OFFERED, STORY_LAYOUTS, VIBES, isFree, unlockCost, type Occasion, type Product, type StoryLayout } from "../../convex/catalog";
 import { productKind, useLang } from "../i18n";
 import { useDraft } from "../lib/draft";
 import { errorMessage } from "../lib/errors";
@@ -31,7 +31,7 @@ export function Create() {
   const restyle = useAction(api.styles.restyle);
 
   const [params] = useSearchParams();
-  const [product, setProduct] = useState<Product>(() => PRODUCTS.find((p) => p === params.get("make")) ?? "sticker");
+  const [product, setProduct] = useState<Product>(() => OFFERED.find((p) => p === params.get("make")) ?? "sticker");
   const [occasion, setOccasion] = useState<Occasion>("justBecause");
   const [vibe, setVibe] = useState(PICKABLE_VIBES[0] ?? 0);
   const [text, setText] = useState("");
@@ -45,7 +45,8 @@ export function Create() {
   if (!draft) return <Navigate to="/upload" replace />;
 
   const locked = !isFree(product) && !unlocked.includes(product);
-  const enough = (balance ?? 0) >= UNLOCK_COST;
+  const cost = unlockCost(product);
+  const enough = (balance ?? 0) >= cost;
   const kind = productKind(product);
   const isStory = product === "pc-story";
 
@@ -144,7 +145,7 @@ export function Create() {
                     transition={{ duration: 0.9, delay: 0.15 }}
                   />
                   <div className="text-xl font-semibold">{t.locked}</div>
-                  <div className="flex items-center gap-1.5 text-slate">{t.unlockWith} <LollipopCost className="font-semibold text-ink" /></div>
+                  <div className="flex items-center gap-1.5 text-slate">{t.unlockWith} <LollipopCost n={cost} className="font-semibold text-ink" /></div>
                   <button
                     onClick={onUnlock}
                     disabled={busy}
@@ -175,7 +176,7 @@ export function Create() {
                 onChange={(e) => setProduct(e.target.value as Product)}
                 className="h-[52px] w-full cursor-pointer appearance-none rounded-[26px] border-[1.5px] border-ink bg-white ps-5 pe-12 text-base font-medium"
               >
-                {PRODUCTS.map((p) => (
+                {OFFERED.map((p) => (
                   <option key={p} value={p}>{t.products[p]}</option>
                 ))}
               </select>
@@ -249,7 +250,7 @@ export function Create() {
             <Button onClick={onUnlock} disabled={busy} className="w-full !bg-wine">
               {enough ? (
                 <>
-                  {t.unlockFor} <LollipopCost />
+                  {t.unlockFor} <LollipopCost n={cost} />
                 </>
               ) : (
                 <>

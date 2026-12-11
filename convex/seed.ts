@@ -35,7 +35,7 @@ const STICKERS: DemoSticker[] = [
 const WALLETS: { guest: number; balance: number; unlocked: Infer<typeof product>[] }[] = [
   { guest: 0, balance: 12, unlocked: ["pc-a6"] },
   { guest: 1, balance: 0, unlocked: [] },
-  { guest: 2, balance: 25, unlocked: ["pc-5x7", "env-c6"] },
+  { guest: 2, balance: 25, unlocked: ["pc-5x7", "invite"] },
 ];
 
 const ORDERS: { sticker: number; quantity: number; paper: Infer<typeof paper>; name: string; phone: string }[] = [

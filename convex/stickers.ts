@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { occasion, product, storyLayout } from "./schema";
-import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, VIBES, isFree } from "./catalog";
+import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, VIBES, isFree, isOffered } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUser } from "./users";
 
@@ -64,6 +64,7 @@ export const create = mutation({
     if (!Number.isInteger(args.vibe) || args.vibe < 0 || args.vibe >= VIBES.length) {
       throw new ConvexError("Unknown vibe.");
     }
+    if (!isOffered(args.product)) throw new ConvexError("This template isn't available yet.");
     if (!isFree(args.product)) {
       const wallet = await ctx.db
         .query("wallets")

@@ -2,7 +2,7 @@ import type { Product } from "../../convex/catalog";
 
 /**
  * The exact pixel size every upload is saved at, per template: stickers are a square the
- * circle sits in exactly; postcards and envelopes are their printed size at 300 dpi.
+ * circle sits in exactly; postcards and invitations are their printed size at 300 dpi.
  */
 export const TEMPLATE_PX: Record<Product, { w: number; h: number; fit?: true }> = {
   sticker: { w: 1080, h: 1080 },
@@ -10,6 +10,7 @@ export const TEMPLATE_PX: Record<Product, { w: number; h: number; fit?: true }> 
   "pc-5x7": { w: 2100, h: 1500 }, // 7 × 5 in
   // Story postcards show the whole sketch, uncropped, within this size (see StoryCard).
   "pc-story": { w: 2400, h: 2400, fit: true },
+  invite: { w: 2100, h: 1500 }, // 7 × 5 in
   "env-c6": { w: 1913, h: 1346 }, // 162 × 114 mm
   "env-a7": { w: 2175, h: 1575 }, // 7.25 × 5.25 in
 };

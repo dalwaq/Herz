@@ -3,7 +3,7 @@ import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Link } from "react-router-dom";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
-import { LOLLIPOP_PACKS, UNLOCK_COST, formatKD } from "../../convex/catalog";
+import { LOLLIPOP_PACKS, formatKD, unlockCost } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { guestId } from "../lib/guest";
 import { errorMessage } from "../lib/errors";
@@ -103,7 +103,8 @@ function Sheet({ balance, onClose }: { balance: number; onClose: () => void }) {
           <img src="/img/lollipop.png" alt="" className="h-16 w-auto" />
           <div className="flex flex-col gap-1">
             <p className="text-sm leading-normal text-slate">{t.sheetBody}</p>
-            <p className="text-sm leading-normal text-slate">{t.rule2} <LollipopCost className="align-middle font-semibold text-ink" /></p>
+            <p className="text-sm leading-normal text-slate">{t.rule2} <LollipopCost n={unlockCost("pc-a6")} className="align-middle font-semibold text-ink" /></p>
+            <p className="text-sm leading-normal text-slate">{t.rule3} <LollipopCost n={unlockCost("invite")} className="align-middle font-semibold text-ink" /></p>
             <p className="text-sm font-semibold">{t.youHave(balance)}</p>
           </div>
         </div>
@@ -136,7 +137,7 @@ function Sheet({ balance, onClose }: { balance: number; onClose: () => void }) {
 }
 
 /** A template's price: the number with the lollipop picture in place of the word. */
-export function LollipopCost({ n = UNLOCK_COST, className = "" }: { n?: number; className?: string }) {
+export function LollipopCost({ n, className = "" }: { n: number; className?: string }) {
   const { t } = useLang();
   return (
     <span className={`inline-flex items-center gap-1 whitespace-nowrap ${className}`}>

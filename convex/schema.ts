@@ -6,6 +6,7 @@ export const product = v.union(
   v.literal("pc-a6"),
   v.literal("pc-5x7"),
   v.literal("pc-story"),
+  v.literal("invite"),
   v.literal("env-c6"),
   v.literal("env-a7"),
 );
@@ -34,7 +35,7 @@ export default defineSchema({
     method: v.string(),
   }),
 
-  // A sticker (or postcard / envelope) made from one uploaded photo.
+  // A sticker (or postcard / invitation / envelope) made from one uploaded photo.
   stickers: defineTable({
     guestId: v.string(),
     photo: v.id("_storage"),

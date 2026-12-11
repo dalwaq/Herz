@@ -3,7 +3,7 @@ import { useQuery } from "convex/react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
-import { isFree, type Product } from "../../convex/catalog";
+import { isFree, unlockCost, type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { LollipopCost } from "../components/Lollipops";
 import { guestId } from "../lib/guest";
@@ -49,7 +49,18 @@ const MAKE = [
       />
     ),
   },
-  { key: "envelope", product: "env-c6", art: <StickerArt product="env-c6" src="/img/story-of-space-hero.png" alt="" scale={0.62} /> },
+  {
+    key: "invite",
+    product: "invite",
+    art: (
+      <img
+        src="/img/invitations/wedding.webp"
+        alt=""
+        loading="lazy"
+        className="max-h-full w-full rounded-[3px] border-4 border-white object-contain shadow-[0_0_0_1px_#c9cdc2,0_10px_30px_rgba(21,21,42,.12)]"
+      />
+    ),
+  },
 ] as const satisfies readonly { key: string; product: Product; art: React.ReactNode }[];
 
 /** One reel slide: a shared upload or a founders' sticker, both cropped to the same 300px circle. */
@@ -160,7 +171,7 @@ export function Home() {
                 <div aria-hidden="true" className="flex h-[190px] items-center justify-center overflow-hidden rounded-2xl bg-moss p-3">{m.art}</div>
                 <div className="flex items-baseline justify-between gap-2">
                   <b className="text-[19px]">{t.makeCards[m.key].name}</b>
-                  <span className="text-sm whitespace-nowrap text-slate">{isFree(m.product) ? t.free : <LollipopCost className="text-base font-semibold text-ink" />}</span>
+                  <span className="text-sm whitespace-nowrap text-slate">{isFree(m.product) ? t.free : <LollipopCost n={unlockCost(m.product)} className="text-base font-semibold text-ink" />}</span>
                 </div>
                 <span className="text-[15px] leading-snug text-slate">{t.makeCards[m.key].desc}</span>
               </Link>

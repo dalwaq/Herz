@@ -10,6 +10,7 @@ const SHAPES: Record<Product, { w: number; h: number; r: string }> = {
   "pc-a6": { w: 320, h: 227, r: "10px" },
   "pc-5x7": { w: 314, h: 224, r: "10px" },
   "pc-story": { w: 420, h: 250, r: "0" },
+  invite: { w: 320, h: 229, r: "4px" },
   "env-c6": { w: 320, h: 225, r: "6px" },
   "env-a7": { w: 314, h: 227, r: "6px" },
 };

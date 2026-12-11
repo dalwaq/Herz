@@ -32,6 +32,7 @@ const ASPECT: Record<Product, string> = {
   "pc-a6": "4:3",
   "pc-5x7": "4:3",
   "pc-story": "4:3",
+  invite: "4:3",
   "env-c6": "4:3",
   "env-a7": "4:3",
 };
