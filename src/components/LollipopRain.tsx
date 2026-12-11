@@ -1,10 +1,14 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { api } from "../../convex/_generated/api";
 import { SIGN_UP_LOLLIPOPS } from "../../convex/catalog";
 import { useLang } from "../i18n";
 
 // The welcome party for a new account: lollipops rain down the screen over the Create page,
-// with a card saying the sign-up gift is in the wallet. Triggered once, when sign-up completes.
+// with a card saying the sign-up gift is in the wallet. Shown once per account, the first time
+// it is signed in (from the confirm link, or a later log-in if the link opened elsewhere).
 
 // One falling lollipop for each lollipop in the sign-up gift.
 const DROPS = SIGN_UP_LOLLIPOPS;
@@ -12,7 +16,7 @@ const SHOW_MS = 5200;
 
 const CelebrateContext = createContext<() => void>(() => {});
 
-/** Start the lollipop rain (used when a new account's email is confirmed). */
+/** Start the lollipop rain. */
 export function useCelebrate() {
   return useContext(CelebrateContext);
 }
@@ -29,9 +33,28 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
   return (
     <CelebrateContext.Provider value={celebrate}>
       {children}
+      <WelcomeWatcher onWelcome={celebrate} />
       <AnimatePresence>{run > 0 && <Rain key={run} />}</AnimatePresence>
     </CelebrateContext.Provider>
   );
+}
+
+/** Watches for a new account's first sign-in: rain, then straight to the Create page, once. */
+function WelcomeWatcher({ onWelcome }: { onWelcome: () => void }) {
+  const { isAuthenticated } = useConvexAuth();
+  const me = useQuery(api.users.me, isAuthenticated ? {} : "skip");
+  const finishWelcome = useMutation(api.users.finishWelcome);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const shownFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!me?.welcome || shownFor.current === me._id) return;
+    shownFor.current = me._id;
+    onWelcome();
+    if (pathname !== "/upload") navigate("/upload", { replace: true });
+    void finishWelcome({});
+  }, [me, onWelcome, finishWelcome, navigate, pathname]);
+  return null;
 }
 
 type Drop = { left: number; size: number; delay: number; duration: number; spin: number; sway: number };

@@ -6,7 +6,6 @@ import { api } from "../../convex/_generated/api";
 import { useLang } from "../i18n";
 import { useAuthError } from "../lib/auth";
 import { Button, ButtonLink } from "../components/ui";
-import { useCelebrate } from "../components/LollipopRain";
 
 // Landing pages for the links Convex Auth emails. Each link carries `?code=` and only works
 // in the browser that started the flow, which kept its secret.
@@ -28,7 +27,7 @@ function useLinkError() {
 
 /**
  * Opened from the sign-up email: confirms the address and signs the person in, then goes
- * straight to the Create page while lollipops rain down to welcome them (their sign-up gift).
+ * straight to the Create page, where lollipops rain down to welcome them (their sign-up gift).
  */
 export function VerifyEmail() {
   const { t } = useLang();
@@ -36,16 +35,15 @@ export function VerifyEmail() {
   const state = useCompleteSignUpWithEmailPassword(api.auth, { emailCode: params.get("code") ?? "" });
   const linkError = useLinkError();
   const { isAuthenticated } = useConvexAuth();
-  const celebrate = useCelebrate();
   const navigate = useNavigate();
   const welcomed = useRef(false);
   // Wait for the new session too, so the Create page doesn't send them back to log in.
   useEffect(() => {
     if (state.status !== "complete" || !isAuthenticated || welcomed.current) return;
     welcomed.current = true;
-    celebrate();
+    // The lollipop rain starts on its own for a new account's first sign-in (WelcomeWatcher).
     navigate("/upload", { replace: true });
-  }, [state.status, isAuthenticated, celebrate, navigate]);
+  }, [state.status, isAuthenticated, navigate]);
   return (
     <Shell title={t.confirmEmailTitle}>
       {state.status === "loading" && <p role="status" className="m-0 text-slate">{t.confirming}</p>}

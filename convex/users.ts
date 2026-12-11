@@ -3,7 +3,7 @@ import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { internal } from "./_generated/api";
 import { SIGN_UP_LOLLIPOPS } from "./catalog";
-import { internalMutation, internalQuery, query, type ActionCtx, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { internalMutation, internalQuery, mutation, query, type ActionCtx, type MutationCtx, type QueryCtx } from "./_generated/server";
 
 /**
  * Creates the app's user for a new email + password account (called by Convex Auth on sign-up),
@@ -13,7 +13,7 @@ export const createEmailPasswordUser = internalMutation({
   args: { method: v.object({ name: v.literal("emailPassword"), profile: v.object({}) }) },
   returns: v.id("users"),
   handler: async (ctx, args) => {
-    const userId = await ctx.db.insert("users", { method: args.method.name });
+    const userId = await ctx.db.insert("users", { method: args.method.name, welcome: true });
     await ctx.db.insert("wallets", { userId, balance: SIGN_UP_LOLLIPOPS, unlocked: [] });
     return userId;
   },
@@ -26,7 +26,20 @@ export const me = query({
     const userId = await getAuthUserId(ctx);
     if (userId === null) return null;
     const user = await ctx.db.get(userId);
-    return { _id: userId, isAdmin: user?.role === "admin" };
+    return { _id: userId, isAdmin: user?.role === "admin", welcome: user?.welcome === true };
+  },
+});
+
+/** The welcome has been shown (first sign-in of a new account), so it isn't shown again. */
+export const finishWelcome = mutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return null;
+    const user = await ctx.db.get(userId);
+    if (user?.welcome) await ctx.db.patch(userId, { welcome: undefined });
+    return null;
   },
 });
 

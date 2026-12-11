@@ -35,6 +35,9 @@ export default defineSchema({
     method: v.string(),
     // "admin" opens the review and accounts pages. Everyone else has no role.
     role: v.optional(v.literal("admin")),
+    // Set on a new account until its first sign-in, which shows the lollipop welcome once.
+    // Accounts made before the welcome existed have none, so they don't get it.
+    welcome: v.optional(v.boolean()),
   }),
 
   // A sticker (or postcard / invitation / envelope) made from one uploaded photo.

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useConvexAuth } from "convex/react";
 import { useSignInWithEmailPassword, useSignUpWithEmailPassword, useStartPasswordRecovery } from "@convex-dev/auth/methods/email-password/react";
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import { useLang } from "../i18n";
 import { nextPath, useAuthError } from "../lib/auth";
@@ -113,6 +113,63 @@ export function Login() {
           <button type="button" onClick={() => switchTo("login")} className="self-center text-[15px] underline underline-offset-4">{t.backToLogin}</button>
         )}
       </form>
+      {sent && mode !== "login" && <PasteLink path={mode === "signup" ? "/verify-email" : "/reset-password"} />}
     </div>
+  );
+}
+
+/** The `code` from an emailed link, even when a mail app wrapped the link in its own (encoded) link. */
+function codeFromLink(text: string): string | null {
+  let s = text.trim();
+  for (let i = 0; i < 3; i++) {
+    const match = /[?&]code=([^&#\s"']+)/.exec(s);
+    if (match?.[1]) return decodeURIComponent(match[1]);
+    try {
+      const decoded = decodeURIComponent(s);
+      if (decoded === s) break;
+      s = decoded;
+    } catch {
+      break;
+    }
+  }
+  return null;
+}
+
+/**
+ * The emailed link only works in the browser that started sign-up (it holds the other half of
+ * the secret). When the mail app opens it somewhere else, paste it here, in this window.
+ */
+function PasteLink({ path }: { path: string }) {
+  const { t } = useLang();
+  const navigate = useNavigate();
+  const [link, setLink] = useState("");
+  const [bad, setBad] = useState(false);
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const code = codeFromLink(link);
+    if (!code) return setBad(true);
+    navigate(`${path}?code=${encodeURIComponent(code)}`);
+  }
+
+  return (
+    <form onSubmit={submit} className="mx-auto flex max-w-[460px] flex-col gap-3 px-5 pb-12">
+      <p className="m-0 font-semibold">{t.pasteLinkTitle}</p>
+      <p className="m-0 text-[15px] text-slate">{t.pasteLinkHelp}</p>
+      <label htmlFor="paste-link" className="sr-only">{t.pasteLinkLabel}</label>
+      <input
+        id="paste-link"
+        dir="ltr"
+        value={link}
+        onChange={(e) => {
+          setLink(e.target.value);
+          setBad(false);
+        }}
+        placeholder={t.pasteLinkLabel}
+        className={field}
+      />
+      {bad && <p role="alert" className="m-0 text-wine">{t.pasteLinkBad}</p>}
+      <Button type="submit" variant="secondary" disabled={!link.trim()}>{t.pasteLinkButton}</Button>
+    </form>
   );
 }
