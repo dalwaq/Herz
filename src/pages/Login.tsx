@@ -66,7 +66,7 @@ export function Login() {
           <p className="mt-2 text-[17px] leading-relaxed text-slate">{mode === "forgot" ? t.forgotSub : gated ? t.signUpFirst : t.loginSub}</p>
         </div>
         {mode === "signup" && !sent && (
-          <p className="m-0 rounded-2xl bg-[#fbf3f6] px-4 py-3 text-[16px] font-semibold">{t.signUpGift}</p>
+          <p className="m-0 rounded-2xl bg-[#fbf3f6] px-4 py-3 text-center text-[16px] font-semibold">{t.signUpGift}</p>
         )}
 
         {mode !== "forgot" && (
