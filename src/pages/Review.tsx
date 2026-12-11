@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "convex/react";
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { useLang } from "../i18n";
@@ -56,7 +57,10 @@ export function Review() {
     <div className="mx-auto max-w-[1200px] px-5 pt-6 pb-16 sm:px-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="m-0 text-[28px] font-semibold">{t.reviewTitle}</h1>
-        <button onClick={lock} className="px-2 py-2.5 text-[15px] text-slate underline underline-offset-4">{t.lock}</button>
+        <div className="flex items-center gap-2">
+          <Link to="/accounts" className="px-2 py-2.5 text-[15px] text-slate underline underline-offset-4">{t.accountsTitle}</Link>
+          <button onClick={lock} className="px-2 py-2.5 text-[15px] text-slate underline underline-offset-4">{t.lock}</button>
+        </div>
       </div>
       {!data ? (
         <p className="text-slate">{t.loading}</p>

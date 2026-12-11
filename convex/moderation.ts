@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { toPublic } from "./stickers";
 
-// Moderators unlock the review page with the MODERATOR_PASSWORD environment
+// Moderators unlock the review and accounts pages with the MODERATOR_PASSWORD environment
 // variable until sign-in with roles exists. Short passwords are refused.
 // Convex provides process.env at runtime; the browser build also reads this file for types.
 declare const process: { env: Record<string, string | undefined> };
@@ -10,7 +10,7 @@ declare const process: { env: Record<string, string | undefined> };
 const MIN_PASSWORD = 12;
 const PAGE = 100;
 
-function passwordOk(given: string): boolean {
+export function passwordOk(given: string): boolean {
   const expected = process.env.MODERATOR_PASSWORD;
   if (!expected || expected.length < MIN_PASSWORD || given.length !== expected.length) return false;
   let diff = 0;
