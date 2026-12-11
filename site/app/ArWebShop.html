@@ -43,11 +43,10 @@ h1{font-size:28px !important}
 <div class="sbody" style="width: 100%; max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 56px 40px 72px; display: flex; flex-direction: column; align-items: center; gap: 24px">
 <p style="margin: 0; text-align: center; font-size: 20px; line-height: 1.6; max-width: 560px">تصفّح مجموعتنا المختارة من القطع لتصنع قصة مساحتك.</p>
 <a href="ArWebCreate.html" style="background: #f1ecae; font-size: 15px; font-weight: 600; letter-spacing: 1px; height: 48px; padding: 0 32px; display: flex; align-items: center">تسوّق الآن</a>
-<h2 style="margin: 40px 0 8px; font-size: 36px; font-weight: 400">المجموعة الأكثر طلباً</h2>
-<div style="width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
-<sc-for list="{{items}}" as="it" hint-placeholder-count="4">
-<a href="ArWebCreate.html" style="display: flex; flex-direction: column; gap: 8px"><span style="{{it.style}}"></span><span style="font-size: 15px">أضف بطاقة قصة</span></a>
-</sc-for>
+<h2 style="margin: 40px 0 8px; font-size: 36px; font-weight: 400">القصص</h2>
+<div style="width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px">
+<a href="ArWebCreate.html" style="display: flex; flex-direction: column; gap: 10px"><img src="img/story-better-late-than-ugly.webp" alt="بطاقة قصة مطبوعة: رسم بالألوان المائية لمنفضة سيراميك مرسومة باليد بجانب قصتها، بحافة مثقوبة" style="display: block; width: 100%; aspect-ratio: 1200 / 780; object-fit: cover; background: #eee"><span style="font-size: 17px">أن تتأخر خيرٌ من أن تكون قبيحاً</span></a>
+<a href="ArWebCreate.html" style="display: flex; flex-direction: column; gap: 10px"><img src="img/story-twenty-three-lights.webp" alt="بطاقة قصة مطبوعة: رسومات لثريا من المرمر فُكّت إلى مصابيح معلّقة منفردة، فوق قصتها، بحافة مثقوبة" style="display: block; width: 100%; aspect-ratio: 1200 / 780; object-fit: cover; background: #eee"><span style="font-size: 17px">ثلاثة وعشرون ضوءاً</span></a>
 </div>
 </div>
 </div>
@@ -55,8 +54,7 @@ h1{font-size:28px !important}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
 class Component extends DCLogic {
   renderVals() {
-    const pos = ['15% 30%', '45% 20%', '80% 70%', '60% 85%'];
-    return { items: pos.map((p) => ({ style: 'display:block;height:260px;background:#eee url(img/story-of-space-hero.png) ' + p + '/300% no-repeat' })) };
+    return {};
   }
 }
 </script>
