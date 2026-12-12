@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 // The photo picked on the upload page, kept in memory until "Generate" uploads it.
-// `drawn` marks an image already drawn by AI in a vibe's style (from a description), so it isn't restyled again.
-type Draft = { file: File; previewUrl: string; drawn?: boolean } | null;
-type Ctx = { draft: Draft; setFile: (f: File | null, drawn?: boolean) => void };
+// Everything made here starts from the person's own photo or sketch.
+type Draft = { file: File; previewUrl: string } | null;
+// `note` is what the person told us about the situation on the upload page; Create starts its text from it.
+type Ctx = { draft: Draft; setFile: (f: File | null) => void; note: string; setNote: (note: string) => void };
 
 const DraftContext = createContext<Ctx | null>(null);
 
@@ -17,13 +18,14 @@ export function isAcceptedPhoto(f: File): boolean {
 
 export function DraftProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<Draft>(null);
-  const setFile = useCallback((f: File | null, drawn = false) => {
-    setDraft(f ? { file: f, previewUrl: URL.createObjectURL(f), ...(drawn ? { drawn: true } : {}) } : null);
+  const [note, setNote] = useState("");
+  const setFile = useCallback((f: File | null) => {
+    setDraft(f ? { file: f, previewUrl: URL.createObjectURL(f) } : null);
   }, []);
   useEffect(() => () => {
     if (draft) URL.revokeObjectURL(draft.previewUrl);
   }, [draft]);
-  const value = useMemo(() => ({ draft, setFile }), [draft, setFile]);
+  const value = useMemo(() => ({ draft, setFile, note, setNote }), [draft, setFile, note]);
   return <DraftContext.Provider value={value}>{children}</DraftContext.Provider>;
 }
 

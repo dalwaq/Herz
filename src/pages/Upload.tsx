@@ -1,30 +1,74 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useAction } from "convex/react";
-import { useRef, useState, type DragEvent, type FormEvent } from "react";
+import { useRef, useState, type DragEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { api } from "../../convex/_generated/api";
+import { MAX_INFO, OFFERED, type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { isAcceptedPhoto, useDraft } from "../lib/draft";
-import { errorMessage } from "../lib/errors";
-import { guestId } from "../lib/guest";
+import { StickerArt } from "../components/StickerArt";
 import { Arrow, BackButton, Button } from "../components/ui";
 
-const MAX_IDEA = 300;
+/** The templates offered at the top of Create, each shown with an example. */
+const MAKE = [
+  {
+    key: "sticker",
+    product: "sticker",
+    art: (
+      // Round stickers are a fixed size, so the example is scaled down to fit the smaller phone cards.
+      <div className="scale-[.62] sm:scale-100">
+        <StickerArt circle product="sticker" src="/img/sticker-1.webp" alt="" />
+      </div>
+    ),
+  },
+  {
+    key: "postcard",
+    product: "pc-a6",
+    art: (
+      <img
+        src="/img/postcards/cairo-design-week.webp"
+        alt=""
+        loading="lazy"
+        className="h-full w-auto rounded-[3px] border-4 border-white object-contain shadow-[0_0_0_1px_#c9cdc2,0_10px_30px_rgba(21,21,42,.12)]"
+      />
+    ),
+  },
+  {
+    key: "story",
+    product: "pc-story",
+    art: (
+      // A photo of the printed card, cut out along its punched edge (transparent around it).
+      <img
+        src="/img/postcards/twenty-three-lights.webp"
+        alt=""
+        loading="lazy"
+        className="max-h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(21,21,42,.14)]"
+      />
+    ),
+  },
+  {
+    key: "invite",
+    product: "invite",
+    art: (
+      <img
+        src="/img/invitations/wedding-3.webp"
+        alt=""
+        loading="lazy"
+        className="max-h-full w-full rounded-[3px] border-4 border-white object-contain shadow-[0_0_0_1px_#c9cdc2,0_10px_30px_rgba(21,21,42,.12)]"
+      />
+    ),
+  },
+] as const satisfies readonly { key: string; product: Product; art: React.ReactNode }[];
 
 export function Upload() {
   const { t } = useLang();
   const navigate = useNavigate();
-  // A template picked on the live feed (?make=pc-story) carries on to Create.
-  const [params] = useSearchParams();
+  // The template picked at the top (?make=pc-story) carries on to Create, which defaults to a sticker.
+  const [params, setParams] = useSearchParams();
   const make = params.get("make");
-  const { draft, setFile } = useDraft();
+  const picked: Product = OFFERED.find((p) => p === make) ?? "sticker";
+  const { draft, setFile, note, setNote } = useDraft();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const drawSticker = useAction(api.imagine.sticker);
-  const [idea, setIdea] = useState("");
-  const [drawing, setDrawing] = useState(false);
-
   function pick(f: File | undefined) {
     if (!f) return;
     if (!isAcceptedPhoto(f)) {
@@ -33,22 +77,6 @@ export function Upload() {
     }
     setError(null);
     setFile(f);
-  }
-
-  // Draws a sticker from a description in DQ's style (ImagineArt, on the server), then uses it like an uploaded photo.
-  async function onDraw(e: FormEvent) {
-    e.preventDefault();
-    if (drawing || idea.trim().length < 3) return;
-    setDrawing(true);
-    setError(null);
-    try {
-      const bytes = await drawSticker({ guestId, idea });
-      setFile(new File([bytes], "herz-sticker.png", { type: "image/png" }), true);
-    } catch (err) {
-      setError(errorMessage(err, t.error));
-    } finally {
-      setDrawing(false);
-    }
   }
 
   function onDrop(e: DragEvent) {
@@ -61,7 +89,36 @@ export function Upload() {
     <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-5 pt-6 pb-12 sm:px-10">
       <BackButton to="/feed" />
       <div>
-        <h1 className="m-0 text-[28px] font-semibold sm:text-4xl">{t.uploadTitle}</h1>
+        <h1 className="m-0 text-[28px] font-semibold sm:text-4xl">{t.createTitle}</h1>
+        <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.createSub}</p>
+      </div>
+      <div role="radiogroup" aria-label={t.whatMaking} className="grid grid-cols-2 gap-3 sm:gap-5">
+        {MAKE.map((m, i) => {
+          // The Postcard card covers both sizes (A6 and 13 × 18); Create offers the other one in its picker.
+          const on = m.product === picked || (m.key === "postcard" && picked === "pc-5x7");
+          return (
+            <motion.button
+              key={m.key}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setParams({ make: m.product }, { replace: true })}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.06 }}
+              whileHover={{ y: -4 }}
+              className={`flex h-full flex-col gap-2 rounded-[20px] border p-3 text-start sm:gap-3 sm:p-5 ${on ? "border-ink shadow-[0_0_0_1px_#111]" : "border-field"}`}
+            >
+              <div aria-hidden="true" className={`flex h-[150px] w-full items-center justify-center rounded-2xl sm:h-[236px] ${m.product === "sticker" ? "" : "overflow-hidden bg-moss p-3"}`}>{m.art}</div>
+              {/* No prices here: lollipop costs only show in the lollipop pop-up and in Create. */}
+              <b className="text-[17px] sm:text-[19px]">{t.makeCards[m.key].name}</b>
+              <span className="text-[14px] leading-snug text-slate sm:text-[15px]">{t.makeCards[m.key].desc}</span>
+            </motion.button>
+          );
+        })}
+      </div>
+      <div>
+        <h2 className="m-0 text-xl font-semibold sm:text-2xl">{t.uploadTitle}</h2>
         <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.uploadSub}</p>
       </div>
       <input
@@ -102,28 +159,24 @@ export function Upload() {
           )}
         </AnimatePresence>
       </motion.label>
-      <form onSubmit={onDraw} className="flex flex-col gap-2 rounded-3xl bg-white p-5 shadow-[0_6px_24px_rgba(21,21,42,0.08)]">
-        <h2 className="m-0 text-xl font-semibold">{t.orDescribe}</h2>
-        <p className="m-0 text-slate">{t.describeSub}</p>
-        <label htmlFor="idea" className="sr-only">{t.describeLabel}</label>
+      {/* Every piece starts from the person's own photo or sketch; this only adds the story behind it. */}
+      <div className="flex flex-col gap-2 rounded-3xl bg-white p-5 shadow-[0_6px_24px_rgba(21,21,42,0.08)]">
+        <label htmlFor="situation" className="m-0 text-xl font-semibold">{t.situationTitle}</label>
+        <p className="m-0 text-slate">{t.situationSub}</p>
         <textarea
-          id="idea"
-          rows={2}
-          value={idea}
-          maxLength={MAX_IDEA}
-          onChange={(e) => setIdea(e.target.value)}
-          placeholder={t.describePh}
-          disabled={drawing}
+          id="situation"
+          rows={3}
+          value={note}
+          maxLength={MAX_INFO}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder={t.situationPh}
           className="mt-1 box-border resize-y rounded-[20px] border border-[#777e6f] bg-moss px-5 py-3.5 text-base leading-normal text-ink placeholder:text-[#5f6656]"
         />
-        <Button type="submit" disabled={drawing || idea.trim().length < 3} className="self-start">
-          {drawing ? t.drawing : t.drawIt} {!drawing && <Arrow />}
-        </Button>
-      </form>
+      </div>
       {error && <p role="alert" className="m-0 text-wine">{error}</p>}
       {draft && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap gap-3">
-          <Button onClick={() => navigate(make ? `/create?make=${encodeURIComponent(make)}` : "/create")}>
+          <Button onClick={() => navigate(`/create?make=${encodeURIComponent(picked)}`)}>
             {t.continue} <Arrow />
           </Button>
           <Button variant="secondary" onClick={() => input.current?.click()}>

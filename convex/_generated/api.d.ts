@@ -13,7 +13,6 @@ import type * as auth from "../auth.js";
 import type * as base64 from "../base64.js";
 import type * as catalog from "../catalog.js";
 import type * as guest from "../guest.js";
-import type * as imagine from "../imagine.js";
 import type * as imagineArt from "../imagineArt.js";
 import type * as imagineRestyle from "../imagineRestyle.js";
 import type * as moderation from "../moderation.js";
@@ -37,7 +36,6 @@ declare const fullApi: ApiFromModules<{
   base64: typeof base64;
   catalog: typeof catalog;
   guest: typeof guest;
-  imagine: typeof imagine;
   imagineArt: typeof imagineArt;
   imagineRestyle: typeof imagineRestyle;
   moderation: typeof moderation;

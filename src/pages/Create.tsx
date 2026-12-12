@@ -23,7 +23,7 @@ export function Create() {
   const { t } = useLang();
   const navigate = useNavigate();
   const toast = useToast();
-  const { draft } = useDraft();
+  const { draft, note } = useDraft();
   const { balance, unlocked, open } = useLollipops();
   const unlock = useMutation(api.wallet.unlock);
   const generateUploadUrl = useMutation(api.stickers.generateUploadUrl);
@@ -35,8 +35,9 @@ export function Create() {
   const [occasion, setOccasion] = useState<Occasion>("justBecause");
   const [vibe, setVibe] = useState(PICKABLE_VIBES[0] ?? 0);
   const [text, setText] = useState("");
-  const [info, setInfo] = useState("");
-  const [story, setStory] = useState("");
+  // Both start from the situation told on the upload page; only the one this template uses is sent.
+  const [info, setInfo] = useState(() => note.slice(0, MAX_INFO));
+  const [story, setStory] = useState(() => note.slice(0, MAX_STORY));
   const [measure, setMeasure] = useState("");
   const [layout, setLayout] = useState<StoryLayout>("side");
   const [busy, setBusy] = useState(false);
@@ -77,14 +78,7 @@ export function Create() {
       // Vibes with example images redraw the photo in their style, then it is cropped to the template again.
       // Round styled stickers then get their ring and caption drawn into the image itself.
       let captioned = false;
-      if (draft.drawn) {
-        // Already drawn in DQ's style from a description: only round stickers need their ring and caption.
-        if (product === "sticker") {
-          photo = await finishSticker(photo, text);
-          captioned = true;
-        }
-        if (!photo) throw new Error("drawn image unreadable");
-      } else if (isStyled(vibe)) {
+      if (isStyled(vibe)) {
         setStyling(true);
         const styled = await restyle({ guestId, vibe, product, photo: await photo.arrayBuffer() });
         photo = await cropPhoto(new Blob([styled]), product);
@@ -157,7 +151,7 @@ export function Create() {
               )}
             </AnimatePresence>
           </div>
-          {isStyled(vibe) && !draft.drawn && <p className="m-0 text-sm text-slate">{t.styledNote}</p>}
+          {isStyled(vibe) && <p className="m-0 text-sm text-slate">{t.styledNote}</p>}
           <div className="flex items-center justify-between gap-3">
             <div className="text-lg">{isStory ? t.sizes[product] : <>{t.occasions[occasion]} · <span className="text-slate">{t.sizes[product]}</span></>}</div>
             <Link to="/upload" className="flex h-10 items-center rounded-full border border-field px-4 text-sm whitespace-nowrap">

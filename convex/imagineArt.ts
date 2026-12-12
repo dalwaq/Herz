@@ -4,8 +4,9 @@
 // done, and returns the image URLs. It reads the key from IMAGINE_API_KEY and sends it as a
 // Bearer token. The key is never logged or put in an error message.
 //
-// It runs on the server only: in Convex actions (see imagine.ts), where IMAGINE_API_KEY is a
-// Convex environment variable, and in local Bun scripts, which read it from .env.local.
+// Only the local key check (`bun run imagine:test`, which reads IMAGINE_API_KEY from .env.local)
+// uses it. The site never draws from a description: everything starts from the person's own photo
+// or sketch, which styles.ts restyles through imagineRestyle.ts with the same key.
 // It has no Convex imports, so scripts can use it directly.
 declare const process: { env: Record<string, string | undefined> };
 

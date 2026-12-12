@@ -82,16 +82,16 @@ bun run dev         # http://localhost:5173
 
 `bun run typecheck` checks the site and the backend; `bun run build` writes the site to `dist/`.
 
-### Drawing stickers from a description (ImagineArt)
+### Restyling photos (ImagineArt)
 
-On the upload page, visitors can describe a sticker instead of uploading a photo, and it is drawn in DQ's style by the [ImagineArt API](https://api.imagine.art/v1/models). The key stays on the server: the browser never sees it.
+Everything on HERZ starts from the visitor's own photo or sketch; nothing is drawn from a description alone. When a visitor picks a styled vibe, their photo is redrawn in that style by the [ImagineArt API](https://api.imagine.art/v1/models). The key stays on the server: the browser never sees it.
 
 1. Make an API key in your ImagineArt account.
 2. Open `.env.local` in the project folder (it is git-ignored, so the key is never committed) and add a line: `IMAGINE_API_KEY=your-key`
 3. Run `bun run imagine:test` to generate one test image and print its URL.
 4. Run `bun run imagine:key` to copy the key to your Convex deployment, where the site's backend reads it. Run it again whenever you change the key, and once more for the production deployment (`bunx convex env set IMAGINE_API_KEY ... --prod`) when you go live.
 
-The code: `convex/imagineArt.ts` has the reusable `generateImage(prompt, options)` (start, check status every 2 seconds, timeout, clear errors for a bad key, no credits and rate limits). `convex/imagine.ts` adds DQ's style to the visitor's description; edit `DQ_STYLE` there to tune the look. Drawings count against the same daily limits as photo restyles.
+The code: `convex/imagineRestyle.ts` sends the photo and the style's example images to ImagineArt's edit model, and `convex/styles.ts` counts each restyle against the daily limits. `convex/imagineArt.ts` is a small text-to-image client used only by `bun run imagine:test` to check the key works.
 
 ### What works and what doesn't yet
 

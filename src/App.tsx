@@ -20,8 +20,8 @@ export function App() {
       <Route index element={<Splash />} />
       <Route element={<Layout />}>
         <Route path="feed" element={<Home />} />
-        {/* Making anything needs an account. */}
-        <Route path="upload" element={<RequireAccount><Upload /></RequireAccount>} />
+        {/* Anyone can browse Create and pick a photo; making it (/create) needs an account. */}
+        <Route path="upload" element={<Upload />} />
         <Route path="create" element={<RequireAccount><Create /></RequireAccount>} />
         <Route path="sticker/:id" element={<Result />} />
         <Route path="print/:id" element={<Print />} />

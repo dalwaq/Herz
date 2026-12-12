@@ -29,48 +29,6 @@ const STARTERS = [
   { src: "/img/feed/all-you-need-is-love.webp", en: "All you need is love, 2026", ar: "كل ما تحتاجه هو الحب ٢٠٢٦" },
 ];
 
-/** The templates offered under Create on the live feed, each shown with an example. */
-const MAKE = [
-  { key: "sticker", product: "sticker", art: <StickerArt circle product="sticker" src="/img/sticker-1.webp" alt="" /> },
-  {
-    key: "postcard",
-    product: "pc-a6",
-    art: (
-      <img
-        src="/img/postcards/cairo-design-week.webp"
-        alt=""
-        loading="lazy"
-        className="h-full w-auto rounded-[3px] border-4 border-white object-contain shadow-[0_0_0_1px_#c9cdc2,0_10px_30px_rgba(21,21,42,.12)]"
-      />
-    ),
-  },
-  {
-    key: "story",
-    product: "pc-story",
-    art: (
-      // A photo of the printed card, cut out along its punched edge (transparent around it).
-      <img
-        src="/img/postcards/twenty-three-lights.webp"
-        alt=""
-        loading="lazy"
-        className="max-h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(21,21,42,.14)]"
-      />
-    ),
-  },
-  {
-    key: "invite",
-    product: "invite",
-    art: (
-      <img
-        src="/img/invitations/wedding-3.webp"
-        alt=""
-        loading="lazy"
-        className="max-h-full w-full rounded-[3px] border-4 border-white object-contain shadow-[0_0_0_1px_#c9cdc2,0_10px_30px_rgba(21,21,42,.12)]"
-      />
-    ),
-  },
-] as const satisfies readonly { key: string; product: Product; art: React.ReactNode }[];
-
 type FeedItem =
   | { key: string; alt: string; to: string; sticker: { product: Product; vibe: number; text: string; url: string; captioned: boolean } }
   | { key: string; alt: string; src: string };
@@ -167,21 +125,6 @@ export function Home() {
           </ButtonLink>
         </div>
       </div>
-
-      <Section id="create" title={t.createTitle} sub={t.createSub}>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
-          {MAKE.map((m, i) => (
-            <motion.div key={m.key} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06 }} whileHover={{ y: -4 }}>
-              <Link to={`/upload?make=${m.product}`} className="flex h-full flex-col gap-3 rounded-[20px] border border-field p-5">
-                <div aria-hidden="true" className={`flex h-[236px] items-center justify-center rounded-2xl ${m.product === "sticker" ? "" : "overflow-hidden bg-moss p-3"}`}>{m.art}</div>
-                {/* No prices here: lollipop costs only show in the lollipop pop-up and in Create. */}
-                <b className="text-[19px]">{t.makeCards[m.key].name}</b>
-                <span className="text-[15px] leading-snug text-slate">{t.makeCards[m.key].desc}</span>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-      </Section>
 
       <Section id="artists" title={t.artistsTitle} sub={t.artistsSub}>
         <div className="flex flex-col gap-6">
