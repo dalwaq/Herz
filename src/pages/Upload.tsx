@@ -35,9 +35,9 @@ const MAKE = [
     key: "story",
     product: "pc-story",
     art: (
-      // A photo of the printed card, cut out along its punched edge (transparent around it).
+      // A photo of the printed Un-Birthday Present card, cut out along its punched edge (transparent around it).
       <img
-        src="/img/postcards/twenty-three-lights.webp"
+        src="/img/postcards/un-birthday-present.webp"
         alt=""
         loading="lazy"
         className="max-h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(21,21,42,.14)]"
