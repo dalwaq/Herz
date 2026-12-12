@@ -14,7 +14,7 @@ export const { signOut, refreshSession, isAuthenticated } = auth;
 
 // Email + password. Sign-up sends a link to confirm the address before the first sign-in;
 // a forgotten password is reset through a link too. Emails go out through Resend from a
-// domain verified there (RESEND_API_KEY, AUTH_EMAIL_FROM such as "HERZ <hello@example.com>").
+// domain verified there (RESEND_API_KEY, AUTH_EMAIL_FROM such as "7erz <hello@example.com>").
 export const {
   signUpWithEmailPassword,
   completeSignUpWithEmailPassword,
@@ -32,7 +32,7 @@ export const {
     kind: "resend",
     sendEmail: components.resend.lib.sendEmail,
     apiKey: process.env.RESEND_API_KEY ?? "",
-    from: process.env.AUTH_EMAIL_FROM ?? "HERZ <onboarding@resend.dev>",
+    from: process.env.AUTH_EMAIL_FROM ?? "7erz <onboarding@resend.dev>",
   },
   urls: {
     signUp: `${SITE_URL}/verify-email`,

@@ -1,4 +1,4 @@
-/* dc-lite.js: a small runtime that plays the HERZ app and website screens
+/* dc-lite.js: a small runtime that plays the 7erz app and website screens
    exported from the Claude design canvas. Each screen page holds its markup in
    <template id="dc-tpl"> and its logic in <script type="text/x-dc">.
    Supports {{holes}}, <sc-for>, <sc-if>, onX="{{handler}}" events, state and

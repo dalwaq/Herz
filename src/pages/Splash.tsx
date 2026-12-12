@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Heart } from "../components/Heart";
 import { useLang } from "../i18n";
 
-/** The first screen: the RAL 9010 white HERZ heart on sage, beating once. The heart opens the live feed. */
+/** The first screen: the RAL 9010 white 7erz heart on sage, beating once. The heart opens the live feed. */
 export function Splash() {
   const { t } = useLang();
   return (

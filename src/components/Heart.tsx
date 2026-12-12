@@ -5,7 +5,7 @@ export const HEART =
 export const BEAT = "M205 307H275L290 275L320 330L350 235L385 307H435";
 
 /**
- * The HERZ heart. The heartbeat line draws once when a page opens.
+ * The 7erz heart. The heartbeat line draws once when a page opens.
  * With `pulse`, the heart also beats once as the line reaches its spike. The beat
  * scales a group inside the SVG, so the lines are redrawn as vectors on every frame
  * instead of stretching a bitmap, and stay crisp.

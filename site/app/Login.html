@@ -54,7 +54,7 @@ class Component extends DCLogic {
       label, pick: () => this.setState({ mode: id }),
       style: 'flex:1;height:44px;border:none;border-radius:22px;font-family:Outfit,system-ui,sans-serif;font-size:15px;cursor:pointer;' + (id === mode ? 'background:#ffffff;color:#15152a;font-weight:600;box-shadow:0 1px 4px rgba(21,21,42,0.12)' : 'background:transparent;color:#5a6080')
     }));
-    return { tabs, signup: mode === 'signup', title: mode === 'signup' ? 'Create your HERZ account' : 'Welcome back', cta: mode === 'signup' ? 'Send code' : 'Log in' };
+    return { tabs, signup: mode === 'signup', title: mode === 'signup' ? 'Create your 7erz account' : 'Welcome back', cta: mode === 'signup' ? 'Send code' : 'Log in' };
   }
 }
 </script>

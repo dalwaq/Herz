@@ -33,7 +33,7 @@ function Listen() {
   );
 }
 
-/** What HERZ means, what its logo says, and where to find the soundtracks. */
+/** What 7erz means, what its logo says, and where to find the soundtracks. */
 export function About() {
   const { t, lang } = useLang();
   const a = t.aboutPage;
