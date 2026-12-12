@@ -2,7 +2,7 @@ import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
-import { requireAdmin, userIdByEmail } from "./users";
+import { isAdminUser, isListedAdminEmail, requireAdmin, userIdByEmail } from "./users";
 
 // The accounts page: admins see every account and can make other accounts admins.
 
@@ -36,7 +36,7 @@ export const accounts = query({
           email,
           otherEmails: emails.map((e) => e.email).filter((e) => e !== email),
           lollipops: wallet?.balance ?? 0,
-          isAdmin: user.role === "admin",
+          isAdmin: isAdminUser(user),
           isYou: user._id === me,
         };
       }),
@@ -54,6 +54,9 @@ export const setAdmin = mutation({
     if (args.userId === me && !args.admin) throw new ConvexError("You can't remove your own admin role.");
     const user = await ctx.db.get(args.userId);
     if (!user) throw new ConvexError("Account not found.");
+    if (!args.admin && isListedAdminEmail(user.email)) {
+      throw new ConvexError("This account is an admin through the ADMIN_EMAILS setting. Remove its address there.");
+    }
     await ctx.db.patch(user._id, { role: args.admin ? "admin" : undefined });
     return null;
   },

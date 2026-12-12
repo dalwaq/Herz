@@ -1,6 +1,6 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError, v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { vGoogleProfile } from "@convex-dev/auth/methods/google/server";
 import { components, internal } from "./_generated/api";
 import { SIGN_UP_LOLLIPOPS, lollipopDay } from "./catalog";
@@ -61,7 +61,7 @@ export const me = query({
     const userId = await getAuthUserId(ctx);
     if (userId === null) return null;
     const user = await ctx.db.get(userId);
-    return { _id: userId, isAdmin: user?.role === "admin", welcome: user?.welcome === true };
+    return { _id: userId, isAdmin: isAdminUser(user), welcome: user?.welcome === true };
   },
 });
 
@@ -102,12 +102,35 @@ export async function requireUserInAction(ctx: ActionCtx): Promise<Id<"users">> 
 
 const ADMINS_ONLY = "This page is for admins.";
 
+// Convex provides process.env at runtime.
+declare const process: { env: Record<string, string | undefined> };
+
+/**
+ * Whether this address is listed in the ADMIN_EMAILS setting (Settings › Environment variables,
+ * comma-separated). It lets the owner become an admin without running a function by hand.
+ */
+export function isListedAdminEmail(email: string | undefined): boolean {
+  if (!email) return false;
+  const listed = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase());
+  return listed.includes(email.trim().toLowerCase());
+}
+
+/**
+ * Admins have role "admin", or a Google account whose address is in ADMIN_EMAILS. Only Google
+ * accounts keep an address on the user row, and only one Google has verified, so typing an
+ * address somewhere can't make anyone an admin.
+ */
+export function isAdminUser(user: Doc<"users"> | null): boolean {
+  if (!user) return false;
+  return user.role === "admin" || isListedAdminEmail(user.email);
+}
+
 /** The signed-in admin's id, or null for anyone else (signed out or not an admin). */
 export async function adminId(ctx: QueryCtx | MutationCtx): Promise<Id<"users"> | null> {
   const userId = await getAuthUserId(ctx);
   if (userId === null) return null;
   const user = await ctx.db.get(userId);
-  return user?.role === "admin" ? userId : null;
+  return isAdminUser(user) ? userId : null;
 }
 
 /** {@link adminId}, refusing anyone who isn't an admin. */
