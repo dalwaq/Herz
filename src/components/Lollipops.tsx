@@ -22,10 +22,20 @@ export function LollipopProvider({ children }: { children: ReactNode }) {
   const wallet = useQuery(api.wallet.get, { guestId });
   const { isAuthenticated } = useConvexAuth();
   const claim = useMutation(api.wallet.claimGuestWallet);
-  // Lollipops bought before signing in move into the account.
+  const claimDaily = useMutation(api.wallet.claimDaily);
+  const toast = useToast();
+  const { t } = useLang();
+  const tRef = useRef(t);
+  tRef.current = t;
+  // Lollipops bought before signing in move into the account, and the day's lollipop is added
+  // (the server gives it at most once a day, so repeat calls add nothing).
   useEffect(() => {
-    if (isAuthenticated) void claim({ guestId }).catch(() => {});
-  }, [isAuthenticated, claim]);
+    if (!isAuthenticated) return;
+    void claim({ guestId }).catch(() => {});
+    void claimDaily({})
+      .then((n) => n > 0 && toast(tRef.current.dailyGift(n)))
+      .catch(() => {});
+  }, [isAuthenticated, claim, claimDaily, toast]);
   const [isOpen, setOpen] = useState(false);
   const open = useCallback(() => setOpen(true), []);
   const close = useCallback(() => setOpen(false), []);

@@ -17,8 +17,22 @@ export function unlockCost(product: Product): number {
   return product === "invite" ? 10 : 5;
 }
 
-/** Every new account starts with this many lollipops. */
-export const SIGN_UP_LOLLIPOPS = 25;
+/** Every new account starts with this many lollipops, once, when it is made. */
+export const SIGN_UP_LOLLIPOPS = 11;
+
+/**
+ * A signed-in account gets this many more on each day it opens the app (not on the day it signs
+ * up). Days it doesn't open the app are lost, not saved up.
+ */
+export const DAILY_LOLLIPOPS = 1;
+
+/** No daily lollipop while the balance is at or above this, so free ones never pile up. */
+export const DAILY_LOLLIPOP_CAP = SIGN_UP_LOLLIPOPS;
+
+/** The calendar day in Kuwait (UTC+3, no daylight saving) as YYYY-MM-DD; the daily lollipop counts these. */
+export function lollipopDay(nowMs: number): string {
+  return new Date(nowMs + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
 
 export const LOLLIPOP_PACKS = [
   { lollipops: 10, priceFils: 1110 },

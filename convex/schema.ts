@@ -82,6 +82,9 @@ export default defineSchema({
     userId: v.optional(v.id("users")),
     balance: v.number(),
     unlocked: v.array(product),
+    // Accounts only: the last Kuwait day (YYYY-MM-DD) the daily lollipop was given, set to the
+    // sign-up day at sign-up so the first one comes the next day. Missing = not given yet.
+    dailyOn: v.optional(v.string()),
   })
     .index("by_guest", ["guestId"])
     .index("by_user", ["userId"]),

@@ -3,7 +3,7 @@ import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { vGoogleProfile } from "@convex-dev/auth/methods/google/server";
 import { components, internal } from "./_generated/api";
-import { SIGN_UP_LOLLIPOPS } from "./catalog";
+import { SIGN_UP_LOLLIPOPS, lollipopDay } from "./catalog";
 import { internalMutation, internalQuery, mutation, query, type ActionCtx, type MutationCtx, type QueryCtx } from "./_generated/server";
 
 /**
@@ -15,7 +15,7 @@ export const createEmailPasswordUser = internalMutation({
   returns: v.id("users"),
   handler: async (ctx, args) => {
     const userId = await ctx.db.insert("users", { method: args.method.name, welcome: true });
-    await ctx.db.insert("wallets", { userId, balance: SIGN_UP_LOLLIPOPS, unlocked: [] });
+    await ctx.db.insert("wallets", { userId, balance: SIGN_UP_LOLLIPOPS, unlocked: [], dailyOn: lollipopDay(Date.now()) });
     return userId;
   },
 });
@@ -36,7 +36,7 @@ export const createGoogleUser = internalMutation({
       if (existing !== null) return existing;
     }
     const userId = await ctx.db.insert("users", { method: "google", welcome: true, email });
-    await ctx.db.insert("wallets", { userId, balance: SIGN_UP_LOLLIPOPS, unlocked: [] });
+    await ctx.db.insert("wallets", { userId, balance: SIGN_UP_LOLLIPOPS, unlocked: [], dailyOn: lollipopDay(Date.now()) });
     return userId;
   },
 });

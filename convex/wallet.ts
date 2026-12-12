@@ -3,7 +3,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { product } from "./schema";
-import { LOLLIPOP_PACKS, isFree, isOffered, unlockCost } from "./catalog";
+import { DAILY_LOLLIPOPS, DAILY_LOLLIPOP_CAP, LOLLIPOP_PACKS, isFree, isOffered, lollipopDay, unlockCost } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUser } from "./users";
 
@@ -71,6 +71,32 @@ export const unlock = mutation({
   },
 });
 
+/**
+ * Gives a signed-in account its daily lollipop when it opens the app: at most once per Kuwait day,
+ * missed days don't add up, and none while the balance is already at the cap (11). Returns how
+ * many were added: 0 when signed out, already given today, or at the cap.
+ */
+export const claimDaily = mutation({
+  args: {},
+  returns: v.number(),
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return 0;
+    const today = lollipopDay(Date.now());
+    const wallet = await findWallet(ctx, { userId });
+    if (wallet?.dailyOn === today) return 0;
+    const balance = wallet?.balance ?? 0;
+    const added = Math.min(DAILY_LOLLIPOPS, DAILY_LOLLIPOP_CAP - balance);
+    if (added <= 0) return 0;
+    if (wallet) {
+      await ctx.db.patch(wallet._id, { balance: balance + added, dailyOn: today });
+    } else {
+      await ctx.db.insert("wallets", { userId, balance: added, unlocked: [], dailyOn: today });
+    }
+    return added;
+  },
+});
+
 /** After signing in, moves lollipops and templates the visitor got as a guest into their account. */
 export const claimGuestWallet = mutation({
   args: { guestId },
@@ -87,7 +113,7 @@ export const claimGuestWallet = mutation({
         unlocked: [...new Set([...mine.unlocked, ...guest.unlocked])],
       });
     } else {
-      await ctx.db.insert("wallets", { userId, balance: guest.balance, unlocked: guest.unlocked });
+      await ctx.db.insert("wallets", { userId, balance: guest.balance, unlocked: guest.unlocked, dailyOn: lollipopDay(Date.now()) });
     }
     await ctx.db.delete(guest._id);
     return null;
