@@ -26,7 +26,7 @@ const MAKE = [
     product: "pc-a6",
     art: (
       <img
-        src="/img/postcards/khan-el-khalili.webp"
+        src="/img/postcards/cairo-design-week.webp"
         alt=""
         loading="lazy"
         className="h-full w-auto rounded-[3px] border-4 border-white object-contain shadow-[0_0_0_1px_#c9cdc2,0_10px_30px_rgba(21,21,42,.12)]"
