@@ -9,7 +9,7 @@ import { StickerArt } from "../components/StickerArt";
 import { useToast } from "../components/Toast";
 import { Button } from "../components/ui";
 
-type Item = { _id: Id<"stickers">; product: Parameters<typeof StickerArt>[0]["product"]; vibe: number; text: string; url: string | null; occasion: string; captioned: boolean; _creationTime: number; story: string; measure: string; layout: "side" | "top" };
+type Item = { _id: Id<"stickers">; product: Parameters<typeof StickerArt>[0]["product"]; vibe: number; text: string; url: string | null; occasion: string; captioned: boolean; _creationTime: number; story: string; measure: string; layout: "side" | "top"; alreadyLive?: boolean };
 
 /** Admins approve every upload onto the live feed, or remove it for good. */
 export function Review() {
@@ -89,9 +89,11 @@ function Card({ item, canApprove }: { item: Item; canApprove: boolean }) {
         </div>
       )}
       <p className="m-0 text-sm text-slate">{new Date(item._creationTime).toLocaleString()}</p>
+      {/* The same picture can't go on the live feed twice, so this copy can only be removed. */}
+      {canApprove && item.alreadyLive && <p className="m-0 text-center text-sm font-semibold text-wine">{t.alreadyLive}</p>}
       <div className="flex w-full gap-2.5">
         {canApprove && (
-          <Button className="h-11 flex-1 px-4 text-[15px]" disabled={busy} onClick={() => run(approve, t.approvedToast)}>
+          <Button className="h-11 flex-1 px-4 text-[15px]" disabled={busy || item.alreadyLive} onClick={() => run(approve, t.approvedToast)}>
             {t.approve}
           </Button>
         )}

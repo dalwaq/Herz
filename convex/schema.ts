@@ -64,11 +64,15 @@ export default defineSchema({
     layout: v.optional(storyLayout),
     // The account that made it. Older rows, made before sign-up was required, have none.
     userId: v.optional(v.id("users")),
+    // The picture's fingerprint (sha256 of the stored file), so the same picture can't go on the
+    // live feed twice. Older rows don't have it until a moderator's next approval fills it in.
+    photoHash: v.optional(v.string()),
   })
     .index("by_guest", ["guestId"])
     .index("by_review", ["shared", "status", "sharedAt"])
     .index("by_product_and_shared_and_status_and_sharedAt", ["product", "shared", "status", "sharedAt"])
-    .index("by_status", ["status"]),
+    .index("by_status", ["status"])
+    .index("by_photoHash_and_shared_and_status", ["photoHash", "shared", "status"]),
 
   // One AI restyle of a photo, counted against the daily limits (see styles.ts).
   restyles: defineTable({

@@ -1,5 +1,5 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query, type QueryCtx } from "./_generated/server";
+import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { occasion, product, storyLayout } from "./schema";
 import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, VIBES, isFree, isOffered } from "./catalog";
@@ -9,6 +9,49 @@ import { requireUser } from "./users";
 const FEED_SIZE = 24;
 const POSTCARDS = ["pc-story", "pc-a6", "pc-5x7"] as const;
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+
+/** How many live stickers without a fingerprint one approval fills in (see fillOlderHashes). */
+const FILL_BATCH = 50;
+
+/** A sticker's picture fingerprint: the sha256 of its stored file. Older rows read it from file storage. */
+export async function photoHash(ctx: QueryCtx, s: Doc<"stickers">): Promise<string | null> {
+  if (s.photoHash) return s.photoHash;
+  return (await ctx.db.system.get(s.photo))?.sha256 ?? null;
+}
+
+/** A sticker on the live feed with this picture, other than `except`. */
+export async function liveCopy(ctx: QueryCtx, hash: string, except: Id<"stickers">) {
+  const rows = await ctx.db
+    .query("stickers")
+    .withIndex("by_photoHash_and_shared_and_status", (q) => q.eq("photoHash", hash).eq("shared", true).eq("status", "approved"))
+    .take(2);
+  return rows.find((r) => r._id !== except) ?? null;
+}
+
+/** Saves the fingerprint on live stickers approved before fingerprints were kept, so liveCopy finds them. */
+export async function fillOlderHashes(ctx: MutationCtx) {
+  const older = await ctx.db
+    .query("stickers")
+    .withIndex("by_photoHash_and_shared_and_status", (q) => q.eq("photoHash", undefined).eq("shared", true).eq("status", "approved"))
+    .take(FILL_BATCH);
+  for (const s of older) {
+    const hash = await photoHash(ctx, s);
+    if (hash) await ctx.db.patch(s._id, { photoHash: hash });
+  }
+}
+
+/** Keeps the first (newest) sticker of each picture, so the same picture never shows twice. */
+async function onePerPicture(ctx: QueryCtx, rows: Doc<"stickers">[]) {
+  const seen = new Set<string>();
+  const kept: Doc<"stickers">[] = [];
+  for (const s of rows) {
+    const hash = await photoHash(ctx, s);
+    if (hash && seen.has(hash)) continue;
+    if (hash) seen.add(hash);
+    kept.push(s);
+  }
+  return kept;
+}
 
 export async function toPublic(ctx: QueryCtx, s: Doc<"stickers">) {
   return {
@@ -85,6 +128,7 @@ export const create = mutation({
       info: args.info.trim().slice(0, MAX_INFO),
       saved: false,
       shared: false,
+      photoHash: meta.sha256,
       ...(args.captioned ? { captioned: true } : {}),
       ...(args.product === "pc-story"
         ? {
@@ -112,16 +156,18 @@ export const get = query({
   },
 });
 
-/** The live feed: the newest shared stickers a moderator approved. */
+/** The live feed: the newest shared stickers a moderator approved, each picture only once. */
 export const feed = query({
   args: {},
   handler: async (ctx) => {
+    // Read extra so the feed stays full after any repeated picture is dropped.
     const rows = await ctx.db
       .query("stickers")
       .withIndex("by_review", (q) => q.eq("shared", true).eq("status", "approved"))
       .order("desc")
-      .take(FEED_SIZE);
-    return await Promise.all(rows.map((s) => toPublic(ctx, s)));
+      .take(FEED_SIZE * 2);
+    const kept = (await onePerPicture(ctx, rows)).slice(0, FEED_SIZE);
+    return await Promise.all(kept.map((s) => toPublic(ctx, s)));
   },
 });
 
@@ -140,11 +186,9 @@ export const stories = query({
           .take(FEED_SIZE),
       ),
     );
-    const rows = sizes
-      .flat()
-      .sort((a, b) => (b.sharedAt ?? 0) - (a.sharedAt ?? 0))
-      .slice(0, FEED_SIZE);
-    return await Promise.all(rows.map((s) => toPublic(ctx, s)));
+    const rows = sizes.flat().sort((a, b) => (b.sharedAt ?? 0) - (a.sharedAt ?? 0));
+    const kept = (await onePerPicture(ctx, rows)).slice(0, FEED_SIZE);
+    return await Promise.all(kept.map((s) => toPublic(ctx, s)));
   },
 });
 
