@@ -2,7 +2,7 @@ import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
-import { requireAdmin } from "./users";
+import { requireAdmin, userIdByEmail } from "./users";
 
 // The accounts page: admins see every account and can make other accounts admins.
 
@@ -24,7 +24,8 @@ export const accounts = query({
     const page = await Promise.all(
       result.page.map(async (user) => {
         const emails = await ctx.runQuery(components.authEmail.verifiedEmails.getEmails, { userId: user._id });
-        const email = primary(emails);
+        // Google accounts keep their address on the user row.
+        const email = primary(emails) ?? user.email ?? null;
         const wallet = await ctx.db
           .query("wallets")
           .withIndex("by_user", (q) => q.eq("userId", user._id))
@@ -59,22 +60,22 @@ export const setAdmin = mutation({
 });
 
 /**
- * Make the account with this (confirmed) email address an admin. For the first admin, run from
- * the Convex dashboard (Functions › admin:makeAdminByEmail) after they have signed up and
- * opened the confirmation link. Checks accounts one by one, which is fine for a small site.
+ * Make the account with this email address an admin: an email + password account whose
+ * confirmation link was opened, or an account made with "Continue with Google". For the first
+ * admin, run from the Convex dashboard (Functions › admin:makeAdminByEmail) after they have
+ * signed in once.
  */
 export const makeAdminByEmail = internalMutation({
   args: { email: v.string() },
   returns: v.id("users"),
   handler: async (ctx, args) => {
-    const wanted = args.email.trim().toLowerCase();
-    for await (const user of ctx.db.query("users")) {
-      const emails = await ctx.runQuery(components.authEmail.verifiedEmails.getEmails, { userId: user._id });
-      if (emails.some((e) => e.email.trim().toLowerCase() === wanted)) {
-        await ctx.db.patch(user._id, { role: "admin" });
-        return user._id;
-      }
+    const userId = await userIdByEmail(ctx, args.email.trim().toLowerCase());
+    if (userId === null) {
+      throw new ConvexError(
+        "No account has this email address yet. Sign in with Google, or sign up and open the confirmation link, first.",
+      );
     }
-    throw new ConvexError("No account has confirmed this email address. Sign up and open the confirmation link first.");
+    await ctx.db.patch(userId, { role: "admin" });
+    return userId;
   },
 });

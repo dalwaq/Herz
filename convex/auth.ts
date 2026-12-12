@@ -1,5 +1,6 @@
 import { setupConvexAuth } from "@convex-dev/auth/server";
 import { setupEmailPassword } from "@convex-dev/auth/methods/email-password/server";
+import { setupGoogle } from "@convex-dev/auth/methods/google/server";
 import { components, internal } from "./_generated/api";
 
 // Convex provides process.env at runtime; the browser build also reads this file for types.
@@ -39,3 +40,19 @@ export const {
     recovery: `${SITE_URL}/reset-password`,
   },
 }).attachUserCallbacks({ createUser: internal.users.createEmailPasswordUser });
+
+// "Continue with Google": no password and no confirmation email. The flow returns to the page it
+// started on, which must be on one of these sites (the live site answers on several addresses).
+export const { startSignInWithGoogle, completeSignInWithGoogle } = setupGoogle(auth, {
+  component: components.authGoogle,
+  allowedRedirectOrigins: [
+    ...new Set([
+      new URL(SITE_URL).origin,
+      "https://www.7erz.com",
+      "https://7erz.com",
+      "https://herz.gocortex.app",
+      "https://herz.preview.gocortex.app",
+      "http://localhost:5173",
+    ]),
+  ],
+}).attachUserCallbacks({ createUser: internal.users.createGoogleUser });

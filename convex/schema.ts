@@ -38,6 +38,9 @@ export default defineSchema({
     // Set on a new account until its first sign-in, which shows the lollipop welcome once.
     // Accounts made before the welcome existed have none, so they don't get it.
     welcome: v.optional(v.boolean()),
+    // The Google-verified address of an account made with "Continue with Google". Email + password
+    // accounts keep theirs in the email component (verifiedEmails) instead.
+    email: v.optional(v.string()),
   }),
 
   // A sticker (or postcard / invitation / envelope) made from one uploaded photo.
