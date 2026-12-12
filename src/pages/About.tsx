@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { useLang } from "../i18n";
-import { Heart } from "../components/Heart";
 import { SOUNDTRACK } from "../lib/links";
 import { Arrow } from "../components/ui";
 
@@ -45,7 +44,17 @@ export function About() {
       className="mx-auto flex max-w-[720px] flex-col gap-9 px-5 pt-8 pb-16 sm:px-10 sm:pt-12"
     >
       <header className="flex flex-col items-center gap-5 text-center">
-        <Heart size={120} pulse beatKey="about" />
+        {/* The 7erz logo: a brick heart over an architect's sketch, a lock at its centre, a soundwave for a key. */}
+        <motion.img
+          src="/img/about-heart.webp"
+          alt={a.logoAlt}
+          width={1200}
+          height={900}
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="h-auto w-full max-w-[440px]"
+        />
         <h1 className="m-0 text-[28px] font-semibold sm:text-4xl">{t.about}</h1>
         <p className="m-0 text-[19px] leading-relaxed text-slate">
           <b className="text-ink">{a.word}</b>

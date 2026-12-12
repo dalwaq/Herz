@@ -11,6 +11,7 @@ const en = {
   create: "Create",
   about: "About 7erz",
   aboutPage: {
+    logoAlt: "The 7erz logo: a heart built from bricks over an architect's sketch, with a lock at its centre and a soundwave running through it",
     word: "حِرز",
     say: "(7erz)",
     meaning: "Arabic, noun: a safekeeping space. A place where precious things are kept close and out of harm's way.",
@@ -271,6 +272,7 @@ const ar: Dict = {
   create: "صمّم",
   about: "عن حِرز",
   aboutPage: {
+    logoAlt: "شعار حِرز: قلب مبنيّ من قطع فوق رسم معماري، في وسطه قفل وتمرّ عبره موجة صوت",
     word: "حِرز",
     say: "",
     meaning: "اسم: مكانٌ للحِفظ والصَّون، تُحفظ فيه الأشياء الثمينة قريبةً وبعيدةً عن الأذى.",
