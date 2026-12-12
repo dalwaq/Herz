@@ -87,6 +87,7 @@ export function Layout() {
         <div className="justify-self-start">
           <AccountLink />
         </div>
+        {/* The heart is the way to the live feed; there is no separate Live feed tab. */}
         <Link to="/feed" aria-label={t.home}>
           <Heart beatKey={location.pathname} />
         </Link>
@@ -98,7 +99,6 @@ export function Layout() {
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 border-b border-line px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-x-4 sm:px-10 sm:py-3.5">
         <div className="hidden sm:block" aria-hidden="true" />
         <nav aria-label="Main" className="flex flex-wrap justify-center gap-x-3 sm:gap-x-7">
-          <NavItem to="/feed" also={["/sticker"]}>{t.feed}</NavItem>
           <NavItem to="/upload" also={["/create", "/print"]}>{t.create}</NavItem>
           <NavItem to="/story">{t.story}</NavItem>
           <NavItem to="/about">{t.about}</NavItem>

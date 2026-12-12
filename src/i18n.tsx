@@ -3,7 +3,7 @@ import type { Occasion, Paper, Product } from "../convex/catalog";
 
 const en = {
   note: "Preview. Payments and sign-in aren't live yet.",
-  home: "7erz home",
+  home: "7erz home: live feed",
   enter: "Enter 7erz",
   feed: "Live feed",
   story: "Story of Space",
@@ -264,7 +264,7 @@ type Dict = typeof en;
 
 const ar: Dict = {
   note: "نسخة تجريبية. الدفع وتسجيل الدخول غير مفعّلين بعد.",
-  home: "الصفحة الرئيسية",
+  home: "الصفحة الرئيسية: البث المباشر",
   enter: "ادخل إلى 7erz",
   feed: "البث المباشر",
   story: "Story of Space",
