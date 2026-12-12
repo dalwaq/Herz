@@ -37,14 +37,12 @@ const MAKE = [
     key: "story",
     product: "pc-story",
     art: (
-      <StickerArt
-        product="pc-story"
-        src="/img/artists/dq/dq-5.jpg"
+      // A photo of the printed card, cut out along its punched edge (transparent around it).
+      <img
+        src="/img/postcards/twenty-three-lights.webp"
         alt=""
-        scale={0.62}
-        text="Twenty-three lights"
-        story="This started as a single alabaster chandelier. We took it apart and gave every cylinder its own ceiling plate."
-        measure="8cm Dia. | 30cm H"
+        loading="lazy"
+        className="max-h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(21,21,42,.14)]"
       />
     ),
   },
