@@ -12,10 +12,21 @@ import { Arrow, ButtonLink } from "../components/ui";
 
 const SPOTIFY = "https://open.spotify.com/playlist/2K57uMKRo5NxNnyZwYrZ0z?si=91e8bd2e56f843ff";
 
-/** The founders' first stickers, shown until (and alongside) what people share. */
+/**
+ * The founders' stickers, shown after (and until there are) the ones people share.
+ * Each file is a 640 × 640 webp already cut to a centred circle with transparent corners, so
+ * every one fills the feed's circle (STICKER_SIZE) the same way.
+ */
 const STARTERS = [
   { src: "/img/sticker-1.webp", en: "No. 1 stress deterrent", ar: "رقم ١ لتخفيف التوتر" },
   { src: "/img/sticker-2.webp", en: "Panda in a supermarket", ar: "باندا في السوبرماركت" },
+  { src: "/img/feed/mother-of-pearl-bird.webp", en: "Mother-of-pearl bird among bellflowers", ar: "طائر من الصدف بين الأزهار" },
+  { src: "/img/feed/bring-back-the-triangle.webp", en: "Raspberry lolly: bring back the triangle!", ar: "توت لولي: رجّعوا المثلث!" },
+  { src: "/img/feed/hover-bot.webp", en: "Laughing hover-bot with a spray can", ar: "روبوت طائر يضحك ومعه بخاخ" },
+  { src: "/img/feed/mostarr-skull.webp", en: "Mostarr spray-can skull", ar: "جمجمة بخاخ موستار" },
+  { src: "/img/feed/acedcoriginal.webp", en: "ACEdcoriginal, designed by King$hark", ar: "ACEdcoriginal من تصميم King$hark" },
+  { src: "/img/feed/building-under-lightning.webp", en: "A building under the lightning", ar: "مبنى تحت البرق" },
+  { src: "/img/feed/all-you-need-is-love.webp", en: "All you need is love, 2026", ar: "كل ما تحتاجه هو الحب ٢٠٢٦" },
 ];
 
 /** The templates offered under Create on the live feed, each shown with an example. */
