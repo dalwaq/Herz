@@ -101,6 +101,7 @@ export function Layout() {
           <NavItem to="/feed" also={["/sticker"]}>{t.feed}</NavItem>
           <NavItem to="/upload" also={["/create", "/print"]}>{t.create}</NavItem>
           <NavItem to="/story">{t.story}</NavItem>
+          <NavItem to="/about">{t.about}</NavItem>
           <AdminLinks />
         </nav>
         <div className="justify-self-end">

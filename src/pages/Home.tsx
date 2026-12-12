@@ -8,9 +8,8 @@ import { useLang } from "../i18n";
 import { guestId } from "../lib/guest";
 import { StickerArt } from "../components/StickerArt";
 import { ARTISTS } from "../lib/artists";
+import { SOUNDTRACK } from "../lib/links";
 import { Arrow, ButtonLink } from "../components/ui";
-
-const SPOTIFY = "https://open.spotify.com/playlist/2K57uMKRo5NxNnyZwYrZ0z?si=91e8bd2e56f843ff";
 
 /**
  * The founders' stickers, shown after (and until there are) the ones people share.
@@ -106,7 +105,7 @@ export function Home() {
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-8 px-5 pt-6 pb-12 sm:gap-14 sm:px-10 sm:pt-10 sm:pb-16">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col items-center gap-3.5 text-center">
           <Reel items={reelItems} />
-          <a href={SPOTIFY} target="_blank" rel="noopener" className="flex items-center gap-2 px-3.5 py-2.5 text-[15px] underline underline-offset-4">
+          <a href={SOUNDTRACK} target="_blank" rel="noopener" className="flex items-center gap-2 px-3.5 py-2.5 text-[15px] underline underline-offset-4">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
             {t.sound}
           </a>
