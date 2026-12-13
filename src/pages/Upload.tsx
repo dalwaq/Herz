@@ -1,10 +1,12 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { useConvexAuth } from "convex/react";
 import { useRef, useState, type DragEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { MAX_INFO, OFFERED, type Product } from "../../convex/catalog";
+import { MAX_INFO, OFFERED, isFree, unlockCost, type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { isAcceptedPhoto, useDraft } from "../lib/draft";
 import { StickerArt } from "../components/StickerArt";
+import { useLollipops } from "../components/Lollipops";
 import { Arrow, BackButton, Button } from "../components/ui";
 
 /** The templates offered at the top of Create, each shown with an example. */
@@ -64,7 +66,14 @@ export function Upload() {
   // The template picked at the top (?make=pc-story) carries on to Create, which defaults to a sticker.
   const [params, setParams] = useSearchParams();
   const make = params.get("make");
-  const picked: Product = OFFERED.find((p) => p === make) ?? "sticker";
+  const { isAuthenticated } = useConvexAuth();
+  const { balance, unlocked, open } = useLollipops();
+  // A signed-in person can't pick a template that costs more lollipops than they have (unless it's
+  // already unlocked). Signed-out visitors can pick any: a new account starts with enough for all.
+  const canAfford = (p: Product) =>
+    !isAuthenticated || balance === undefined || isFree(p) || unlocked.includes(p) || balance >= unlockCost(p);
+  const wanted: Product = OFFERED.find((p) => p === make) ?? "sticker";
+  const picked: Product = canAfford(wanted) ? wanted : "sticker";
   const { draft, setFile, note, setNote } = useDraft();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -96,23 +105,34 @@ export function Upload() {
         {MAKE.map((m, i) => {
           // The Postcard card covers both sizes (A6 and 13 × 18); Create offers the other one in its picker.
           const on = m.product === picked || (m.key === "postcard" && picked === "pc-5x7");
+          // The Postcard card picks the 13 × 18 size instead when only that one is unlocked.
+          const target: Product = m.key === "postcard" && !canAfford(m.product) && canAfford("pc-5x7") ? "pc-5x7" : m.product;
+          // Greyed out when it costs more lollipops than they have; tapping it opens the lollipop pop-up.
+          const off = !canAfford(target);
           return (
             <motion.button
               key={m.key}
               type="button"
               role="radio"
               aria-checked={on}
-              onClick={() => setParams({ make: m.product }, { replace: true })}
+              aria-disabled={off || undefined}
+              onClick={() => (off ? open() : setParams({ make: target }, { replace: true }))}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.06 }}
-              whileHover={{ y: -4 }}
+              whileHover={off ? undefined : { y: -4 }}
               className={`flex h-full flex-col gap-2 rounded-[20px] border p-3 text-start sm:gap-3 sm:p-5 ${on ? "border-ink shadow-[0_0_0_1px_#111]" : "border-field"}`}
             >
-              <div aria-hidden="true" className={`flex h-[150px] w-full items-center justify-center rounded-2xl sm:h-[236px] ${m.product === "sticker" ? "" : "overflow-hidden bg-moss p-3"}`}>{m.art}</div>
+              <div aria-hidden="true" className={`flex h-[150px] w-full items-center justify-center rounded-2xl transition-[filter,opacity] sm:h-[236px] ${m.product === "sticker" ? "" : "overflow-hidden bg-moss p-3"} ${off ? "opacity-45 grayscale" : ""}`}>{m.art}</div>
               {/* No prices here: lollipop costs only show in the lollipop pop-up and in Create. */}
-              <b className="text-[17px] sm:text-[19px]">{t.makeCards[m.key].name}</b>
-              <span className="text-[14px] leading-snug text-slate sm:text-[15px]">{t.makeCards[m.key].desc}</span>
+              <b className={`text-[17px] sm:text-[19px] ${off ? "text-slate" : ""}`}>{t.makeCards[m.key].name}</b>
+              <span className={`text-[14px] leading-snug text-slate sm:text-[15px] ${off ? "opacity-70" : ""}`}>{t.makeCards[m.key].desc}</span>
+              {off && (
+                <span className="mt-auto flex items-center gap-1.5 text-[14px] font-semibold sm:text-[15px]">
+                  <img src="/img/lollipop.png" alt="" className="h-[18px] w-auto" />
+                  {t.notEnoughLollipops}
+                </span>
+              )}
             </motion.button>
           );
         })}
