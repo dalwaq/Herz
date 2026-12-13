@@ -2,7 +2,6 @@ import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { RequireAccount, RequireAdmin } from "./lib/auth";
 import { About } from "./pages/About";
-import { Paid } from "./pages/Paid";
 import { Accounts } from "./pages/Accounts";
 import { ConfirmEmail, ResetPassword, VerifyEmail } from "./pages/AuthLinks";
 import { Create } from "./pages/Create";
@@ -33,8 +32,6 @@ export function App() {
         <Route path="confirm-email" element={<ConfirmEmail />} />
         <Route path="story" element={<Story />} />
         <Route path="about" element={<About />} />
-        {/* Upay sends people back here after paying for lollipops or a print order. */}
-        <Route path="paid" element={<Paid />} />
         <Route path="review" element={<RequireAdmin><Review /></RequireAdmin>} />
         <Route path="accounts" element={<RequireAdmin><Accounts /></RequireAdmin>} />
         <Route path="*" element={<NotFound />} />

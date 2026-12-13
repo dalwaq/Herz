@@ -1,57 +1,37 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import { useEffect } from "react";
 
-export const HEART =
-  "M320 210C318 150 270 118 228 122C175 127 135 170 140 225C145 290 220 360 320 445C420 360 495 290 500 225C505 170 465 127 412 122C370 118 322 150 320 210Z";
-export const BEAT = "M205 307H275L290 275L320 330L350 235L385 307H435";
+/** Height / width of the logo art (public/img/logo-*.webp, 880 x 834). */
+const RATIO = 834 / 880;
 
 /**
- * The 7erz heart. The heartbeat line draws once when a page opens.
- * With `pulse`, the heart also beats once as the line reaches its spike. The beat
- * scales a group inside the SVG, so the lines are redrawn as vectors on every frame
- * instead of stretching a bitmap, and stay crisp.
+ * The 7erz logo: a heart built from green bricks with a soundwave through its centre.
+ * It beats once when it appears and again whenever `beatKey` changes (the header passes
+ * the page path). With `pulse` the beat is stronger and comes a little later, for the splash.
+ * Decorative: the link around it carries the accessible name.
  */
-export function Heart({
-  size = 64,
-  beatKey,
-  color = "var(--color-sage)",
-  strokeWidth = 7,
-  pulse = false,
-}: {
-  size?: number;
-  beatKey?: string;
-  color?: string;
-  strokeWidth?: number;
-  pulse?: boolean;
-}) {
+export function Heart({ size = 64, beatKey, pulse = false }: { size?: number; beatKey?: string; pulse?: boolean }) {
   const reduce = useReducedMotion();
+  const beat = useAnimationControls();
+  useEffect(() => {
+    if (reduce) return;
+    void beat.start({
+      scale: pulse ? [1, 1.12, 0.97, 1] : [1, 1.08, 0.98, 1],
+      transition: { duration: 0.5, times: [0, 0.35, 0.7, 1], ease: "easeOut", delay: pulse ? 1.0 : 0.3 },
+    });
+  }, [beat, beatKey, pulse, reduce]);
   return (
-    <svg
+    <motion.img
+      src="/img/logo-256.webp"
+      srcSet="/img/logo-256.webp 256w, /img/logo-880.webp 880w"
+      sizes={`${size}px`}
       width={size}
-      height={(size * 57) / 64}
-      viewBox="130 110 385 345"
-      fill="none"
-      stroke={color}
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      shapeRendering="geometricPrecision"
-      overflow="visible"
+      height={Math.round(size * RATIO)}
+      alt=""
       aria-hidden="true"
-    >
-      <motion.g
-        initial={false}
-        animate={pulse && !reduce ? { scale: [1, 1.12, 0.97, 1] } : undefined}
-        transition={{ duration: 0.5, times: [0, 0.35, 0.7, 1], ease: "easeOut", delay: 1.0 }}
-      >
-        <path d={HEART} />
-        <motion.path
-          key={beatKey}
-          d={BEAT}
-          initial={reduce ? false : { pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 1.1, ease: "easeInOut", delay: 0.3 }}
-        />
-      </motion.g>
-    </svg>
+      draggable={false}
+      className="block select-none"
+      animate={beat}
+    />
   );
 }

@@ -3,7 +3,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { product } from "./schema";
-import { DAILY_LOLLIPOPS, DAILY_LOLLIPOP_CAP, isFree, isOffered, lollipopDay, unlockCost } from "./catalog";
+import { DAILY_LOLLIPOPS, DAILY_LOLLIPOP_CAP, LOLLIPOP_PACKS, isFree, isOffered, lollipopDay, unlockCost } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUser } from "./users";
 
@@ -29,6 +29,26 @@ export const get = query({
   handler: async (ctx, args) => {
     const wallet = await findWallet(ctx, await owner(ctx, args.guestId));
     return { balance: wallet?.balance ?? 0, unlocked: wallet?.unlocked ?? [] };
+  },
+});
+
+/**
+ * Preview only: adds a lollipop pack without charging. Replace with a KNET / card
+ * payment callback before launch.
+ */
+export const buyPack = mutation({
+  args: { guestId, lollipops: v.number() },
+  handler: async (ctx, args) => {
+    const pack = LOLLIPOP_PACKS.find((p) => p.lollipops === args.lollipops);
+    if (!pack) throw new ConvexError("Unknown lollipop pack.");
+    const who = await owner(ctx, args.guestId);
+    const wallet = await findWallet(ctx, who);
+    if (wallet) {
+      await ctx.db.patch(wallet._id, { balance: wallet.balance + pack.lollipops });
+    } else {
+      await ctx.db.insert("wallets", { ...who, balance: pack.lollipops, unlocked: [] });
+    }
+    return null;
   },
 });
 

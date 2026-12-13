@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useAction, useMutation, useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
@@ -13,17 +13,16 @@ import { Arrow, BackButton, Button, ButtonLink, Pill } from "../components/ui";
 
 export function Print() {
   const { id = "" } = useParams();
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const sticker = useQuery(api.stickers.get, { id, guestId });
   const createOrder = useMutation(api.orders.create);
-  const payOrder = useAction(api.payments.payOrder);
   const [qty, setQty] = useState(1);
   const [paper, setPaper] = useState<Paper>("sticker");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [orderId, setOrderId] = useState<Id<"orders"> | null>(null);
+  const [orderId, setOrderId] = useState<string | null>(null);
 
   if (sticker === undefined) return <p className="p-10 text-center text-slate">{t.loading}</p>;
   if (sticker === null || !sticker.mine) {
@@ -37,33 +36,18 @@ export function Print() {
 
   const total = PRINT_PRICE_FILS[sticker.product] * qty;
 
-  /** Send them to Upay's page (KNET or card) for this order; Upay brings them back to /paid. */
-  async function pay(oid: Id<"orders">) {
-    setBusy(true);
-    setError(null);
-    try {
-      window.location.assign(await payOrder({ guestId, orderId: oid, origin: window.location.origin, language: lang }));
-    } catch (err) {
-      // The order is saved: they can try paying again from the panel below.
-      setError(errorMessage(err, t.error));
-      setBusy(false);
-    }
-  }
-
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    let oid: Id<"orders">;
     try {
-      oid = await createOrder({ guestId, stickerId: id as Id<"stickers">, quantity: qty, paper, name, phone });
+      const oid = await createOrder({ guestId, stickerId: id as Id<"stickers">, quantity: qty, paper, name, phone });
+      setOrderId(oid);
     } catch (err) {
       setError(errorMessage(err, t.error));
+    } finally {
       setBusy(false);
-      return;
     }
-    setOrderId(oid);
-    await pay(oid);
   }
 
   const step = "flex size-11 items-center justify-center rounded-full border border-ink text-xl disabled:border-[#b8bccc] disabled:text-[#b8bccc]";
@@ -77,16 +61,11 @@ export function Print() {
         <div className="min-w-0 flex-[1_1_380px]">
           <AnimatePresence mode="wait">
             {orderId ? (
-              // The order is saved; this shows while the payment page opens, or if it couldn't.
               <motion.div key="done" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col gap-4">
                 <h1 className="m-0 text-[28px] font-semibold sm:text-4xl">{t.orderTitle}</h1>
-                <p className="m-0 text-[17px] leading-relaxed text-slate">{busy ? t.opening : t.orderUnpaid}</p>
+                <p className="m-0 text-[17px] leading-relaxed text-slate">{t.orderBody}</p>
                 <p className="m-0 text-sm text-slate">{t.orderNo}: <span className="font-mono">{orderId.slice(-8).toUpperCase()}</span> · {formatKD(total)} {t.kd}</p>
-                {error && <p role="alert" className="m-0 text-wine">{error}</p>}
-                <Button disabled={busy} onClick={() => void pay(orderId)}>
-                  {busy ? t.opening : t.payNow} {!busy && <Arrow />}
-                </Button>
-                <p className="m-0 text-center text-xs text-[#5a6080]">{t.payNote} {t.payRedirect}</p>
+                <ButtonLink to="/feed" variant="secondary">{t.feed}</ButtonLink>
               </motion.div>
             ) : (
               <motion.form key="form" exit={{ opacity: 0 }} onSubmit={onSubmit} className="flex flex-col gap-6">

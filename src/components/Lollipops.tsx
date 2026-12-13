@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useAction, useConvexAuth, useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Link } from "react-router-dom";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
@@ -52,10 +52,10 @@ export function LollipopProvider({ children }: { children: ReactNode }) {
 }
 
 function Sheet({ balance, onClose }: { balance: number; onClose: () => void }) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const { isAuthenticated } = useConvexAuth();
   const toast = useToast();
-  const buy = useAction(api.payments.buyLollipops);
+  const buy = useMutation(api.wallet.buyPack);
   const [busy, setBusy] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -69,10 +69,12 @@ function Sheet({ balance, onClose }: { balance: number; onClose: () => void }) {
   async function onBuy(n: number) {
     setBusy(n);
     try {
-      // Paid on Upay's page (KNET or card); Upay sends them back to /paid, which adds the lollipops.
-      window.location.assign(await buy({ guestId, lollipops: n, origin: window.location.origin, language: lang }));
+      await buy({ guestId, lollipops: n });
+      toast(t.added(n));
+      onClose();
     } catch (err) {
       toast(errorMessage(err, t.error));
+    } finally {
       setBusy(null);
     }
   }
@@ -134,11 +136,11 @@ function Sheet({ balance, onClose }: { balance: number; onClose: () => void }) {
               disabled={busy !== null}
               className="h-10 rounded-full bg-black px-[18px] text-[15px] font-semibold text-white disabled:opacity-50"
             >
-              {busy === p.lollipops ? t.opening : t.buy}
+              {t.buy}
             </button>
           </div>
         ))}
-        <p className="text-center text-xs text-[#5a6080]">{t.payNote} {t.payRedirect}</p>
+        <p className="text-center text-xs text-[#5a6080]">{t.payNote} {t.previewPay}</p>
       </motion.div>
     </motion.div>
   );

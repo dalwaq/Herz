@@ -6,7 +6,7 @@ import { assertGuest, guestId } from "./guest";
 
 const KUWAIT_MOBILE = /^[0-9]{8}$/;
 
-/** Places a print order. It waits as pending_payment until it is paid through Upay (payments.payOrder). */
+/** Places a print order. Payment is not connected yet, so it waits as pending_payment. */
 export const create = mutation({
   args: {
     guestId,
