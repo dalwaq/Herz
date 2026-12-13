@@ -95,7 +95,7 @@ export default defineSchema({
     .index("by_guest", ["guestId"])
     .index("by_user", ["userId"]),
 
-  // A print order. Payment (KNET or card) is not connected yet.
+  // A print order. It waits as pending_payment until Upay confirms its payment (payments.ts).
   orders: defineTable({
     guestId: v.string(),
     stickerId: v.id("stickers"),
@@ -104,6 +104,22 @@ export default defineSchema({
     totalFils: v.number(),
     name: v.string(),
     phone: v.string(),
-    status: v.literal("pending_payment"),
+    status: v.union(v.literal("pending_payment"), v.literal("paid")),
   }).index("by_guest", ["guestId"]),
+
+  // One online payment through Upay (KNET or card): a lollipop pack or a print order. It is
+  // marked paid only after Upay's own status check says the money was captured (payments.ts).
+  payments: defineTable({
+    kind: v.union(v.literal("lollipops"), v.literal("print")),
+    // Who it's for: an account, or a signed-out visitor's browser (lollipops move in at sign-in).
+    userId: v.optional(v.id("users")),
+    guestId: v.optional(v.string()),
+    lollipops: v.optional(v.number()),
+    orderId: v.optional(v.id("orders")),
+    amountFils: v.number(),
+    status: v.union(v.literal("pending"), v.literal("paid")),
+    // Upay's id for the payment page, used to ask Upay whether it was paid.
+    sessionId: v.optional(v.string()),
+    paidAt: v.optional(v.number()),
+  }),
 });
