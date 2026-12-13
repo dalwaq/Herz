@@ -1,12 +1,12 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef } from "react";
 
 /**
  * The 7erz logo for the splash screen, with its music playing once: a little white spark
  * carries a pulse of sound in along the line on the left, through the four bars and out along
  * the line on the right. Each bar falls into line as the spark reaches it, so for a second
- * the uneven bars stand straight and level; then they ease back. The heart beats as the
- * spark crosses the bars, then everything settles into the logo as drawn and stays still.
+ * the uneven bars stand straight and level; then they ease back and the logo stays as drawn.
+ * Only the soundwave moves: the heart itself stays perfectly still throughout.
  *
  * The heart itself is public/img/logo-blank-880.webp (the logo with its soundwave painted
  * out); the soundwave is redrawn on top as vectors, in the logo's own pixel coordinates
@@ -50,8 +50,6 @@ const RELAX = 0.45; // s for the bars to ease back to their own heights
 const reachAt = (x: number) => (TRAVEL * (x + 40)) / 960;
 const RELAX_AT = reachAt(BARS[BARS.length - 1]!.x) + STRAIGHTEN + HOLD;
 const END = Math.max(TRAVEL, RELAX_AT + RELAX);
-/** When the heart's beat starts, so it peaks (0.175 s in) just as the spark reaches the middle of the bars. */
-const BEAT_AT = DELAY + reachAt(W / 2) - 0.175;
 
 const smooth = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 
@@ -163,12 +161,7 @@ export function MusicHeart({ className = "" }: { className?: string }) {
   }
 
   return (
-    <motion.div
-      aria-hidden="true"
-      className={`relative ${className}`}
-      animate={{ scale: [1, 1.12, 0.97, 1] }}
-      transition={{ duration: 0.5, times: [0, 0.35, 0.7, 1], ease: "easeOut", delay: BEAT_AT }}
-    >
+    <div aria-hidden="true" className={`relative ${className}`}>
       <img
         src="/img/logo-blank-880.webp"
         width={W}
@@ -215,6 +208,6 @@ export function MusicHeart({ className = "" }: { className?: string }) {
           <circle r={10} fill="#ffffff" />
         </g>
       </svg>
-    </motion.div>
+    </div>
   );
 }
