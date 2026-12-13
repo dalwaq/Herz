@@ -10,7 +10,7 @@ import { Button } from "../components/ui";
 
 const PAGE = 50;
 
-/** Admins see every signed-up account with its email address, and choose who else is an admin. */
+/** Admins see every signed-up account with its email address, choose who else is an admin, and can delete accounts. */
 export function Accounts() {
   const { t } = useLang();
   const { results, status, loadMore } = usePaginatedQuery(api.admin.accounts, {}, { initialNumItems: PAGE });
@@ -49,7 +49,7 @@ export function Accounts() {
                     <td className="px-4 py-3 whitespace-nowrap text-slate">{new Date(a.joinedAt).toLocaleString()}</td>
                     <td className="px-4 py-3 text-end tabular-nums">{a.lollipops}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <RoleCell userId={a._id} isAdmin={a.isAdmin} isYou={a.isYou} />
+                      <RoleCell userId={a._id} email={a.email} isAdmin={a.isAdmin} isYou={a.isYou} />
                     </td>
                   </tr>
                 ))}
@@ -68,10 +68,11 @@ export function Accounts() {
   );
 }
 
-function RoleCell({ userId, isAdmin, isYou }: { userId: Id<"users">; isAdmin: boolean; isYou: boolean }) {
+function RoleCell({ userId, email, isAdmin, isYou }: { userId: Id<"users">; email: string | null; isAdmin: boolean; isYou: boolean }) {
   const { t } = useLang();
   const toast = useToast();
   const setAdmin = useMutation(api.admin.setAdmin);
+  const deleteAccount = useMutation(api.admin.deleteAccount);
   const [busy, setBusy] = useState(false);
 
   async function change(admin: boolean) {
@@ -82,6 +83,18 @@ function RoleCell({ userId, isAdmin, isYou }: { userId: Id<"users">; isAdmin: bo
     } catch (err) {
       toast(errorMessage(err, t.error));
     } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    if (!window.confirm(t.deleteAccountConfirm(email ?? t.unconfirmedAccount))) return;
+    setBusy(true);
+    try {
+      await deleteAccount({ userId });
+      toast(t.deletedAccountToast);
+    } catch (err) {
+      toast(errorMessage(err, t.error));
       setBusy(false);
     }
   }
@@ -97,6 +110,16 @@ function RoleCell({ userId, isAdmin, isYou }: { userId: Id<"users">; isAdmin: bo
           className="text-sm text-slate underline underline-offset-4 disabled:opacity-50"
         >
           {isAdmin ? t.removeAdmin : t.makeAdmin}
+        </button>
+      )}
+      {/* Admins (and you) can't be deleted: remove the admin role first. */}
+      {!isYou && !isAdmin && (
+        <button
+          disabled={busy}
+          onClick={() => void remove()}
+          className="text-sm text-wine underline underline-offset-4 disabled:opacity-50"
+        >
+          {t.deleteAccount}
         </button>
       )}
     </div>

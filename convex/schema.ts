@@ -72,7 +72,9 @@ export default defineSchema({
     .index("by_review", ["shared", "status", "sharedAt"])
     .index("by_product_and_shared_and_status_and_sharedAt", ["product", "shared", "status", "sharedAt"])
     .index("by_status", ["status"])
-    .index("by_photoHash_and_shared_and_status", ["photoHash", "shared", "status"]),
+    .index("by_photoHash_and_shared_and_status", ["photoHash", "shared", "status"])
+    // An account's stickers, so deleting the account deletes them too.
+    .index("by_userId", ["userId"]),
 
   // One AI restyle of a photo, counted against the daily limits (see styles.ts).
   restyles: defineTable({

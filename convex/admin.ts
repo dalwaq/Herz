@@ -1,10 +1,11 @@
 import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
-import { components } from "./_generated/api";
-import { internalMutation, mutation, query } from "./_generated/server";
+import { components, internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { isAdminUser, isListedAdminEmail, requireAdmin, userIdByEmail } from "./users";
 
-// The accounts page: admins see every account and can make other accounts admins.
+// The accounts page: admins see every account, can make other accounts admins, and can delete accounts.
 
 /** The primary (else first) verified address of a user, or null until their sign-up is confirmed. */
 function primary(emails: { email: string; isPrimary: boolean }[]): string | null {
@@ -58,6 +59,69 @@ export const setAdmin = mutation({
       throw new ConvexError("This account is an admin through the ADMIN_EMAILS setting. Remove its address there.");
     }
     await ctx.db.patch(user._id, { role: args.admin ? "admin" : undefined });
+    return null;
+  },
+});
+
+const STICKER_BATCH = 100;
+
+/** Delete one batch of an account's stickers and their photos. True when more are left. */
+async function deleteStickersOf(ctx: MutationCtx, userId: Id<"users">): Promise<boolean> {
+  const batch = await ctx.db
+    .query("stickers")
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .take(STICKER_BATCH);
+  for (const s of batch) {
+    if (await ctx.db.system.get(s.photo)) await ctx.storage.delete(s.photo);
+    await ctx.db.delete(s._id);
+  }
+  return batch.length === STICKER_BATCH;
+}
+
+/**
+ * Delete an account for good: it is signed out everywhere straight away, its sign-in (email
+ * address, Google link), lollipops and every sticker it made (waiting or on the live feed) are
+ * removed. The same address can sign up again as a new account. Admins can't delete themselves
+ * or another admin (remove the admin role first), so an admin always remains.
+ */
+export const deleteAccount = mutation({
+  args: { userId: v.id("users") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const me = await requireAdmin(ctx);
+    if (args.userId === me) throw new ConvexError("You can't delete your own account.");
+    const user = await ctx.db.get(args.userId);
+    if (!user) return null;
+    if (isAdminUser(user)) throw new ConvexError("This account is an admin. Remove its admin role before deleting it.");
+
+    const sessions = await ctx.runQuery(components.auth.public.listSessions, { userId: user._id });
+    if (sessions.length > 0) {
+      await ctx.runMutation(components.auth.public.revokeSessions, { sessionIds: sessions.map((s) => s.sessionId) });
+    }
+    // The password hash stays in its component (it has no delete), but with the address gone
+    // nothing can sign in with it.
+    await ctx.runMutation(components.authEmail.verifiedEmails.deleteUser, { userId: user._id });
+    await ctx.runMutation(components.authGoogle.provider.deleteUser, { userId: user._id });
+
+    for (const wallet of await ctx.db.query("wallets").withIndex("by_user", (q) => q.eq("userId", user._id)).take(10)) {
+      await ctx.db.delete(wallet._id);
+    }
+    await ctx.db.delete(user._id);
+    if (await deleteStickersOf(ctx, user._id)) {
+      await ctx.scheduler.runAfter(0, internal.admin.deleteStickersLeft, { userId: user._id });
+    }
+    return null;
+  },
+});
+
+/** The rest of a deleted account's stickers, a batch at a time. */
+export const deleteStickersLeft = internalMutation({
+  args: { userId: v.id("users") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    if (await deleteStickersOf(ctx, args.userId)) {
+      await ctx.scheduler.runAfter(0, internal.admin.deleteStickersLeft, { userId: args.userId });
+    }
     return null;
   },
 });

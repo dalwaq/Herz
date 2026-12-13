@@ -169,6 +169,11 @@ const en = {
   removeAdmin: "Remove admin",
   madeAdminToast: "They're an admin now.",
   removedAdminToast: "Admin role removed.",
+  deleteAccount: "Delete account",
+  deleteAccountConfirm: (who: string) =>
+    `Delete ${who} for good? They're signed out, and their sign-in, lollipops and every sticker they made (including any on the live feed) are deleted. This can't be undone. The same email can sign up again as a new account.`,
+  deletedAccountToast: "Account deleted.",
+  unconfirmedAccount: "this unconfirmed account",
   accRole: "Role",
   accEmail: "Email",
   accJoined: "Signed up",
@@ -427,6 +432,11 @@ const ar: Dict = {
   removeAdmin: "إزالة الإشراف",
   madeAdminToast: "أصبح مشرفاً الآن.",
   removedAdminToast: "تمت إزالة دور المشرف.",
+  deleteAccount: "حذف الحساب",
+  deleteAccountConfirm: (who: string) =>
+    `حذف ${who} نهائيًا؟ سيتم تسجيل خروجه وحذف بيانات دخوله ومصاصاته وكل ملصق صنعه (ومنها ما على البث المباشر). لا يمكن التراجع عن ذلك. يمكن للبريد نفسه التسجيل من جديد بحساب جديد.`,
+  deletedAccountToast: "تم حذف الحساب.",
+  unconfirmedAccount: "هذا الحساب غير المؤكَّد",
   accRole: "الدور",
   accEmail: "البريد الإلكتروني",
   accJoined: "تاريخ التسجيل",
