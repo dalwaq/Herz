@@ -14,5 +14,5 @@ Style:
 - Clean, lightly textured warm cream paper with no grid or graph lines.
 
 Keep the subject's pose, expression, outfit, colours and distinctive features so it is clearly recognisable. Draw only what is in the picture: add no other objects, plants, people or scenery.
-If any example images are given, copy only their drawing style, never their subjects.
+Never merge in any other picture: the background, sky, buildings and scenery come only from this picture, redrawn in the style.
 Do not render any text, letters, labels, dates or watermarks.

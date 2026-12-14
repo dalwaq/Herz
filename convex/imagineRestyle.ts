@@ -51,14 +51,18 @@ export async function restyleWithImagineArt(
 
   const stored: Id<"_storage">[] = [];
   try {
-    stored.push(await storage.store(new Blob([req.photo], { type: "image/jpeg" })));
-    const urls = await Promise.all(stored.map((id) => storage.getUrl(id)));
-    if (urls.some((u) => !u)) throw new Error("a stored image has no URL");
+    // THE RULE: the model gets the customer's own picture and nothing else. Any other image (an
+    // example sticker, another customer's sticker) gets merged into the result: a Christmas tree
+    // came back pasted onto an example sticker's skyline. Never add images to `image_urls`.
+    const photoId = await storage.store(new Blob([req.photo], { type: "image/jpeg" }));
+    stored.push(photoId);
+    const photoUrl = await storage.getUrl(photoId);
+    if (!photoUrl) throw new Error("the stored photo has no URL");
 
     const submit = await io.fetch(`${API}/image/generate`, {
       method: "POST",
       headers: { ...auth, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: req.model, input: { prompt, image_urls: urls, aspect_ratio: req.aspectRatio } }),
+      body: JSON.stringify({ model: req.model, input: { prompt, image_urls: [photoUrl], aspect_ratio: req.aspectRatio } }),
     });
     if (!submit.ok) throw await apiError(submit, "submit");
     const submitted = (await submit.json()) as { id?: string; data?: { id?: string } };

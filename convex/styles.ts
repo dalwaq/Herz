@@ -9,10 +9,13 @@ import { STYLE_REFS } from "./styleRefs";
 import { fromBase64, toBase64 } from "./base64";
 import { DEFAULT_IMAGINE_MODEL, restyleWithImagineArt } from "./imagineRestyle";
 
-// Restyles an uploaded photo or sketch in a vibe's style, described by styles/<vibe>/prompt.txt.
-// With IMAGINE_API_KEY set it uses ImagineArt (IMAGINE_IMAGE_MODEL optional), which gets only the
-// customer's picture (see imagineRestyle.ts); otherwise Google's Gemini image model with
-// GEMINI_API_KEY (GEMINI_IMAGE_MODEL optional), which also gets the bundled example images.
+// Restyles an uploaded photo or sketch in a vibe's style, described in words by
+// styles/<vibe>/prompt.txt. With IMAGINE_API_KEY set it uses ImagineArt (IMAGINE_IMAGE_MODEL
+// optional); otherwise Google's Gemini image model with GEMINI_API_KEY (GEMINI_IMAGE_MODEL optional).
+//
+// THE RULE, for both: the model gets the customer's own picture and no other image. Image models
+// merge whatever pictures they're given, so an example sticker's background ended up behind a
+// customer's photo. The bundled examples in styles/<vibe>/ are never sent to a model.
 // Convex provides process.env at runtime; the browser build also reads this file for types.
 declare const process: { env: Record<string, string | undefined> };
 
@@ -96,15 +99,8 @@ export const restyle = action({
           role: "user",
           parts: [
             { text: style.prompt },
-            // The examples teach the drawing style only; their subjects (a succulent, buildings)
-            // must never appear in a customer's sticker.
-            {
-              text:
-                "Style examples (for the drawing style ONLY: linework, washes, colour and paper). " +
-                "Do not draw, copy or combine anything shown in them:",
-            },
-            ...style.images.map((img) => ({ inlineData: { mimeType: img.mimeType, data: img.data } })),
-            { text: "The customer's photo or sketch. Redraw only this image's own subject, in the style above:" },
+            // Only the customer's picture: see THE RULE above.
+            { text: "The customer's photo or sketch. Redraw only this image, in the style above:" },
             { inlineData: { mimeType: "image/jpeg", data: toBase64(new Uint8Array(args.photo)) } },
           ],
         },
