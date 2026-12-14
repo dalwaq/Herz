@@ -96,9 +96,15 @@ export const restyle = action({
           role: "user",
           parts: [
             { text: style.prompt },
-            { text: "Style reference images:" },
+            // The examples teach the drawing style only; their subjects (a succulent, buildings)
+            // must never appear in a customer's sticker.
+            {
+              text:
+                "Style examples (for the drawing style ONLY: linework, washes, colour and paper). " +
+                "Do not draw, copy or combine anything shown in them:",
+            },
             ...style.images.map((img) => ({ inlineData: { mimeType: img.mimeType, data: img.data } })),
-            { text: "Photo to redraw:" },
+            { text: "The customer's photo or sketch. Redraw only this image's own subject, in the style above:" },
             { inlineData: { mimeType: "image/jpeg", data: toBase64(new Uint8Array(args.photo)) } },
           ],
         },
