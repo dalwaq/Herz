@@ -43,6 +43,21 @@ export default defineSchema({
     email: v.optional(v.string()),
   }),
 
+  // The browser half of an emailed sign-up or password-reset link, kept here so the link works in
+  // whichever browser or app opens it (authLinks.ts). Found by a hash of the link's code; deleted
+  // once the link is used or has expired.
+  authLinks: defineTable({
+    kind: v.union(v.literal("signUp"), v.literal("recovery")),
+    codeHash: v.string(),
+    // Lowercased, the way the email component compares addresses.
+    email: v.string(),
+    // Set by the sign-up / reset request that sent the email, in the same transaction.
+    browserSecret: v.optional(v.string()),
+    expiresAt: v.number(),
+  })
+    .index("by_codeHash", ["codeHash"])
+    .index("by_email", ["email"]),
+
   // A sticker (or postcard / invitation / envelope) made from one uploaded photo.
   stickers: defineTable({
     guestId: v.string(),

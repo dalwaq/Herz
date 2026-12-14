@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useConvexAuth } from "convex/react";
-import { useSignInWithEmailPassword, useSignUpWithEmailPassword, useStartPasswordRecovery } from "@convex-dev/auth/methods/email-password/react";
+import { useConvexAuth, useMutation } from "convex/react";
+import { useSignInWithEmailPassword } from "@convex-dev/auth/methods/email-password/react";
 import { useOauth, useSignInWithGoogle } from "@convex-dev/auth/methods/google/react";
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import { useLang } from "../i18n";
 import { nextPath, useAuthError } from "../lib/auth";
@@ -12,7 +12,10 @@ import { BackButton, Button } from "../components/ui";
 type Mode = "login" | "signup" | "forgot";
 const field = "h-[50px] rounded-[25px] border border-[#777e6f] bg-moss px-5 text-base";
 
-/** Log in or sign up with email and password. A new account confirms its email through a link first. */
+/**
+ * Log in or sign up with email and password. A new account confirms its email through a link
+ * first; the link (and a password-reset link) works in any browser or app (convex/authLinks.ts).
+ */
 export function Login() {
   const { t } = useLang();
   const location = useLocation();
@@ -20,8 +23,9 @@ export function Login() {
   const { isAuthenticated } = useConvexAuth();
   const authError = useAuthError();
   const { signIn, pending: signingIn } = useSignInWithEmailPassword(api.auth);
-  const { signUp, pending: signingUp } = useSignUpWithEmailPassword(api.auth);
-  const { startPasswordRecovery, pending: sending } = useStartPasswordRecovery(api.auth);
+  const signUp = useMutation(api.authLinks.signUp);
+  const startPasswordRecovery = useMutation(api.authLinks.startPasswordRecovery);
+  const [sending, setSending] = useState(false);
 
   const [mode, setMode] = useState<Mode>(params.get("mode") === "signup" ? "signup" : "login");
   const [email, setEmail] = useState("");
@@ -29,7 +33,7 @@ export function Login() {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
   const gated = params.get("gate") === "1";
-  const busy = signingIn || signingUp || sending;
+  const busy = signingIn || sending;
 
   if (isAuthenticated) return <Navigate to={nextPath(location.search)} replace />;
 
@@ -46,14 +50,24 @@ export function Login() {
       const res = await signIn({ email, password });
       // On success the session is set and the redirect above takes over.
       if (res.status === "error") setError(authError(res.userError.error));
-    } else if (mode === "signup") {
-      const res = await signUp({ email, password });
-      if (res.success) setSent(t.checkInbox(email));
-      else setError(authError(res.userError.error));
-    } else {
-      const res = await startPasswordRecovery({ email });
-      if (res.success) setSent(t.resetSent(res.sentTo));
-      else setError(authError(res.userError.error));
+      return;
+    }
+    setSending(true);
+    try {
+      if (mode === "signup") {
+        const res = await signUp({ email, password });
+        if (res.success) setSent(t.checkInbox(email));
+        else setError(authError(res.userError.error));
+      } else {
+        const res = await startPasswordRecovery({ email });
+        if (res.success) setSent(t.resetSent(res.sentTo));
+        else setError(authError(res.userError.error));
+      }
+    } catch (err) {
+      console.error(err);
+      setError(t.error);
+    } finally {
+      setSending(false);
     }
   }
 
@@ -116,7 +130,6 @@ export function Login() {
           <button type="button" onClick={() => switchTo("login")} className="self-center text-[15px] underline underline-offset-4">{t.backToLogin}</button>
         )}
       </form>
-      {sent && mode !== "login" && <PasteLink path={mode === "signup" ? "/verify-email" : "/reset-password"} />}
     </div>
   );
 }
@@ -169,61 +182,5 @@ function GoogleMark() {
       <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
       <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
     </svg>
-  );
-}
-
-/** The `code` from an emailed link, even when a mail app wrapped the link in its own (encoded) link. */
-function codeFromLink(text: string): string | null {
-  let s = text.trim();
-  for (let i = 0; i < 3; i++) {
-    const match = /[?&]code=([^&#\s"']+)/.exec(s);
-    if (match?.[1]) return decodeURIComponent(match[1]);
-    try {
-      const decoded = decodeURIComponent(s);
-      if (decoded === s) break;
-      s = decoded;
-    } catch {
-      break;
-    }
-  }
-  return null;
-}
-
-/**
- * The emailed link only works in the browser that started sign-up (it holds the other half of
- * the secret). When the mail app opens it somewhere else, paste it here, in this window.
- */
-function PasteLink({ path }: { path: string }) {
-  const { t } = useLang();
-  const navigate = useNavigate();
-  const [link, setLink] = useState("");
-  const [bad, setBad] = useState(false);
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    const code = codeFromLink(link);
-    if (!code) return setBad(true);
-    navigate(`${path}?code=${encodeURIComponent(code)}`);
-  }
-
-  return (
-    <form onSubmit={submit} className="mx-auto flex max-w-[460px] flex-col gap-3 px-5 pb-12">
-      <p className="m-0 font-semibold">{t.pasteLinkTitle}</p>
-      <p className="m-0 text-[15px] text-slate">{t.pasteLinkHelp}</p>
-      <label htmlFor="paste-link" className="sr-only">{t.pasteLinkLabel}</label>
-      <input
-        id="paste-link"
-        dir="ltr"
-        value={link}
-        onChange={(e) => {
-          setLink(e.target.value);
-          setBad(false);
-        }}
-        placeholder={t.pasteLinkLabel}
-        className={field}
-      />
-      {bad && <p role="alert" className="m-0 text-wine">{t.pasteLinkBad}</p>}
-      <Button type="submit" variant="secondary" disabled={!link.trim()}>{t.pasteLinkButton}</Button>
-    </form>
   );
 }

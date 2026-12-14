@@ -10,6 +10,7 @@
 
 import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
+import type * as authLinks from "../authLinks.js";
 import type * as base64 from "../base64.js";
 import type * as catalog from "../catalog.js";
 import type * as guest from "../guest.js";
@@ -18,6 +19,7 @@ import type * as imagineRestyle from "../imagineRestyle.js";
 import type * as moderation from "../moderation.js";
 import type * as orders from "../orders.js";
 import type * as seed from "../seed.js";
+import type * as site from "../site.js";
 import type * as stickers from "../stickers.js";
 import type * as styleRefs from "../styleRefs.js";
 import type * as styles from "../styles.js";
@@ -33,6 +35,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   auth: typeof auth;
+  authLinks: typeof authLinks;
   base64: typeof base64;
   catalog: typeof catalog;
   guest: typeof guest;
@@ -41,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   moderation: typeof moderation;
   orders: typeof orders;
   seed: typeof seed;
+  site: typeof site;
   stickers: typeof stickers;
   styleRefs: typeof styleRefs;
   styles: typeof styles;
