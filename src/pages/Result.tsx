@@ -19,6 +19,7 @@ export function Result() {
   const toast = useToast();
   const sticker = useQuery(api.stickers.get, { id, guestId });
   const save = useMutation(api.stickers.save);
+  const sendToFeed = useMutation(api.stickers.sendToFeed);
   const [busy, setBusy] = useState(false);
   const { setFile } = useDraft();
   const fresh = (useLocation().state as { fresh?: boolean } | null)?.fresh === true;
@@ -69,10 +70,10 @@ export function Result() {
               <Button variant="secondary" disabled={busy || sticker.saved} onClick={() => run(save, t.saved)}>
                 {sticker.saved ? `✓ ${t.saved}` : t.save}
               </Button>
-              {/* Every upload is reviewed; approval puts it on the live feed. */}
-              <p className="m-0 rounded-full border border-field px-4 py-2.5 text-center text-[15px]">
-                {sticker.approved ? `✓ ${t.onFeed}` : t.shared}
-              </p>
+              {/* Private until sent: a moderator then approves it onto the live feed. */}
+              <Button variant="secondary" disabled={busy || sticker.sent} onClick={() => run(sendToFeed, t.sentToast)}>
+                {sticker.approved ? `✓ ${t.onFeed}` : sticker.sent ? `✓ ${t.shared}` : t.sendToFeed}
+              </Button>
               {!sticker.approved && <p className="m-0 text-center text-sm text-slate">{t.reviewNote}</p>}
               <ButtonLink to={`/print/${sticker._id}`}>
                 {t.print} <Arrow />

@@ -63,6 +63,8 @@ export async function toPublic(ctx: QueryCtx, s: Doc<"stickers">) {
     text: s.text,
     shared: s.shared,
     saved: s.saved,
+    // Sent to the live feed: waiting for a moderator, or already approved.
+    sent: s.status !== undefined,
     approved: s.status === "approved",
     captioned: s.captioned === true,
     story: s.story ?? "",
@@ -137,8 +139,7 @@ export const create = mutation({
             layout: args.layout ?? "side",
           }
         : {}),
-      // Every upload waits for a moderator, who puts it on the live feed by approving it.
-      status: "pending",
+      // Private until its maker presses "Send to live feed" (see sendToFeed).
     });
   },
 });
@@ -213,11 +214,23 @@ async function ownSticker(ctx: QueryCtx, id: Id<"stickers">, guest: string) {
   return s;
 }
 
+/** "Save": keeps the sticker in its maker's library. It stays private. */
 export const save = mutation({
   args: { guestId, id: v.id("stickers") },
   handler: async (ctx, args) => {
     const s = await ownSticker(ctx, args.id, args.guestId);
     if (!s.saved) await ctx.db.patch(s._id, { saved: true });
+    return null;
+  },
+});
+
+/** "Send to live feed": puts the sticker in the moderators' review queue; approval makes it live. */
+export const sendToFeed = mutation({
+  args: { guestId, id: v.id("stickers") },
+  handler: async (ctx, args) => {
+    await requireUser(ctx);
+    const s = await ownSticker(ctx, args.id, args.guestId);
+    if (s.status === undefined) await ctx.db.patch(s._id, { status: "pending" });
     return null;
   },
 });

@@ -24,8 +24,9 @@ export const occasion = v.union(
   v.literal("thankYou"),
 );
 
-// Every upload waits for a moderator; approving it puts it on the live feed (shared: true).
-// Rows made before every upload was reviewed may have no status; they count as pending.
+// A sticker goes to a moderator only when its maker presses "Send to live feed" (status
+// "pending"); approving it puts it on the live feed (shared: true). No status: private, kept only
+// for its maker (in their library once saved). Older rows without a status were never sent either.
 export const reviewStatus = v.union(v.literal("pending"), v.literal("approved"));
 
 export default defineSchema({
