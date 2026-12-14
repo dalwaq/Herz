@@ -7,19 +7,18 @@ import { assertGuest, guestId } from "./guest";
 import { requireUserInAction } from "./users";
 import { STYLE_REFS } from "./styleRefs";
 import { fromBase64, toBase64 } from "./base64";
-import { DEFAULT_IMAGINE_MODEL, pickStyleImages, restyleWithImagineArt } from "./imagineRestyle";
+import { DEFAULT_IMAGINE_MODEL, restyleWithImagineArt } from "./imagineRestyle";
 
-// Restyles an uploaded photo in a vibe's style, using the example images bundled from styles/<vibe>/.
-// With IMAGINE_API_KEY set it uses ImagineArt (IMAGINE_IMAGE_MODEL optional); otherwise Google's
-// Gemini image model with GEMINI_API_KEY (GEMINI_IMAGE_MODEL optional).
+// Restyles an uploaded photo or sketch in a vibe's style, described by styles/<vibe>/prompt.txt.
+// With IMAGINE_API_KEY set it uses ImagineArt (IMAGINE_IMAGE_MODEL optional), which gets only the
+// customer's picture (see imagineRestyle.ts); otherwise Google's Gemini image model with
+// GEMINI_API_KEY (GEMINI_IMAGE_MODEL optional), which also gets the bundled example images.
 // Convex provides process.env at runtime; the browser build also reads this file for types.
 declare const process: { env: Record<string, string | undefined> };
 
 const DEFAULT_MODEL = "gemini-nano-banana-2.1";
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 const TIMEOUT_MS = 120_000;
-/** ImagineArt takes only two style examples; these are sent first (file names in styles/<vibe>/). */
-const IMAGINE_STYLE_IMAGES: Record<string, readonly string[]> = { dq: ["style.jpeg", "dq-1.jpg"] };
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Restyles one visitor may run per day. */
 const PER_GUEST_DAILY = 10;
@@ -85,7 +84,6 @@ export const restyle = action({
         model: process.env.IMAGINE_IMAGE_MODEL || DEFAULT_IMAGINE_MODEL,
         prompt: style.prompt,
         photo: args.photo,
-        styleImages: pickStyleImages(style.images, IMAGINE_STYLE_IMAGES[vibe]),
         aspectRatio: ASPECT[args.product],
       });
     }

@@ -1,27 +1,27 @@
 import { ConvexError } from "convex/values";
 import type { Id } from "./_generated/dataModel";
-import { fromBase64 } from "./base64";
 
-// Restyles a photo with ImagineArt's image edit model (https://platform.imagine.art/docs).
-// The model takes image links rather than bytes, so the photo and the chosen style examples are
-// kept in Convex file storage just long enough to be read by URL, then deleted.
+// Restyles a photo or sketch with ImagineArt's image edit model (https://platform.imagine.art/docs).
+// The model takes image links rather than bytes, so the photo is kept in Convex file storage just
+// long enough to be read by URL, then deleted.
+//
+// Only the customer's own picture is sent. The edit model has no "style only" input: every image
+// it gets is treated as content and blended into the result (the DQ examples' succulent kept
+// turning up in people's stickers). So the style is described in words (styles/<vibe>/prompt.txt).
 
 const API = "https://api.imagine.art/v1";
 export const DEFAULT_IMAGINE_MODEL = "imagineart-2.0-edit";
-/** The edit model takes at most 3 images (`image_urls`): the photo plus two style examples. */
-export const MAX_STYLE_IMAGES = 2;
 const MAX_PROMPT = 2000;
 const POLL_MS = 3_000;
 const DEADLINE_MS = 150_000;
 
 const PROMPT_HEADER =
-  "The first image is the photo to redraw. The other images are examples of the style: " +
-  "copy their linework, colour and paper texture, not their subjects.\n\n";
+  "Redraw this image (a photo or a sketch) as new artwork. Keep exactly its own subject and " +
+  "composition; change only how it is drawn, as described below. Add no objects, plants or " +
+  "people that are not in this image.\n\n";
 
 const COULDNT = "We couldn't style this photo. Please try again.";
 const REJECTED = "We couldn't style this photo. Please try a different one.";
-
-export type StyleImage = { name: string; mimeType: string; data: string };
 
 type Storage = {
   store(blob: Blob): Promise<Id<"_storage">>;
@@ -37,20 +37,9 @@ const defaultIo: Io = {
   now: () => Date.now(),
 };
 
-/** The preferred examples (by file name) first, topped up from the rest, at most MAX_STYLE_IMAGES. */
-export function pickStyleImages(images: StyleImage[], preferred: readonly string[] = []): StyleImage[] {
-  const chosen: StyleImage[] = [];
-  for (const name of preferred) {
-    const image = images.find((i) => i.name === name);
-    if (image && !chosen.includes(image)) chosen.push(image);
-  }
-  for (const image of images) if (!chosen.includes(image)) chosen.push(image);
-  return chosen.slice(0, MAX_STYLE_IMAGES);
-}
-
 export async function restyleWithImagineArt(
   storage: Storage,
-  req: { key: string; model: string; prompt: string; photo: ArrayBuffer; styleImages: StyleImage[]; aspectRatio: string },
+  req: { key: string; model: string; prompt: string; photo: ArrayBuffer; aspectRatio: string },
   io: Io = defaultIo,
 ): Promise<ArrayBuffer> {
   const auth = { Authorization: `Bearer ${req.key}` };
@@ -63,9 +52,6 @@ export async function restyleWithImagineArt(
   const stored: Id<"_storage">[] = [];
   try {
     stored.push(await storage.store(new Blob([req.photo], { type: "image/jpeg" })));
-    for (const image of req.styleImages.slice(0, MAX_STYLE_IMAGES)) {
-      stored.push(await storage.store(new Blob([fromBase64(image.data).buffer as ArrayBuffer], { type: image.mimeType })));
-    }
     const urls = await Promise.all(stored.map((id) => storage.getUrl(id)));
     if (urls.some((u) => !u)) throw new Error("a stored image has no URL");
 
