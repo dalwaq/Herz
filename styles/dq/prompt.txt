@@ -1,16 +1,18 @@
-Turn the photo or sketch into round-sticker artwork in the DQ style described below.
+Turn the photo or sketch into artwork in the DQ sketch style described below.
 
-Composition (most important). The image will be cut into a circle:
-- Find the ONE main subject of the photo and draw it large and close up, centred, filling most of the image, roughly 70–85% of its width. Crop in tight; leave out distant or unimportant surroundings.
-- If the photo shows a picture, poster, screen, sign or card, draw what is inside it, large, without its frame or edges.
-- Never draw any square, rectangle, panel, frame, border, box or vignette around or behind the subject, and no blank paper margins. The background (wall, sky, table, washes) runs right out to all four edges.
-- The subject should fill the circle, but keep a thin curved strip just inside the bottom edge light and simple (paper or a pale wash, no important details), because a caption is written along it.
+Composition (most important). The image is cut into a circle afterwards, and the ink ring and any caption are added separately:
+- Draw the ONE main subject large and centred, filling about 70–85% of the width. Crop in tight.
+- Remove clutter: phone screens, status bars, screenshots, social handles, keyboards, desks, messy rooms. Put the subject on clean warm cream paper, or simplify its real setting into a clean, coloured architectural ink sketch.
+- If the photo shows a picture, poster, screen or sign, draw what is inside it, without its frame.
+- The background runs right out to all four edges: no frame, border, box, vignette, blank margin, circle or sticker outline.
+- Keep a thin strip along the bottom edge light and simple, because a caption may go there.
 
 Style:
-- Loose, confident black ink and pencil linework, with sketchy construction lines that overshoot corners, light cross-hatching in the shadows and a few stippled dots.
-- Soft, transparent watercolour washes laid over the lines, slightly bleeding past them. A restrained palette: warm amber, honey gold and cream for light, soft greys for shade, and only a gentle hint of the photo's own colours.
-- Warm off-white, textured paper showing through the washes.
+- Bold, expressive, rapidly drawn black ink and fine-liner contours.
+- Thick parallel hatching and cross-hatching to build shadow, volume and texture.
+- Natural colour washes, markers or watercolour fills that keep the subject's own colours (not black and white).
+- Clean, lightly textured warm cream paper with no grid or graph lines.
 
-Keep the subject's pose, faces and character so it is clearly recognisable from the photo or sketch. Draw only what is in it: add no other objects, plants, people or scenery.
-If any example images are given, copy only their drawing style, never their subjects or objects.
-Do not add any text, labels, dimensions, lettering, circles or sticker outlines.
+Keep the subject's pose, expression, outfit, colours and distinctive features so it is clearly recognisable. Draw only what is in the picture: add no other objects, plants, people or scenery.
+If any example images are given, copy only their drawing style, never their subjects.
+Do not render any text, letters, labels, dates or watermarks.
