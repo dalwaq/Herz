@@ -14,7 +14,10 @@ import { useLang } from "../i18n";
 const DROPS = SIGN_UP_LOLLIPOPS;
 const SHOW_MS = 5200;
 
-const CelebrateContext = createContext<() => void>(() => {});
+// Kept across hot reloads, like LangContext in i18n.tsx.
+const CelebrateContext: React.Context<() => void> =
+  (import.meta.hot?.data.CelebrateContext as React.Context<() => void> | undefined) ?? createContext<() => void>(() => {});
+if (import.meta.hot) import.meta.hot.data.CelebrateContext = CelebrateContext;
 
 /** Start the lollipop rain. */
 export function useCelebrate() {

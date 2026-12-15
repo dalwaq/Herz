@@ -18,7 +18,10 @@ type Ctx = {
   setNote: (note: string) => void;
 };
 
-const DraftContext = createContext<Ctx | null>(null);
+// Kept across hot reloads, like LangContext in i18n.tsx.
+const DraftContext: React.Context<Ctx | null> =
+  (import.meta.hot?.data.DraftContext as React.Context<Ctx | null> | undefined) ?? createContext<Ctx | null>(null);
+if (import.meta.hot) import.meta.hot.data.DraftContext = DraftContext;
 
 export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/heic", "image/heif", "image/webp"];
 export const MAX_BYTES = 10 * 1024 * 1024;

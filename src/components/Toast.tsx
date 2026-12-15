@@ -1,7 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 
-const ToastContext = createContext<(msg: string) => void>(() => {});
+// Kept across hot reloads, like LangContext in i18n.tsx.
+const ToastContext: React.Context<(msg: string) => void> =
+  (import.meta.hot?.data.ToastContext as React.Context<(msg: string) => void> | undefined) ?? createContext<(msg: string) => void>(() => {});
+if (import.meta.hot) import.meta.hot.data.ToastContext = ToastContext;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [msg, setMsg] = useState<string | null>(null);

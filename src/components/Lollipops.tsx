@@ -10,7 +10,11 @@ import { errorMessage } from "../lib/errors";
 import { useToast } from "./Toast";
 
 type Ctx = { open: () => void; balance: number | undefined; unlocked: readonly string[] };
-const SheetContext = createContext<Ctx | null>(null);
+// Kept across hot reloads (as in i18n.tsx): a reload of this file must not swap in a new context
+// while the app is still wrapped in the old provider ("useLollipops must be used inside...").
+const SheetContext: React.Context<Ctx | null> =
+  (import.meta.hot?.data.SheetContext as React.Context<Ctx | null> | undefined) ?? createContext<Ctx | null>(null);
+if (import.meta.hot) import.meta.hot.data.SheetContext = SheetContext;
 
 export function useLollipops(): Ctx {
   const ctx = useContext(SheetContext);
