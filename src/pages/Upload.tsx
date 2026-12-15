@@ -1,12 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useConvexAuth } from "convex/react";
-import { useRef, useState, type DragEvent } from "react";
+import { useCallback, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { MAX_INFO, OFFERED, isFree, unlockCost, type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { isAcceptedPhoto, useDraft } from "../lib/draft";
 import { StickerArt } from "../components/StickerArt";
 import { useLollipops } from "../components/Lollipops";
+import { SignUpPrompt } from "../components/SignUpPrompt";
 import { Arrow, BackButton, Button } from "../components/ui";
 
 /** The templates offered at the top of Create, each shown with an example. */
@@ -66,20 +67,28 @@ export function Upload() {
   // The template picked at the top (?make=pc-story) carries on to Create, which defaults to a sticker.
   const [params, setParams] = useSearchParams();
   const make = params.get("make");
-  const { isAuthenticated } = useConvexAuth();
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  // Nothing can be made without an account: signed-out visitors get the sign-up pop-up instead.
+  const signedOut = !isLoading && !isAuthenticated;
+  const [asking, setAsking] = useState(false);
+  const closeAsk = useCallback(() => setAsking(false), []);
   const { balance, unlocked, open } = useLollipops();
-  // A signed-in person can't pick a template that costs more lollipops than they have (unless it's
-  // already unlocked). Signed-out visitors can pick any: a new account starts with enough for all.
+  // Only templates they have enough lollipops for (or already unlocked) can be picked. Signed out,
+  // only the sticker is shown as available, and even that asks them to sign up first. (While the
+  // account or balance is still loading nothing is greyed, so the cards don't flicker.)
   const canAfford = (p: Product) =>
-    !isAuthenticated || balance === undefined || isFree(p) || unlocked.includes(p) || balance >= unlockCost(p);
+    signedOut ? isFree(p) : balance === undefined || isFree(p) || unlocked.includes(p) || balance >= unlockCost(p);
   const wanted: Product = OFFERED.find((p) => p === make) ?? "sticker";
   const picked: Product = canAfford(wanted) ? wanted : "sticker";
+  // Where the pop-up's sign-up or log-in brings them back to.
+  const back = `/upload?make=${picked}`;
   const { draft, setFile, note, setNote } = useDraft();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   function pick(f: File | undefined) {
     if (!f) return;
+    if (signedOut) return setAsking(true);
     if (!isAcceptedPhoto(f)) {
       setError(t.badFile);
       return;
@@ -94,6 +103,13 @@ export function Upload() {
     pick(e.dataTransfer.files[0]);
   }
 
+  // Signed out, the upload box opens the sign-up pop-up instead of the file picker.
+  function onBoxClick(e: MouseEvent) {
+    if (!signedOut) return;
+    e.preventDefault();
+    setAsking(true);
+  }
+
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-5 pt-6 pb-12 sm:px-10">
       <BackButton to="/feed" />
@@ -104,10 +120,11 @@ export function Upload() {
       <div role="radiogroup" aria-label={t.whatMaking} className="grid grid-cols-2 gap-3 sm:gap-5">
         {MAKE.map((m, i) => {
           // The Postcard card covers both sizes (A6 and 13 × 18); Create offers the other one in its picker.
-          const on = m.product === picked || (m.key === "postcard" && picked === "pc-5x7");
+          const on = !signedOut && (m.product === picked || (m.key === "postcard" && picked === "pc-5x7"));
           // The Postcard card picks the 13 × 18 size instead when only that one is unlocked.
           const target: Product = m.key === "postcard" && !canAfford(m.product) && canAfford("pc-5x7") ? "pc-5x7" : m.product;
-          // Greyed out when it costs more lollipops than they have; tapping it opens the lollipop pop-up.
+          // Greyed out when signed out, or when it costs more lollipops than they have. Tapping it
+          // opens the sign-up pop-up (signed out) or the lollipop pop-up (signed in).
           const off = !canAfford(target);
           return (
             <motion.button
@@ -116,7 +133,7 @@ export function Upload() {
               role="radio"
               aria-checked={on}
               aria-disabled={off || undefined}
-              onClick={() => (off ? open() : setParams({ make: target }, { replace: true }))}
+              onClick={() => (signedOut ? setAsking(true) : off ? open() : setParams({ make: target }, { replace: true }))}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.06 }}
@@ -129,8 +146,8 @@ export function Upload() {
               <span className={`text-[14px] leading-snug text-slate sm:text-[15px] ${off ? "opacity-70" : ""}`}>{t.makeCards[m.key].desc}</span>
               {off && (
                 <span className="mt-auto flex items-center gap-1.5 text-[14px] font-semibold sm:text-[15px]">
-                  <img src="/img/lollipop.png" alt="" className="h-[18px] w-auto" />
-                  {t.notEnoughLollipops}
+                  {!signedOut && <img src="/img/lollipop.png" alt="" className="h-[18px] w-auto" />}
+                  {signedOut ? t.signUpToUse : t.notEnoughLollipops}
                 </span>
               )}
             </motion.button>
@@ -155,6 +172,7 @@ export function Upload() {
           e.preventDefault();
           setOver(true);
         }}
+        onClick={onBoxClick}
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
         animate={{ scale: over ? 1.015 : 1, borderColor: over ? "#6b1d3a" : "#777e6f" }}
@@ -204,6 +222,7 @@ export function Upload() {
           </Button>
         </motion.div>
       )}
+      <AnimatePresence>{asking && signedOut && <SignUpPrompt next={back} onClose={closeAsk} />}</AnimatePresence>
     </div>
   );
 }
