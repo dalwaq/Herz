@@ -11,6 +11,7 @@ import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
 import { cropPhoto, shrinkPhoto } from "../lib/cropPhoto";
 import { finishSticker } from "../lib/finishSticker";
+import { makeWrap } from "../lib/wrapPattern";
 import { PICKABLE_VIBES, isStyled, vibeIcon } from "../lib/styles";
 import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { StickerArt } from "../components/StickerArt";
@@ -50,6 +51,9 @@ export function Create() {
   const enough = (balance ?? 0) >= cost;
   const kind = productKind(product);
   const isStory = product === "pc-story";
+  // Wrapping paper starts from one square drawing (like a sticker), repeated across the sheet at the end.
+  const isWrap = product === "wrap-a2";
+  const cropAs: Product = isWrap ? "sticker" : product;
 
   async function onUnlock() {
     if (!enough) return open();
@@ -69,7 +73,7 @@ export function Create() {
     try {
       // Every upload is cropped to its template's exact shape and size before it leaves the device.
       // If this browser can't read the photo, nothing is uploaded rather than an uncropped original.
-      let photo = await cropPhoto(draft.file, product);
+      let photo = await cropPhoto(draft.file, cropAs);
       // More pictures to combine with it are only shrunk (kept whole), then the AI merges them in.
       const extras = await Promise.all(photos.slice(1).map((p) => shrinkPhoto(p.file)));
       if (!photo || extras.some((e) => !e)) {
@@ -89,13 +93,18 @@ export function Create() {
           photo: await photo.arrayBuffer(),
           ...(extras.length > 0 ? { extras: await Promise.all(extras.map((e) => e!.arrayBuffer())) } : {}),
         });
-        photo = await cropPhoto(new Blob([styled]), product);
+        photo = await cropPhoto(new Blob([styled]), cropAs);
         if (photo && product === "sticker") {
           photo = await finishSticker(photo, text);
           captioned = true;
         }
         setStyling(false);
         if (!photo) throw new Error("styled image unreadable");
+      }
+      if (isWrap) {
+        photo = await makeWrap(photo);
+        if (!photo) throw new Error("wrapping paper couldn't be drawn");
+        captioned = true; // The saved image is the finished sheet.
       }
       const url = await generateUploadUrl({ guestId });
       const res = await fetch(url, {
@@ -111,7 +120,7 @@ export function Create() {
         product,
         occasion,
         vibe,
-        text,
+        text: isWrap ? "" : text,
         info: isStory ? "" : info,
         captioned,
         ...(isStory ? { story, measure, layout } : {}),
@@ -235,10 +244,13 @@ export function Create() {
             </div>
           </fieldset>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="msg" className="text-lg font-semibold">{isStory ? t.storyTitle : t.textOn[kind]}</label>
-            <input id="msg" value={text} maxLength={MAX_TEXT} onChange={(e) => setText(e.target.value)} placeholder={isStory ? t.storyTitlePh : t.textPh} className={`${field} h-[50px]`} />
-          </div>
+          {/* Wrapping paper is the pattern alone, with no text on it. */}
+          {!isWrap && (
+            <div className="flex flex-col gap-2">
+              <label htmlFor="msg" className="text-lg font-semibold">{isStory ? t.storyTitle : t.textOn[kind]}</label>
+              <input id="msg" value={text} maxLength={MAX_TEXT} onChange={(e) => setText(e.target.value)} placeholder={isStory ? t.storyTitlePh : t.textPh} className={`${field} h-[50px]`} />
+            </div>
+          )}
           {isStory ? (
             <>
               <div className="flex flex-col gap-2">

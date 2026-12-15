@@ -2,6 +2,8 @@ import { motion } from "framer-motion";
 import { useId } from "react";
 import { VIBES, type Product, type StoryLayout } from "../../convex/catalog";
 import { isStyled } from "../lib/styles";
+import { TEMPLATE_PX } from "../lib/cropPhoto";
+import { wrapTiles } from "../lib/wrapPattern";
 import { StoryCard } from "./StoryCard";
 import { CAPTION_FONT, HALO, HALO_WIDTH, INK, LETTER_SPACING, MAX_FONT, MIN_FONT, PAPER, RING_RADIUS, TEXT_RADIUS, TEXT_SPAN, isRtl } from "../lib/stickerLayout";
 
@@ -14,6 +16,7 @@ const SHAPES: Record<Product, { w: number; h: number; r: string }> = {
   "pc-5x7": { w: 314, h: 224, r: "10px" },
   "pc-story": { w: 420, h: 250, r: "0" },
   invite: { w: 320, h: 229, r: "4px" },
+  "wrap-a2": { w: 240, h: 339, r: "2px" },
   "env-c6": { w: 320, h: 225, r: "6px" },
   "env-a7": { w: 314, h: 227, r: "6px" },
 };
@@ -41,6 +44,9 @@ type Props = {
 export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = false, captioned = false, story, measure, layout }: Props) {
   if (product === "pc-story" && !circle) {
     return <StoryCard src={src} alt={alt} title={text} story={story} measure={measure} layout={layout} width={SHAPES["pc-story"].w * scale} />;
+  }
+  if (product === "wrap-a2" && !circle) {
+    return <WrapSheet src={src} alt={alt} finished={captioned} width={SHAPES["wrap-a2"].w * scale} />;
   }
   const shape = circle ? SHAPES.sticker : SHAPES[product];
   const isSticker = circle || product === "sticker";
@@ -152,6 +158,38 @@ function DrawnSticker({ text, src, alt, size, captioned }: { text?: string; src?
           )}
         </svg>
       )}
+    </motion.figure>
+  );
+}
+
+/**
+ * An A2 wrapping paper sheet. A finished one is the printed pattern itself; before that (`src` is
+ * the person's picture) the preview repeats it in the same layout the printed file will use.
+ */
+export function WrapSheet({ src, alt, finished = false, width }: { src?: string | null; alt: string; finished?: boolean; width: number | string }) {
+  const { w, h } = TEMPLATE_PX["wrap-a2"];
+  return (
+    <motion.figure
+      layout
+      role={alt ? "img" : undefined}
+      aria-label={alt || undefined}
+      className="relative m-0 max-w-full overflow-hidden"
+      style={{ width, aspectRatio: `${w} / ${h}`, borderRadius: SHAPES["wrap-a2"].r, background: PAPER, border: "1px solid #c9cdc2", boxShadow: "0 10px 30px rgba(21,21,42,.10)" }}
+      transition={{ type: "spring", stiffness: 260, damping: 28 }}
+    >
+      {src && finished ? (
+        <img src={src} alt="" className="absolute inset-0 size-full object-cover" />
+      ) : src ? (
+        wrapTiles(w, h).map((t, i) => (
+          <img
+            key={i}
+            src={src}
+            alt=""
+            className="absolute aspect-square rounded-full object-cover"
+            style={{ left: `${((t.x - t.d / 2) / w) * 100}%`, top: `${((t.y - t.d / 2) / h) * 100}%`, width: `${(t.d / w) * 100}%` }}
+          />
+        ))
+      ) : null}
     </motion.figure>
   );
 }

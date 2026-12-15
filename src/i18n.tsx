@@ -43,6 +43,7 @@ const en = {
     postcard: { name: "Postcard", desc: "A6 or 13 × 18 cm, ready to print." },
     story: { name: "Story postcard", desc: "A5 landscape and punched, with your story and its measurements." },
     invite: { name: "Invitation", desc: "13 × 18 cm, for weddings, parties and gatherings." },
+    wrap: { name: "Wrapping paper", desc: "An A2 sheet (42 × 59.4 cm) with your drawing as a repeating pattern." },
   },
   artistsTitle: "Discover artists",
   artistsSub: "Have your photo redrawn in an artist's hand. Pick their style when you create.",
@@ -55,6 +56,7 @@ const en = {
   rule1: "The circle sticker template is always free.",
   rule2: "Postcards cost",
   rule3: "Invitations cost",
+  rule4: "Wrapping paper costs",
   lollipops: "lollipops",
   popular: "Most popular",
   buy: "Buy",
@@ -96,7 +98,7 @@ const en = {
   whatMaking: "What are you making?",
   occasionQ: "What's the occasion?",
   vibeQ: "Pick a vibe:",
-  textOn: { sticker: "Text on sticker:", postcard: "Text on postcard:", envelope: "Text on envelope:", invitation: "Text on invitation:" },
+  textOn: { sticker: "Text on sticker:", postcard: "Text on postcard:", envelope: "Text on envelope:", invitation: "Text on invitation:", wrap: "Text:" },
   textPh: "Enter text here...",
   info: "Additional information",
   storyLayoutQ: "Layout",
@@ -113,7 +115,7 @@ const en = {
   unlockWith: "Unlock it with",
   unlock: "Unlock",
   unlockFor: "Unlock for",
-  cta: { sticker: "Generate my sticker", postcard: "Make my postcard", envelope: "Make my envelope", invitation: "Make my invitation" },
+  cta: { sticker: "Generate my sticker", postcard: "Make my postcard", envelope: "Make my envelope", invitation: "Make my invitation", wrap: "Make my wrapping paper" },
   making: "Making it...",
   styling: "Styling your photo... up to a minute",
   styledNote: "This vibe redraws your photo in its style with AI.",
@@ -123,6 +125,7 @@ const en = {
     "pc-5x7": "Postcard · 13 × 18 cm — 5 lollipops",
     "pc-story": "Story postcard · A5 landscape, punched — 5 lollipops",
     invite: "Invitation · 13 × 18 cm — 10 lollipops",
+    "wrap-a2": "Wrapping paper · A2 (42 × 59.4 cm) — 15 lollipops",
     "env-c6": "Envelope · C6 (11.4 × 16.2 cm) — 5 lollipops",
     "env-a7": "Envelope · A7 (13.3 × 18.4 cm) — 5 lollipops",
   } satisfies Record<Product, string>,
@@ -132,6 +135,7 @@ const en = {
     "pc-5x7": "13 × 18 cm",
     "pc-story": "Story postcard · 21 × 12.5 cm",
     invite: "Invitation · 13 × 18 cm",
+    "wrap-a2": "Wrapping paper · A2 · 42 × 59.4 cm",
     "env-c6": "C6 · 11.4 × 16.2 cm",
     "env-a7": "A7 · 13.3 × 18.4 cm",
   } satisfies Record<Product, string>,
@@ -330,6 +334,7 @@ const ar: Dict = {
     postcard: { name: "بطاقة بريدية", desc: "A6 أو 13 × 18 سم، جاهزة للطباعة." },
     story: { name: "بطاقة قصة", desc: "A5 بالعرض بحافة مثقّبة، مع قصتك ومقاساتها." },
     invite: { name: "دعوة", desc: "13 × 18 سم، للأعراس والحفلات والمناسبات." },
+    wrap: { name: "ورق تغليف", desc: "ورقة A2 (42 × 59.4 سم) برسمتك كنقشة متكررة." },
   },
   artistsTitle: "اكتشف الفنانين",
   artistsSub: "دع فناناً يعيد رسم صورتك بيده. اختر أسلوبه عند التصميم.",
@@ -342,6 +347,7 @@ const ar: Dict = {
   rule1: "قالب الملصق الدائري مجاني دائماً.",
   rule2: "البطاقات البريدية بـ",
   rule3: "الدعوات بـ",
+  rule4: "ورق التغليف بـ",
   lollipops: "مصّاصة",
   popular: "الأكثر طلباً",
   buy: "شراء",
@@ -381,7 +387,7 @@ const ar: Dict = {
   whatMaking: "ماذا تصنع؟",
   occasionQ: "ما المناسبة؟",
   vibeQ: "اختر الطابع:",
-  textOn: { sticker: "النص على الملصق:", postcard: "النص على البطاقة:", envelope: "النص على الظرف:", invitation: "النص على الدعوة:" },
+  textOn: { sticker: "النص على الملصق:", postcard: "النص على البطاقة:", envelope: "النص على الظرف:", invitation: "النص على الدعوة:", wrap: "النص:" },
   textPh: "اكتب النص هنا...",
   info: "معلومات إضافية",
   storyLayoutQ: "التصميم",
@@ -398,7 +404,7 @@ const ar: Dict = {
   unlockWith: "افتحه بـ",
   unlock: "افتح القالب",
   unlockFor: "افتح بـ",
-  cta: { sticker: "اصنع ملصقي", postcard: "اصنع بطاقتي", envelope: "اصنع ظرفي", invitation: "اصنع دعوتي" },
+  cta: { sticker: "اصنع ملصقي", postcard: "اصنع بطاقتي", envelope: "اصنع ظرفي", invitation: "اصنع دعوتي", wrap: "اصنع ورق التغليف" },
   making: "جارٍ التحضير...",
   styling: "نرسم صورتك بالطابع... قد يستغرق دقيقة",
   styledNote: "هذا الطابع يعيد رسم صورتك بأسلوبه بالذكاء الاصطناعي.",
@@ -408,6 +414,7 @@ const ar: Dict = {
     "pc-5x7": "بطاقة بريدية · 13 × 18 سم — 5 مصاصات",
     "pc-story": "بطاقة قصة · A5 بالعرض، بحافة مثقّبة — 5 مصاصات",
     invite: "دعوة · 13 × 18 سم — 10 مصاصات",
+    "wrap-a2": "ورق تغليف · A2 (42 × 59.4 سم) — 15 مصاصة",
     "env-c6": "ظرف · C6 (11.4 × 16.2 سم) — 5 مصاصات",
     "env-a7": "ظرف · A7 (13.3 × 18.4 سم) — 5 مصاصات",
   },
@@ -417,6 +424,7 @@ const ar: Dict = {
     "pc-5x7": "13 × 18 سم",
     "pc-story": "بطاقة قصة · 21 × 12.5 سم",
     invite: "دعوة · 13 × 18 سم",
+    "wrap-a2": "ورق تغليف · A2 · 42 × 59.4 سم",
     "env-c6": "C6 · 11.4 × 16.2 سم",
     "env-a7": "A7 · 13.3 × 18.4 سم",
   },
@@ -603,8 +611,9 @@ export function useLang(): Ctx {
   return ctx;
 }
 
-export function productKind(p: Product): "sticker" | "postcard" | "invitation" | "envelope" {
+export function productKind(p: Product): "sticker" | "postcard" | "invitation" | "envelope" | "wrap" {
   if (p === "sticker") return "sticker";
+  if (p === "wrap-a2") return "wrap";
   if (p === "invite") return "invitation";
   return p.startsWith("pc-") ? "postcard" : "envelope";
 }

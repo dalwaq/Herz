@@ -11,6 +11,8 @@ export const TEMPLATE_PX: Record<Product, { w: number; h: number; fit?: true }> 
   // Story postcards show the whole sketch, uncropped, within this size (see StoryCard).
   "pc-story": { w: 2400, h: 2400, fit: true },
   invite: { w: 2100, h: 1500 }, // 17.8 × 12.7 cm (sold as 13 × 18 cm)
+  // A2 wrapping paper (42 × 59.4 cm) at 150 dpi: plenty for gift wrap, and small enough for phone browsers to draw.
+  "wrap-a2": { w: 2480, h: 3508 },
   "env-c6": { w: 1913, h: 1346 }, // 16.2 × 11.4 cm
   "env-a7": { w: 2175, h: 1575 }, // 18.4 × 13.3 cm
 };

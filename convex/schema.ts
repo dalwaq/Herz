@@ -7,6 +7,7 @@ export const product = v.union(
   v.literal("pc-5x7"),
   v.literal("pc-story"),
   v.literal("invite"),
+  v.literal("wrap-a2"),
   v.literal("env-c6"),
   v.literal("env-a7"),
 );

@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { MAX_INFO, MAX_PHOTOS, OFFERED, isFree, unlockCost, type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { isAcceptedPhoto, useDraft } from "../lib/draft";
-import { StickerArt } from "../components/StickerArt";
+import { StickerArt, WrapSheet } from "../components/StickerArt";
 import { useLollipops } from "../components/Lollipops";
 import { SignUpPrompt } from "../components/SignUpPrompt";
 import { Arrow, BackButton, Button } from "../components/ui";
@@ -57,6 +57,16 @@ const MAKE = [
         loading="lazy"
         className="max-h-full w-full rounded-[3px] border-4 border-white object-contain shadow-[0_0_0_1px_#c9cdc2,0_10px_30px_rgba(21,21,42,.12)]"
       />
+    ),
+  },
+  {
+    key: "wrap",
+    product: "wrap-a2",
+    art: (
+      // An example sticker repeated the way the person's drawing will be.
+      <div className="aspect-[2480/3508] h-full">
+        <WrapSheet src="/img/feed/mother-of-pearl-bird.webp" alt="" width="100%" />
+      </div>
     ),
   },
 ] as const satisfies readonly { key: string; product: Product; art: React.ReactNode }[];

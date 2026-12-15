@@ -35,13 +35,15 @@ export function Print() {
   }
 
   const total = PRINT_PRICE_FILS[sticker.product] * qty;
+  // Wrapping paper only prints on plain paper, so there is no paper choice for it.
+  const isWrap = sticker.product === "wrap-a2";
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      const oid = await createOrder({ guestId, stickerId: id as Id<"stickers">, quantity: qty, paper, name, phone });
+      const oid = await createOrder({ guestId, stickerId: id as Id<"stickers">, quantity: qty, paper: isWrap ? "normal" : paper, name, phone });
       setOrderId(oid);
     } catch (err) {
       setError(errorMessage(err, t.error));
@@ -82,14 +84,16 @@ export function Print() {
                     <button type="button" aria-label={t.more} disabled={qty >= MAX_QUANTITY} onClick={() => setQty((q) => Math.min(MAX_QUANTITY, q + 1))} className={step}>+</button>
                   </div>
                 </div>
-                <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
-                  <legend className="mb-2.5 p-0 text-lg font-semibold">{t.paperType}</legend>
-                  <div className="flex flex-wrap gap-2">
-                    {PAPERS.map((p) => (
-                      <Pill key={p} type="button" on={p === paper} onClick={() => setPaper(p)}>{t.papers[p]}</Pill>
-                    ))}
-                  </div>
-                </fieldset>
+                {!isWrap && (
+                  <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
+                    <legend className="mb-2.5 p-0 text-lg font-semibold">{t.paperType}</legend>
+                    <div className="flex flex-wrap gap-2">
+                      {PAPERS.map((p) => (
+                        <Pill key={p} type="button" on={p === paper} onClick={() => setPaper(p)}>{t.papers[p]}</Pill>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
                 <div className="flex flex-col gap-2">
                   <label htmlFor="nm" className="text-lg font-semibold">{t.name}</label>
                   <input id="nm" required value={name} onChange={(e) => setName(e.target.value)} placeholder={t.namePh} autoComplete="name" className="h-[50px] rounded-[25px] border border-[#777e6f] bg-moss px-5" />

@@ -119,6 +119,7 @@ function Sheet({ balance, onClose }: { balance: number; onClose: () => void }) {
             <p className="text-sm leading-normal text-slate">{t.sheetBody}</p>
             <p className="text-sm leading-normal text-slate">{t.rule2} <LollipopCost n={unlockCost("pc-a6")} className="align-middle font-semibold text-ink" /></p>
             <p className="text-sm leading-normal text-slate">{t.rule3} <LollipopCost n={unlockCost("invite")} className="align-middle font-semibold text-ink" /></p>
+            <p className="text-sm leading-normal text-slate">{t.rule4} <LollipopCost n={unlockCost("wrap-a2")} className="align-middle font-semibold text-ink" /></p>
             <p className="text-sm font-semibold">{t.youHave(balance)}</p>
           </div>
         </div>

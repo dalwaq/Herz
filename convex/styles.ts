@@ -38,6 +38,8 @@ const ASPECT: Record<Product, string> = {
   "pc-5x7": "4:3",
   "pc-story": "4:3",
   invite: "4:3",
+  // Wrapping paper: the AI draws one square motif, which the browser repeats across the sheet.
+  "wrap-a2": "1:1",
   "env-c6": "4:3",
   "env-a7": "4:3",
 };
