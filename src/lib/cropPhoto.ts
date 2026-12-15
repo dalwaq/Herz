@@ -56,3 +56,36 @@ export async function cropPhoto(file: Blob, product: Product): Promise<Blob | nu
     URL.revokeObjectURL(url);
   }
 }
+
+/**
+ * An extra picture to combine with the main one: kept whole (not cropped), shrunk so its longer
+ * side is at most `maxPx`, as a JPEG without location data. Null when this browser can't read it.
+ */
+export async function shrinkPhoto(file: Blob, maxPx = 1600): Promise<Blob | null> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (!w || !h) return null;
+    const scale = Math.min(1, maxPx / Math.max(w, h));
+    const outW = Math.round(w * scale);
+    const outH = Math.round(h * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, outW, outH);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, outW, outH);
+    return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

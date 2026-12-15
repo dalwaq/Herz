@@ -16,11 +16,12 @@ A vibe only restyles photos once its folder has at least one image.
 The backend restyles with ImagineArt when `IMAGINE_API_KEY` is set, otherwise with Gemini
 (`GEMINI_API_KEY`).
 
-**The rule: a model only ever gets the customer's own picture and `prompt.txt`.** Image models
+**The rule: a model only ever gets the customer's own pictures and `prompt.txt`.** Image models
 merge every picture they are given into the result (an example sticker's skyline ended up behind
 a customer's Christmas tree), so the example images here are never sent to a model, by either
-service. They document the style and switch the vibe on. Describe the style in `prompt.txt`
-instead, and keep it under about 1,800 characters: ImagineArt cuts the whole prompt at 2,000.
+service. A customer can upload up to 4 pictures of their own; those are combined on purpose. They document the style and switch the vibe on. Describe the style in `prompt.txt`
+instead, and keep it under about 1,650 characters: ImagineArt cuts the whole prompt (with the header for
+several pictures) at 2,000.
 
 `dq/gemini-skill.md` is the Gemini app skill the original DQ stickers were made with, kept for
 reference; `dq/prompt.txt` is built from it. The website draws the ink ring and the caption

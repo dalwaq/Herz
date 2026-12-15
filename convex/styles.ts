@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { action, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { product } from "./schema";
-import { VIBES, type Product } from "./catalog";
+import { MAX_PHOTOS, VIBES, type Product } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUserInAction } from "./users";
 import { STYLE_REFS } from "./styleRefs";
@@ -13,14 +13,17 @@ import { DEFAULT_IMAGINE_MODEL, restyleWithImagineArt } from "./imagineRestyle";
 // styles/<vibe>/prompt.txt. With IMAGINE_API_KEY set it uses ImagineArt (IMAGINE_IMAGE_MODEL
 // optional); otherwise Google's Gemini image model with GEMINI_API_KEY (GEMINI_IMAGE_MODEL optional).
 //
-// THE RULE, for both: the model gets the customer's own picture and no other image. Image models
+// THE RULE, for both: the model gets the customer's own pictures and no other image. Image models
 // merge whatever pictures they're given, so an example sticker's background ended up behind a
-// customer's photo. The bundled examples in styles/<vibe>/ are never sent to a model.
+// customer's photo. The bundled examples in styles/<vibe>/ are never sent to a model. A customer
+// may give several pictures of their own (up to MAX_PHOTOS): those are combined on purpose.
 // Convex provides process.env at runtime; the browser build also reads this file for types.
 declare const process: { env: Record<string, string | undefined> };
 
 const DEFAULT_MODEL = "gemini-nano-banana-2.1";
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
+/** All of one request's pictures together, well under Convex's 16 MiB argument limit. */
+const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 120_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Restyles one visitor may run per day. */
@@ -64,16 +67,22 @@ export const claim = internalMutation({
   },
 });
 
-/** Redraws a cropped photo in the vibe's style and returns the new image's bytes. */
+/**
+ * Redraws a cropped photo in the vibe's style and returns the new image's bytes. `extras` are more
+ * of the customer's own pictures, combined with the photo into one piece.
+ */
 export const restyle = action({
-  args: { guestId, vibe: v.number(), product, photo: v.bytes() },
+  args: { guestId, vibe: v.number(), product, photo: v.bytes(), extras: v.optional(v.array(v.bytes())) },
   handler: async (ctx, args): Promise<ArrayBuffer> => {
     assertGuest(args.guestId);
     await requireUserInAction(ctx);
     const vibe = VIBES[args.vibe]?.name.toLowerCase() ?? "";
     const style = STYLE_REFS[vibe];
     if (!style || style.images.length === 0) throw new ConvexError("This vibe doesn't restyle photos yet.");
-    if (args.photo.byteLength === 0 || args.photo.byteLength > MAX_PHOTO_BYTES) {
+    const photos = [args.photo, ...(args.extras ?? [])];
+    if (photos.length > MAX_PHOTOS) throw new ConvexError(`Please use at most ${MAX_PHOTOS} pictures.`);
+    const total = photos.reduce((n, p) => n + p.byteLength, 0);
+    if (photos.some((p) => p.byteLength === 0 || p.byteLength > MAX_PHOTO_BYTES) || total > MAX_TOTAL_BYTES) {
       throw new ConvexError("Please choose a smaller photo.");
     }
     const imagineKey = process.env.IMAGINE_API_KEY;
@@ -86,7 +95,7 @@ export const restyle = action({
         key: imagineKey,
         model: process.env.IMAGINE_IMAGE_MODEL || DEFAULT_IMAGINE_MODEL,
         prompt: style.prompt,
-        photo: args.photo,
+        photos,
         aspectRatio: ASPECT[args.product],
       });
     }
@@ -99,9 +108,15 @@ export const restyle = action({
           role: "user",
           parts: [
             { text: style.prompt },
-            // Only the customer's picture: see THE RULE above.
-            { text: "The customer's photo or sketch. Redraw only this image, in the style above:" },
-            { inlineData: { mimeType: "image/jpeg", data: toBase64(new Uint8Array(args.photo)) } },
+            // Only the customer's pictures: see THE RULE above.
+            {
+              text:
+                photos.length === 1
+                  ? "The customer's photo or sketch. Redraw only this image, in the style above:"
+                  : `The customer's ${photos.length} photos or sketches. Combine them into one artwork in the style above, ` +
+                    "keeping the subjects of each together in a single scene, and add nothing that is not in them:",
+            },
+            ...photos.map((p) => ({ inlineData: { mimeType: "image/jpeg", data: toBase64(new Uint8Array(p)) } })),
           ],
         },
       ],

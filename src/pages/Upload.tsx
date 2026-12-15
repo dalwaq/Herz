@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useConvexAuth } from "convex/react";
 import { useCallback, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { MAX_INFO, OFFERED, isFree, unlockCost, type Product } from "../../convex/catalog";
+import { MAX_INFO, MAX_PHOTOS, OFFERED, isFree, unlockCost, type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { isAcceptedPhoto, useDraft } from "../lib/draft";
 import { StickerArt } from "../components/StickerArt";
@@ -82,26 +82,33 @@ export function Upload() {
   const picked: Product = canAfford(wanted) ? wanted : "sticker";
   // Where the pop-up's sign-up or log-in brings them back to.
   const back = `/upload?make=${picked}`;
-  const { draft, setFile, note, setNote } = useDraft();
+  const { photos, draft, addFiles, removePhoto, note, setNote } = useDraft();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  function pick(f: File | undefined) {
-    if (!f) return;
+  const full = photos.length >= MAX_PHOTOS;
+  // Up to MAX_PHOTOS of their own pictures: the AI combines them into one piece.
+  function pick(files: File[]) {
+    if (files.length === 0) return;
     if (signedOut) return setAsking(true);
-    if (!isAcceptedPhoto(f)) {
-      setError(t.badFile);
-      return;
-    }
-    setError(null);
-    setFile(f);
+    const good = files.filter(isAcceptedPhoto);
+    const added = addFiles(good);
+    setError(good.length < files.length ? t.badFile : added < good.length ? t.tooManyPhotos(MAX_PHOTOS) : null);
   }
 
   function onDrop(e: DragEvent) {
     e.preventDefault();
     setOver(false);
-    pick(e.dataTransfer.files[0]);
+    pick(Array.from(e.dataTransfer.files));
   }
+  const drag = {
+    onDragOver: (e: DragEvent) => {
+      e.preventDefault();
+      setOver(true);
+    },
+    onDragLeave: () => setOver(false),
+    onDrop,
+  };
 
   // Signed out, the upload box opens the sign-up pop-up instead of the file picker.
   function onBoxClick(e: MouseEvent) {
@@ -161,42 +168,74 @@ export function Upload() {
       <input
         ref={input}
         type="file"
+        multiple
         accept="image/jpeg,image/png,image/heic,image/heif,image/webp,.heic,.heif"
         className="sr-only"
         id="photo"
-        onChange={(e) => pick(e.target.files?.[0])}
-      />
-      <motion.label
-        htmlFor="photo"
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
+        onChange={(e) => {
+          pick(Array.from(e.target.files ?? []));
+          e.target.value = ""; // so the same picture can be picked again after removing it
         }}
-        onClick={onBoxClick}
-        onDragLeave={() => setOver(false)}
-        onDrop={onDrop}
-        animate={{ scale: over ? 1.015 : 1, borderColor: over ? "#6b1d3a" : "#777e6f" }}
-        className="flex min-h-[280px] cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed bg-moss p-6 text-center"
-      >
-        <AnimatePresence mode="wait">
-          {draft ? (
-            <motion.img
-              key={draft.previewUrl}
-              src={draft.previewUrl}
-              alt=""
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="max-h-[320px] max-w-full rounded-2xl object-contain"
-            />
-          ) : (
-            <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-2">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#555b4e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
-              <span className="text-lg font-medium">{t.dropHere}</span>
-              <span className="text-sm text-[#555b4e]">{t.fileTypes}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.label>
+      />
+      {photos.length === 0 ? (
+        <motion.label
+          htmlFor="photo"
+          {...drag}
+          onClick={onBoxClick}
+          animate={{ scale: over ? 1.015 : 1, borderColor: over ? "#6b1d3a" : "#777e6f" }}
+          className="flex min-h-[280px] cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed bg-moss p-6 text-center"
+        >
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-2">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#555b4e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+            <span className="text-lg font-medium">{t.dropHere}</span>
+            <span className="text-sm text-[#555b4e]">{t.fileTypes}</span>
+          </motion.div>
+        </motion.label>
+      ) : (
+        <motion.div
+          {...drag}
+          animate={{ scale: over ? 1.01 : 1, borderColor: over ? "#6b1d3a" : "#777e6f" }}
+          className="flex flex-col gap-3 rounded-3xl border-2 border-dashed bg-moss p-4 sm:p-5"
+        >
+          <ul className={`m-0 grid list-none gap-3 p-0 ${photos.length === 1 ? "grid-cols-[2fr_1fr]" : "grid-cols-2 sm:grid-cols-4"}`}>
+            <AnimatePresence initial={false}>
+              {photos.map((p, i) => (
+                <motion.li
+                  key={p.previewUrl}
+                  layout
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  className={`relative flex items-center justify-center overflow-hidden rounded-2xl bg-white ${photos.length === 1 ? "h-[260px]" : "aspect-square"}`}
+                >
+                  <img src={p.previewUrl} alt={t.pictureN(i + 1)} className="max-h-full max-w-full object-contain" />
+                  <button
+                    type="button"
+                    onClick={() => removePhoto(i)}
+                    aria-label={t.removePicture(i + 1)}
+                    className="absolute end-2 top-2 flex size-9 items-center justify-center rounded-full bg-white/90 shadow-[0_1px_4px_rgba(21,21,42,0.2)]"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                  </button>
+                </motion.li>
+              ))}
+              {!full && (
+                <motion.li key="add" layout className={photos.length === 1 ? "h-[260px]" : "aspect-square"}>
+                  <label
+                    htmlFor="photo"
+                    className="flex h-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#9aa08f] px-2 text-center text-[15px] font-medium"
+                  >
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    {t.addPicture}
+                    <span className="text-[13px] font-normal text-[#555b4e]">{t.picturesLeft(MAX_PHOTOS - photos.length)}</span>
+                  </label>
+                </motion.li>
+              )}
+            </AnimatePresence>
+          </ul>
+          <p className="m-0 text-[15px] text-[#3f4438]">{photos.length > 1 ? t.combineNote(photos.length) : t.combineHint(MAX_PHOTOS)}</p>
+        </motion.div>
+      )}
       {/* Every piece starts from the person's own photo or sketch; this only adds the story behind it. */}
       <div className="flex flex-col gap-2 rounded-3xl bg-white p-5 shadow-[0_6px_24px_rgba(21,21,42,0.08)]">
         <label htmlFor="situation" className="m-0 text-xl font-semibold">{t.situationTitle}</label>
@@ -217,9 +256,11 @@ export function Upload() {
           <Button onClick={() => navigate(`/create?make=${encodeURIComponent(picked)}`)}>
             {t.continue} <Arrow />
           </Button>
-          <Button variant="secondary" onClick={() => input.current?.click()}>
-            {t.choose}
-          </Button>
+          {!full && (
+            <Button variant="secondary" onClick={() => input.current?.click()}>
+              {t.addPicture}
+            </Button>
+          )}
         </motion.div>
       )}
       <AnimatePresence>{asking && signedOut && <SignUpPrompt next={back} onClose={closeAsk} />}</AnimatePresence>

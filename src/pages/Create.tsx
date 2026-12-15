@@ -9,7 +9,7 @@ import { productKind, useLang } from "../i18n";
 import { useDraft } from "../lib/draft";
 import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
-import { cropPhoto } from "../lib/cropPhoto";
+import { cropPhoto, shrinkPhoto } from "../lib/cropPhoto";
 import { finishSticker } from "../lib/finishSticker";
 import { PICKABLE_VIBES, isStyled, vibeIcon } from "../lib/styles";
 import { LollipopCost, useLollipops } from "../components/Lollipops";
@@ -23,7 +23,7 @@ export function Create() {
   const { t } = useLang();
   const navigate = useNavigate();
   const toast = useToast();
-  const { draft, note } = useDraft();
+  const { photos, draft, note } = useDraft();
   const { balance, unlocked, open } = useLollipops();
   const unlock = useMutation(api.wallet.unlock);
   const generateUploadUrl = useMutation(api.stickers.generateUploadUrl);
@@ -70,7 +70,9 @@ export function Create() {
       // Every upload is cropped to its template's exact shape and size before it leaves the device.
       // If this browser can't read the photo, nothing is uploaded rather than an uncropped original.
       let photo = await cropPhoto(draft.file, product);
-      if (!photo) {
+      // More pictures to combine with it are only shrunk (kept whole), then the AI merges them in.
+      const extras = await Promise.all(photos.slice(1).map((p) => shrinkPhoto(p.file)));
+      if (!photo || extras.some((e) => !e)) {
         toast(t.cantCrop);
         setBusy(false);
         return;
@@ -80,7 +82,13 @@ export function Create() {
       let captioned = false;
       if (isStyled(vibe)) {
         setStyling(true);
-        const styled = await restyle({ guestId, vibe, product, photo: await photo.arrayBuffer() });
+        const styled = await restyle({
+          guestId,
+          vibe,
+          product,
+          photo: await photo.arrayBuffer(),
+          ...(extras.length > 0 ? { extras: await Promise.all(extras.map((e) => e!.arrayBuffer())) } : {}),
+        });
         photo = await cropPhoto(new Blob([styled]), product);
         if (photo && product === "sticker") {
           photo = await finishSticker(photo, text);
@@ -151,6 +159,15 @@ export function Create() {
               )}
             </AnimatePresence>
           </div>
+          {photos.length > 1 && (
+            // The preview shows the main picture; the others are combined into it when it's made.
+            <div className="flex items-center gap-2">
+              {photos.map((p, i) => (
+                <img key={p.previewUrl} src={p.previewUrl} alt={t.pictureN(i + 1)} className="size-12 rounded-lg bg-moss object-cover" />
+              ))}
+              <span className="text-sm text-slate">{t.combineNote(photos.length)}</span>
+            </div>
+          )}
           {isStyled(vibe) && <p className="m-0 text-sm text-slate">{t.styledNote}</p>}
           <div className="flex items-center justify-between gap-3">
             <div className="text-lg">{isStory ? t.sizes[product] : <>{t.occasions[occasion]} · <span className="text-slate">{t.sizes[product]}</span></>}</div>

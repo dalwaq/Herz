@@ -5,9 +5,10 @@ import type { Id } from "./_generated/dataModel";
 // The model takes image links rather than bytes, so the photo is kept in Convex file storage just
 // long enough to be read by URL, then deleted.
 //
-// Only the customer's own picture is sent. The edit model has no "style only" input: every image
-// it gets is treated as content and blended into the result (the DQ examples' succulent kept
-// turning up in people's stickers). So the style is described in words (styles/<vibe>/prompt.txt).
+// Only the customer's own pictures are sent: one, or several (up to MAX_PHOTOS) for the model to
+// combine into one piece. The edit model has no "style only" input: every image it gets is treated
+// as content and blended into the result (the DQ examples' succulent kept turning up in people's
+// stickers). So the style is described in words (styles/<vibe>/prompt.txt).
 
 const API = "https://api.imagine.art/v1";
 export const DEFAULT_IMAGINE_MODEL = "imagineart-2.0-edit";
@@ -19,6 +20,14 @@ const PROMPT_HEADER =
   "Redraw this image (a photo or a sketch) as new artwork. Keep exactly its own subject and " +
   "composition; change only how it is drawn, as described below. Add no objects, plants or " +
   "people that are not in this image.\n\n";
+
+/** For several pictures: the customer's own, to be combined into one scene. */
+export const combineHeader = (n: number) =>
+  `Combine these ${n} images (photos or sketches) into one new artwork: keep the subjects of each ` +
+  "and arrange them together in a single scene, drawn as described below. Add no objects, plants " +
+  "or people that are not in these images.\n\n";
+
+export const promptHeader = (photos: number) => (photos > 1 ? combineHeader(photos) : PROMPT_HEADER);
 
 const COULDNT = "We couldn't style this photo. Please try again.";
 const REJECTED = "We couldn't style this photo. Please try a different one.";
@@ -39,11 +48,11 @@ const defaultIo: Io = {
 
 export async function restyleWithImagineArt(
   storage: Storage,
-  req: { key: string; model: string; prompt: string; photo: ArrayBuffer; aspectRatio: string },
+  req: { key: string; model: string; prompt: string; photos: ArrayBuffer[]; aspectRatio: string },
   io: Io = defaultIo,
 ): Promise<ArrayBuffer> {
   const auth = { Authorization: `Bearer ${req.key}` };
-  let prompt = PROMPT_HEADER + req.prompt;
+  let prompt = promptHeader(req.photos.length) + req.prompt;
   if (prompt.length > MAX_PROMPT) {
     console.warn(`ImagineArt prompt is ${prompt.length} characters; trimmed to ${MAX_PROMPT}. Shorten prompt.txt.`);
     prompt = prompt.slice(0, MAX_PROMPT);
@@ -51,18 +60,22 @@ export async function restyleWithImagineArt(
 
   const stored: Id<"_storage">[] = [];
   try {
-    // THE RULE: the model gets the customer's own picture and nothing else. Any other image (an
+    // THE RULE: the model gets the customer's own pictures and nothing else. Any other image (an
     // example sticker, another customer's sticker) gets merged into the result: a Christmas tree
-    // came back pasted onto an example sticker's skyline. Never add images to `image_urls`.
-    const photoId = await storage.store(new Blob([req.photo], { type: "image/jpeg" }));
-    stored.push(photoId);
-    const photoUrl = await storage.getUrl(photoId);
-    if (!photoUrl) throw new Error("the stored photo has no URL");
+    // came back pasted onto an example sticker's skyline. Only req.photos go in `image_urls`.
+    const photoUrls: string[] = [];
+    for (const photo of req.photos) {
+      const photoId = await storage.store(new Blob([photo], { type: "image/jpeg" }));
+      stored.push(photoId);
+      const photoUrl = await storage.getUrl(photoId);
+      if (!photoUrl) throw new Error("the stored photo has no URL");
+      photoUrls.push(photoUrl);
+    }
 
     const submit = await io.fetch(`${API}/image/generate`, {
       method: "POST",
       headers: { ...auth, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: req.model, input: { prompt, image_urls: [photoUrl], aspect_ratio: req.aspectRatio } }),
+      body: JSON.stringify({ model: req.model, input: { prompt, image_urls: photoUrls, aspect_ratio: req.aspectRatio } }),
     });
     if (!submit.ok) throw await apiError(submit, "submit");
     const submitted = (await submit.json()) as { id?: string; data?: { id?: string } };

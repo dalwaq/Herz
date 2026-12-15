@@ -1,10 +1,22 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { MAX_PHOTOS } from "../../convex/catalog";
 
-// The photo picked on the upload page, kept in memory until "Generate" uploads it.
-// Everything made here starts from the person's own photo or sketch.
-type Draft = { file: File; previewUrl: string } | null;
-// `note` is what the person told us about the situation on the upload page; Create starts its text from it.
-type Ctx = { draft: Draft; setFile: (f: File | null) => void; note: string; setNote: (note: string) => void };
+// The pictures picked on the upload page, kept in memory until "Generate" uploads them.
+// Everything made here starts from the person's own photos or sketches: the first is the main
+// picture, and any others (up to MAX_PHOTOS in all) are combined into it by the AI.
+export type Photo = { file: File; previewUrl: string };
+type Ctx = {
+  photos: readonly Photo[];
+  /** The main (first) picture, or null when none is picked. */
+  draft: Photo | null;
+  /** Adds pictures after the ones already picked; returns how many fitted (MAX_PHOTOS in all). */
+  addFiles: (files: File[]) => number;
+  removePhoto: (index: number) => void;
+  clear: () => void;
+  // What the person told us about the situation on the upload page; Create starts its text from it.
+  note: string;
+  setNote: (note: string) => void;
+};
 
 const DraftContext = createContext<Ctx | null>(null);
 
@@ -17,15 +29,33 @@ export function isAcceptedPhoto(f: File): boolean {
 }
 
 export function DraftProvider({ children }: { children: ReactNode }) {
-  const [draft, setDraft] = useState<Draft>(null);
+  const [photos, setPhotos] = useState<readonly Photo[]>([]);
   const [note, setNote] = useState("");
-  const setFile = useCallback((f: File | null) => {
-    setDraft(f ? { file: f, previewUrl: URL.createObjectURL(f) } : null);
+  const count = useRef(0);
+  count.current = photos.length;
+
+  const addFiles = useCallback((files: File[]) => {
+    const fitted = files.slice(0, Math.max(0, MAX_PHOTOS - count.current));
+    if (fitted.length > 0) {
+      setPhotos((cur) => [...cur, ...fitted.map((file) => ({ file, previewUrl: URL.createObjectURL(file) }))].slice(0, MAX_PHOTOS));
+    }
+    return fitted.length;
   }, []);
-  useEffect(() => () => {
-    if (draft) URL.revokeObjectURL(draft.previewUrl);
-  }, [draft]);
-  const value = useMemo(() => ({ draft, setFile, note, setNote }), [draft, setFile, note]);
+  const removePhoto = useCallback((index: number) => setPhotos((cur) => cur.filter((_, i) => i !== index)), []);
+  const clear = useCallback(() => setPhotos([]), []);
+
+  // Frees the previews of pictures that were removed (and all of them when the page closes).
+  const shown = useRef<readonly Photo[]>([]);
+  useEffect(() => {
+    for (const p of shown.current) if (!photos.includes(p)) URL.revokeObjectURL(p.previewUrl);
+    shown.current = photos;
+  }, [photos]);
+  useEffect(() => () => shown.current.forEach((p) => URL.revokeObjectURL(p.previewUrl)), []);
+
+  const value = useMemo(
+    () => ({ photos, draft: photos[0] ?? null, addFiles, removePhoto, clear, note, setNote }),
+    [photos, addFiles, removePhoto, clear, note],
+  );
   return <DraftContext.Provider value={value}>{children}</DraftContext.Provider>;
 }
 

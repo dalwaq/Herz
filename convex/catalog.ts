@@ -67,6 +67,8 @@ export const VIBES = [
 
 export const MAX_QUANTITY = 99;
 export const MAX_TEXT = 80;
+/** Pictures one piece can start from: the first is the main one, the rest are combined into it by the AI. */
+export const MAX_PHOTOS = 4;
 export const MAX_INFO = 500;
 
 /** The Story postcard (21 × 12.5 cm, punched on the right): its two layouts and text limits. */

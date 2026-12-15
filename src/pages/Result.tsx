@@ -21,13 +21,13 @@ export function Result() {
   const save = useMutation(api.stickers.save);
   const sendToFeed = useMutation(api.stickers.sendToFeed);
   const [busy, setBusy] = useState(false);
-  const { setFile } = useDraft();
+  const { clear } = useDraft();
   const fresh = (useLocation().state as { fresh?: boolean } | null)?.fresh === true;
 
   // The photo is uploaded now; clear the draft so the next upload starts empty.
   useEffect(() => {
-    if (fresh) setFile(null);
-  }, [fresh, setFile]);
+    if (fresh) clear();
+  }, [fresh, clear]);
 
   if (sticker === undefined) return <p className="p-10 text-center text-slate">{t.loading}</p>;
   if (sticker === null) {
