@@ -100,15 +100,8 @@ export const create = mutation({
   handler: async (ctx, args): Promise<Id<"stickers">> => {
     assertGuest(args.guestId);
     const userId = await requireUser(ctx);
-    const meta = await ctx.db.system.get(args.photo);
-    if (!meta) throw new ConvexError("Photo not found. Please upload it again.");
-    if (!meta.contentType?.startsWith("image/") || meta.size > MAX_PHOTO_BYTES) {
-      await ctx.storage.delete(args.photo);
-      throw new ConvexError("Please upload a JPG, PNG or HEIC photo under 10 MB.");
-    }
-    if (!Number.isInteger(args.vibe) || args.vibe < 0 || args.vibe >= VIBES.length) {
-      throw new ConvexError("Unknown vibe.");
-    }
+    const meta = await checkedPhoto(ctx, args.photo);
+    checkVibe(args.vibe);
     if (!isOffered(args.product)) throw new ConvexError("This template isn't available yet.");
     if (!isFree(args.product)) {
       const wallet = await ctx.db
@@ -143,6 +136,51 @@ export const create = mutation({
     });
   },
 });
+
+/**
+ * "Upload from your phone" on the live feed: a finished sticker someone already has, kept as it
+ * is (no AI redraw). It goes into their library and straight to the moderators for review.
+ */
+export const uploadToFeed = mutation({
+  args: { guestId, photo: v.id("_storage"), vibe: v.number() },
+  handler: async (ctx, args): Promise<Id<"stickers">> => {
+    assertGuest(args.guestId);
+    const userId = await requireUser(ctx);
+    const meta = await checkedPhoto(ctx, args.photo);
+    checkVibe(args.vibe);
+    return await ctx.db.insert("stickers", {
+      guestId: args.guestId,
+      userId,
+      photo: args.photo,
+      product: "sticker",
+      occasion: "justBecause",
+      vibe: args.vibe,
+      text: "",
+      info: "",
+      saved: true,
+      shared: false,
+      photoHash: meta.sha256,
+      // Already a finished sticker: the site draws no ring or caption over it.
+      captioned: true,
+      status: "pending",
+    });
+  },
+});
+
+/** An uploaded picture's file record, or an error (deleting the file) when it isn't a usable image. */
+async function checkedPhoto(ctx: MutationCtx, photo: Id<"_storage">) {
+  const meta = await ctx.db.system.get(photo);
+  if (!meta) throw new ConvexError("Photo not found. Please upload it again.");
+  if (!meta.contentType?.startsWith("image/") || meta.size > MAX_PHOTO_BYTES) {
+    await ctx.storage.delete(photo);
+    throw new ConvexError("Please upload a JPG, PNG or HEIC photo under 10 MB.");
+  }
+  return meta;
+}
+
+function checkVibe(vibe: number) {
+  if (!Number.isInteger(vibe) || vibe < 0 || vibe >= VIBES.length) throw new ConvexError("Unknown vibe.");
+}
 
 /** One sticker. Approved (live) stickers are public; the rest only for their maker. */
 export const get = query({

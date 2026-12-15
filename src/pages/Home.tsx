@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useQuery } from "convex/react";
-import { useEffect, useMemo, useState } from "react";
+import { useConvexAuth, useQuery } from "convex/react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Product } from "../../convex/catalog";
@@ -9,7 +9,9 @@ import { guestId } from "../lib/guest";
 import { StickerArt } from "../components/StickerArt";
 import { ARTISTS } from "../lib/artists";
 import { SOUNDTRACK } from "../lib/links";
-import { Arrow, ButtonLink } from "../components/ui";
+import { ShareToFeed } from "../components/ShareToFeed";
+import { SignUpPrompt } from "../components/SignUpPrompt";
+import { Arrow, Button, ButtonLink } from "../components/ui";
 
 /**
  * The founders' stickers, shown after (and until there are) the ones people share.
@@ -91,6 +93,10 @@ export function Home() {
   const { t, lang } = useLang();
   const feed = useQuery(api.stickers.feed);
   const mine = useQuery(api.stickers.mine, { guestId });
+  const { isAuthenticated } = useConvexAuth();
+  // "Upload your sticker" shares one to the feed (from the library or the phone); Create makes new ones.
+  const [sharing, setSharing] = useState(false);
+  const closeShare = useCallback(() => setSharing(false), []);
 
   const reelItems: FeedItem[] = useMemo(() => {
     const live = (feed ?? [])
@@ -119,9 +125,9 @@ export function Home() {
           >
             {t.intro}
           </motion.p>
-          <ButtonLink to="/upload">
+          <Button onClick={() => setSharing(true)}>
             {t.upload} <Arrow />
-          </ButtonLink>
+          </Button>
         </div>
       </div>
 
@@ -159,6 +165,14 @@ export function Home() {
           </div>
         </Section>
       )}
+      <AnimatePresence>
+        {sharing &&
+          (isAuthenticated ? (
+            <ShareToFeed key="share" onClose={closeShare} />
+          ) : (
+            <SignUpPrompt key="signup" next="/feed" title={t.shareSignUp} onClose={closeShare} />
+          ))}
+      </AnimatePresence>
     </>
   );
 }
