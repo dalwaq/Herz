@@ -1,35 +1,31 @@
 import { TEMPLATE_PX } from "./cropPhoto";
-import { PAPER } from "./stickerLayout";
 
-// Wrapping paper: the person's drawing repeated across an A2 sheet as round motifs on cream
-// paper, every other row shifted by half a step (a brick repeat), running off the edges like
-// printed gift wrap. The same layout drives the preview (WrapSheet) and the printed file (makeWrap).
+// Wrapping paper: the person's square drawing repeated edge to edge over an A2 sheet, with no
+// paper showing between copies, like the house designs in public/img/wrapping/. Neighbouring
+// copies are mirrored (a "mirror repeat"), so every edge meets its own reflection and the seams
+// disappear. The same layout drives the preview (WrapSheet) and the printed file (makeWrap).
 
-/** Motifs across one row. */
+/** Copies across the sheet. */
 const ACROSS = 3;
-/** Motif diameter as a share of the horizontal step; the rest is paper between them. */
-const FILL = 0.8;
 
-export type Tile = { x: number; y: number; d: number };
+/** One copy: its top-left corner, side, and whether it is flipped left-right / upside down. */
+export type Tile = { x: number; y: number; size: number; flipX: boolean; flipY: boolean };
 
-/** Where each motif sits on a sheet `w` wide and `h` tall (centres and diameter, in the same units). */
+/** Where each copy sits on a sheet `w` wide and `h` tall (in the same units). */
 export function wrapTiles(w: number, h: number): Tile[] {
-  const step = w / ACROSS;
-  const rowStep = step * 0.87;
-  const d = step * FILL;
+  const size = w / ACROSS;
   const tiles: Tile[] = [];
-  for (let row = 0, y = rowStep / 2; y - d / 2 < h; row++, y += rowStep) {
-    const shift = row % 2 === 0 ? step / 2 : 0;
-    for (let x = shift - step; x - d / 2 < w; x += step) {
-      if (x + d / 2 > 0) tiles.push({ x, y, d });
+  for (let row = 0; row * size < h; row++) {
+    for (let col = 0; col < ACROSS; col++) {
+      tiles.push({ x: col * size, y: row * size, size, flipX: col % 2 === 1, flipY: row % 2 === 1 });
     }
   }
   return tiles;
 }
 
 /**
- * The printable sheet: the square motif (the person's styled drawing) cropped to a circle and
- * repeated over the whole A2 page, as a JPEG. Null when the browser can't read the motif.
+ * The printable sheet: the square motif (the person's styled drawing) mirror-repeated over the
+ * whole A2 page, as a JPEG. Null when the browser can't read the motif.
  */
 export async function makeWrap(motif: Blob): Promise<Blob | null> {
   const url = URL.createObjectURL(motif);
@@ -45,17 +41,16 @@ export async function makeWrap(motif: Blob): Promise<Blob | null> {
     canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    ctx.fillStyle = PAPER;
-    ctx.fillRect(0, 0, w, h);
     ctx.imageSmoothingQuality = "high";
     const sx = (img.naturalWidth - side) / 2;
     const sy = (img.naturalHeight - side) / 2;
     for (const t of wrapTiles(w, h)) {
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(t.x, t.y, t.d / 2, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(img, sx, sy, side, side, t.x - t.d / 2, t.y - t.d / 2, t.d, t.d);
+      // Flip around the tile's own centre.
+      ctx.translate(t.x + t.size / 2, t.y + t.size / 2);
+      ctx.scale(t.flipX ? -1 : 1, t.flipY ? -1 : 1);
+      // A hair of overlap so no hairline gap shows between copies.
+      ctx.drawImage(img, sx, sy, side, side, -t.size / 2 - 0.5, -t.size / 2 - 0.5, t.size + 1, t.size + 1);
       ctx.restore();
     }
     return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));

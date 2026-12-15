@@ -163,8 +163,8 @@ function DrawnSticker({ text, src, alt, size, captioned }: { text?: string; src?
 }
 
 /**
- * An A2 wrapping paper sheet. A finished one is the printed pattern itself; before that (`src` is
- * the person's picture) the preview repeats it in the same layout the printed file will use.
+ * An A2 wrapping paper sheet. A finished one (or a house design) is shown as it is; before that
+ * (`src` is the person's picture) the preview mirror-repeats it the way the printed file will.
  */
 export function WrapSheet({ src, alt, finished = false, width }: { src?: string | null; alt: string; finished?: boolean; width: number | string }) {
   const { w, h } = TEMPLATE_PX["wrap-a2"];
@@ -185,8 +185,14 @@ export function WrapSheet({ src, alt, finished = false, width }: { src?: string 
             key={i}
             src={src}
             alt=""
-            className="absolute aspect-square rounded-full object-cover"
-            style={{ left: `${((t.x - t.d / 2) / w) * 100}%`, top: `${((t.y - t.d / 2) / h) * 100}%`, width: `${(t.d / w) * 100}%` }}
+            className="absolute aspect-square object-cover"
+            style={{
+              left: `${(t.x / w) * 100}%`,
+              top: `${(t.y / h) * 100}%`,
+              // A hair wider so no hairline gap shows between copies.
+              width: `calc(${(t.size / w) * 100}% + 1px)`,
+              transform: `scale(${t.flipX ? -1 : 1}, ${t.flipY ? -1 : 1})`,
+            }}
           />
         ))
       ) : null}

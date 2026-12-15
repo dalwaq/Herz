@@ -63,9 +63,14 @@ const MAKE = [
     key: "wrap",
     product: "wrap-a2",
     art: (
-      // An example sticker repeated the way the person's drawing will be.
-      <div className="aspect-[2480/3508] h-full">
-        <WrapSheet src="/img/feed/mother-of-pearl-bird.webp" alt="" width="100%" />
+      // Two of the house designs (public/img/wrapping/), one sheet fanned out behind the other.
+      <div className="relative aspect-[2480/3508] h-full">
+        <div className="absolute inset-0 translate-x-[18%] rotate-[8deg]">
+          <WrapSheet src="/img/wrapping/treble-clefs.webp" alt="" finished width="100%" />
+        </div>
+        <div className="absolute inset-0 -translate-x-[14%] -rotate-[4deg]">
+          <WrapSheet src="/img/wrapping/paint-splatter.webp" alt="" finished width="100%" />
+        </div>
       </div>
     ),
   },

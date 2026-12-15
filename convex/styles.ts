@@ -31,6 +31,14 @@ const PER_GUEST_DAILY = 10;
 /** Restyles the whole site may run per day unless STYLE_DAILY_LIMIT says otherwise. */
 const SITE_DAILY = 300;
 
+/**
+ * Added for wrapping paper, whose drawing is mirror-repeated edge to edge across the sheet (see
+ * src/lib/wrapPattern.ts). Kept short: ImagineArt cuts the whole prompt at 2,000 characters.
+ */
+const WRAP_NOTE =
+  "\n\nThis becomes wrapping paper, repeated edge to edge: fill the whole square right to the " +
+  "edges with the subject and colour, leaving little plain paper.";
+
 /** Closest aspect ratio the model offers; the browser then crops the result to the exact template. */
 const ASPECT: Record<Product, string> = {
   sticker: "1:1",
@@ -87,6 +95,7 @@ export const restyle = action({
     if (photos.some((p) => p.byteLength === 0 || p.byteLength > MAX_PHOTO_BYTES) || total > MAX_TOTAL_BYTES) {
       throw new ConvexError("Please choose a smaller photo.");
     }
+    const prompt = style.prompt + (args.product === "wrap-a2" ? WRAP_NOTE : "");
     const imagineKey = process.env.IMAGINE_API_KEY;
     const key = process.env.GEMINI_API_KEY;
     if (!imagineKey && !key) throw new ConvexError("Styling isn't set up yet. Please try again later.");
@@ -96,7 +105,7 @@ export const restyle = action({
       return await restyleWithImagineArt(ctx.storage, {
         key: imagineKey,
         model: process.env.IMAGINE_IMAGE_MODEL || DEFAULT_IMAGINE_MODEL,
-        prompt: style.prompt,
+        prompt,
         photos,
         aspectRatio: ASPECT[args.product],
       });
@@ -109,7 +118,7 @@ export const restyle = action({
         {
           role: "user",
           parts: [
-            { text: style.prompt },
+            { text: prompt },
             // Only the customer's pictures: see THE RULE above.
             {
               text:
