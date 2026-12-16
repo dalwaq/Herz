@@ -5,7 +5,7 @@ import { isStyled } from "../lib/styles";
 import { TEMPLATE_PX } from "../lib/cropPhoto";
 import { wrapTiles } from "../lib/wrapPattern";
 import { StoryCard } from "./StoryCard";
-import { CAPTION_FONT, HALO, HALO_WIDTH, INK, LETTER_SPACING, MAX_FONT, MIN_FONT, PAPER, RING_RADIUS, TEXT_RADIUS, TEXT_SPAN, isRtl } from "../lib/stickerLayout";
+import { ART_FEATHER, CAPTION_FONT, HALO, HALO_WIDTH, INK, LETTER_SPACING, MAX_FONT, MIN_FONT, PAPER, RING_RADIUS, TEXT_RADIUS, TEXT_SPAN, artBox, isRtl } from "../lib/stickerLayout";
 
 /** Cuts an element to a heart, the shape of the 7erz enamel pins. */
 const HEART_PATH = "M50 90C20 70 2 52 2 30 2 14 14 3 28 3c9 0 17 5 22 13C55 8 63 3 72 3c14 0 26 11 26 27 0 22-18 40-48 60z";
@@ -110,9 +110,9 @@ export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = 
   );
 }
 
-// Drawn (AI-styled) round stickers: the artwork fills the whole circle. Finished stickers already
-// have the ink ring and caption drawn into the image (see lib/finishSticker); before that, the
-// preview draws them on top in the same place.
+// Drawn (AI-styled) round stickers: the artwork fills the circle, or with a caption is shrunk to end
+// above it. Finished stickers already have the ink ring and caption drawn into the image (see
+// lib/finishSticker); before that, the preview lays them out the same way.
 const R = 100;
 const TEXT_R = R * TEXT_RADIUS;
 const ARC_END = { x: TEXT_R * Math.cos(Math.PI / 2 - TEXT_SPAN / 2), y: TEXT_R * Math.sin(Math.PI / 2 - TEXT_SPAN / 2) };
@@ -121,6 +121,9 @@ const TEXT_ARC = `M ${R - ARC_END.x} ${R + ARC_END.y} A ${TEXT_R} ${TEXT_R} 0 0 
 const TEXT_ROOM = TEXT_R * TEXT_SPAN;
 /** Rough width of one capital in Architects Daughter, with the letter spacing, per unit of font size. */
 const CHAR_WIDTH = 0.72;
+const FADE = `radial-gradient(circle closest-side, #000 ${100 - ART_FEATHER * 100}%, transparent 100%)`;
+/** Soft round edge on shrunk artwork, as finishSticker gives it. */
+const FEATHER_MASK = { maskImage: FADE, WebkitMaskImage: FADE } as const;
 
 function DrawnSticker({ text, src, alt, size, captioned }: { text?: string; src?: string | null; alt: string; size: number; captioned: boolean }) {
   const arcId = useId();
@@ -129,6 +132,9 @@ function DrawnSticker({ text, src, alt, size, captioned }: { text?: string; src?
   const fontSize = chars ? Math.max(R * MIN_FONT, Math.min(R * MAX_FONT, TEXT_ROOM / (chars * CHAR_WIDTH))) : 0;
   // Very long captions are squeezed to fit the arc rather than running off it.
   const squeeze = chars * CHAR_WIDTH * fontSize > TEXT_ROOM;
+  // With a caption the picture shrinks inside the circle so the letters don't cover it.
+  const box = artBox(fontSize / R, Math.min(TEXT_ROOM, chars * CHAR_WIDTH * fontSize) / TEXT_R);
+  const pct = (n: number) => `${n * 100}%`;
   return (
     <motion.figure
       layout
@@ -144,7 +150,16 @@ function DrawnSticker({ text, src, alt, size, captioned }: { text?: string; src?
       transition={{ type: "spring", stiffness: 260, damping: 28 }}
     >
       {src ? (
-        <img src={src} alt={alt} className="absolute inset-0 size-full rounded-full object-cover" />
+        box.size < 1 ? (
+          <img
+            src={src}
+            alt={alt}
+            className="absolute object-cover"
+            style={{ left: pct(box.left), top: pct(box.top), width: pct(box.size), height: pct(box.size), ...FEATHER_MASK }}
+          />
+        ) : (
+          <img src={src} alt={alt} className="absolute inset-0 size-full rounded-full object-cover" />
+        )
       ) : (
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#555b4e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="absolute top-1/2 left-1/2 -translate-1/2" aria-label={alt} role="img"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
       )}

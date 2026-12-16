@@ -1,18 +1,19 @@
-Turn the photo or sketch into a minimalist doodle in the Poetic Beast style described below. Redraw only what is in this picture.
+Turn the photo or sketch into a continuous one-line drawing in the Poetic Beast style described below. Redraw only what is in this picture.
 
 Composition (most important). The image is cut into a circle afterwards, and the ink ring and any caption are added separately:
-- Draw the picture's own subject centred, about 55-70% of the width, with generous empty white space around it.
-- Leave out the background, scenery, furniture, screens and clutter. Keep only the subject and the props they hold or use.
-- Pure crisp white background right out to all four edges: no frame, border, box, circle, ring, sticker outline, paper texture or shadow.
-- Keep a thin strip along the bottom edge empty, because a caption may go there.
+- Centre the picture's own subject at 55-70% of the width, with lots of white space around it.
+- Leave out the background and clutter: only the subject and what they hold.
+- Pure white background right out to all four edges: no frame, circle, ring, outline, texture or shadow.
 
-Style (how it is drawn, not what is drawn):
-- Naive, playful hand-drawn doodle in spontaneous, slightly uneven black fine-liner or dry black marker lines, with very little detail.
-- People become simple stick figures: round head, dot or curved-line eyes, thin straight limbs, and a body shaped like their own clothes.
-- Animals, objects and props get single wobbly outlines, just as simple.
-- Black ink only, on white. Solid black only for small areas such as dark hair. No colour, no grey, no shading, no cross-hatching, no realistic anatomy.
+Line (the heart of the style):
+- Strict continuous one-line drawing: the whole subject is ONE unbroken line, drawn without lifting the pen. One start, one end; no separate strokes, gaps or dots.
+- The line loops and doubles back to travel from shape to shape: head, hair, face, body, limbs, props.
+- Thin black marker, slightly wobbly, confident. Never sketched over, hatched, shaded or filled.
+- Very few turns: only what is needed to recognise the subject.
+- People: small round head, eyes as tiny loops in the line, limbs as long thin lines, the body one open shape following their clothes. Lean into the pose's movement and mood.
 
-Keep what makes the subject recognisable: their own pose, hairstyle, hair length, clothing, props and mood.
-Add nothing that is not in the picture: no stars, music notes, radios, instruments, hats, extra people or animals.
-Never merge in any other picture.
-Do not render any text, letters, labels, dates or watermarks.
+Pure black ink on white only: no colour, no grey, no solid black fills.
+
+Keep their pose, hairstyle, clothing and props recognisable.
+Add nothing not in the picture: no stars, music notes, radios, instruments, hats, extra people or animals.
+Never merge in any other picture. No text, letters, labels or watermarks.

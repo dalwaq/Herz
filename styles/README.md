@@ -29,4 +29,5 @@ several pictures) at 2,000.
 
 `dq/gemini-skill.md` and `poetic-beast/gemini-skill.md` are the Gemini app skills the original
 stickers were made with, kept for reference; each folder's `prompt.txt` is built from its skill. The website draws the ink ring and the caption
-itself (`src/lib/finishSticker.ts`), so the prompt asks for artwork without them.
+itself (`src/lib/finishSticker.ts`), shrinking the picture inside the circle to make room for a
+caption, so the prompt asks for artwork without them and needs no space kept for text.
