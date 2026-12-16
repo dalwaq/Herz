@@ -212,8 +212,8 @@ export function UploadTemplate() {
         <h1 className="m-0 text-[28px] font-semibold sm:text-4xl">{t.makeCards[tp.key].name}</h1>
         <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.makeCards[tp.key].desc}</p>
       </div>
-      {/* The style comes first, so they know how their photo will be drawn before picking it. */}
-      <VibePicker vibe={vibe} onChange={setVibe} />
+      {/* Stickers pick their style first, so they know how the photo will be drawn before choosing it. */}
+      {tp.key === "sticker" && <VibePicker vibe={vibe} onChange={setVibe} />}
       <div>
         <h2 className="m-0 text-xl font-semibold sm:text-2xl">{t.uploadTitle}</h2>
         <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.uploadSub}</p>

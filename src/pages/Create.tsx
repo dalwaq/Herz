@@ -13,7 +13,7 @@ import { guestId } from "../lib/guest";
 import { cropPhoto, shrinkPhoto } from "../lib/cropPhoto";
 import { finishSticker } from "../lib/finishSticker";
 import { makeWrap } from "../lib/wrapPattern";
-import { isStyled } from "../lib/styles";
+import { DEFAULT_VIBE, isStyled } from "../lib/styles";
 import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { StickerArt } from "../components/StickerArt";
 import { useToast } from "../components/Toast";
@@ -25,8 +25,7 @@ export function Create() {
   const { t } = useLang();
   const navigate = useNavigate();
   const toast = useToast();
-  // The style was picked above the upload on the template page.
-  const { photos, draft, note, vibe } = useDraft();
+  const { photos, draft, note, vibe: picked } = useDraft();
   const { balance, unlocked, open } = useLollipops();
   const unlock = useMutation(api.wallet.unlock);
   const generateUploadUrl = useMutation(api.stickers.generateUploadUrl);
@@ -35,6 +34,8 @@ export function Create() {
 
   const [params] = useSearchParams();
   const [product, setProduct] = useState<Product>(() => OFFERED.find((p) => p === params.get("make")) ?? "sticker");
+  // Only stickers offer a style picker (above their upload); everything else uses the default style.
+  const vibe = product === "sticker" ? picked : DEFAULT_VIBE;
   // A thank you card starts on the Thank you occasion.
   const [occasion, setOccasion] = useState<Occasion>(() => (params.get("make") === "ty-a6" ? "thankYou" : "justBecause"));
   const [text, setText] = useState("");

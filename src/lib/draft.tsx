@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MAX_PHOTOS } from "../../convex/catalog";
-import { PICKABLE_VIBES } from "./styles";
+import { DEFAULT_VIBE } from "./styles";
 
 // The pictures picked on the upload page, kept in memory until "Generate" uploads them.
 // Everything made here starts from the person's own photos or sketches: the first is the main
@@ -17,7 +17,7 @@ type Ctx = {
   // What the person told us about the situation on the upload page; Create starts its text from it.
   note: string;
   setNote: (note: string) => void;
-  // The style (index into VIBES) picked above the upload; Create draws the piece in it.
+  // The style (index into VIBES) picked above the sticker upload; Create draws a sticker in it.
   vibe: number;
   setVibe: (vibe: number) => void;
 };
@@ -38,7 +38,7 @@ export function isAcceptedPhoto(f: File): boolean {
 export function DraftProvider({ children }: { children: ReactNode }) {
   const [photos, setPhotos] = useState<readonly Photo[]>([]);
   const [note, setNote] = useState("");
-  const [vibe, setVibe] = useState(PICKABLE_VIBES[0] ?? 0);
+  const [vibe, setVibe] = useState(DEFAULT_VIBE);
   const count = useRef(0);
   count.current = photos.length;
 

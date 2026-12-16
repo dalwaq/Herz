@@ -8,7 +8,7 @@ import { cropPhoto } from "../lib/cropPhoto";
 import { isAcceptedPhoto } from "../lib/draft";
 import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
-import { PICKABLE_VIBES } from "../lib/styles";
+import { DEFAULT_VIBE } from "../lib/styles";
 import { Modal } from "./Modal";
 import { StickerArt } from "./StickerArt";
 import { useToast } from "./Toast";
@@ -57,7 +57,7 @@ export function ShareToFeed({ onClose }: { onClose: () => void }) {
       const res = await fetch(url, { method: "POST", headers: { "Content-Type": photo.type }, body: photo });
       if (!res.ok) throw new Error("upload failed");
       const { storageId } = (await res.json()) as { storageId: Id<"_storage"> };
-      await uploadToFeed({ guestId, photo: storageId, vibe: PICKABLE_VIBES[0] ?? 0 });
+      await uploadToFeed({ guestId, photo: storageId, vibe: DEFAULT_VIBE });
       toast(t.sentToast);
       onClose();
     } catch (err) {

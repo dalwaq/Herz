@@ -26,3 +26,6 @@ export const PICKABLE_VIBES: readonly number[] = (() => {
   const styled = VIBES.map((_, i) => i).filter(isStyled);
   return styled.length > 0 ? styled : VIBES.map((_, i) => i);
 })();
+
+/** The style used when none is picked: only stickers offer the picker, everything else is drawn in this. */
+export const DEFAULT_VIBE: number = PICKABLE_VIBES[0] ?? 0;
