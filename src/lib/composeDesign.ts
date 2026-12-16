@@ -36,9 +36,14 @@ export function drawDesign(canvas: HTMLCanvasElement, design: Design, base: HTML
     const fill = fills[slot.id];
     if (!isChanged(slot, fill)) continue;
     if (slot.patch) {
-      ctx.fillStyle = slot.patch.color;
-      shapePath(ctx, px(slot.patch.box ?? slot.box), slot.patch.shape ?? slot.shape ?? "rect");
-      ctx.fill();
+      const to = px(slot.patch.box ?? slot.box);
+      shapePath(ctx, to, slot.patch.shape ?? slot.shape ?? "rect");
+      if (slot.patch.from) {
+        ctx.drawImage(softCopy(base, slot.patch.from, to), to.x, to.y);
+      } else {
+        ctx.fillStyle = slot.patch.color;
+        ctx.fill();
+      }
     }
     const box = px(slot.box);
     if (slot.kind === "text") {
@@ -64,6 +69,43 @@ export function drawDesign(canvas: HTMLCanvasElement, design: Design, base: HTML
       ctx.restore();
     }
   }
+}
+
+/** A part of the design, resized to `to`, whose edges fade out so it blends into the paper around it. */
+function softCopy(base: HTMLImageElement, from: Box, to: { w: number; h: number }): HTMLCanvasElement {
+  const w = Math.max(1, Math.round(to.w));
+  const h = Math.max(1, Math.round(to.h));
+  const nw = base.naturalWidth;
+  const nh = base.naturalHeight;
+  const copy = document.createElement("canvas");
+  copy.width = w;
+  copy.height = h;
+  const c = copy.getContext("2d");
+  if (!c) return copy;
+  c.drawImage(base, from.x * nw, from.y * nh, from.w * nw, from.h * nh, 0, 0, w, h);
+  // Fade = horizontal ramp × vertical ramp.
+  const feather = Math.min(w, h) * 0.18;
+  const mask = document.createElement("canvas");
+  mask.width = w;
+  mask.height = h;
+  const m = mask.getContext("2d");
+  if (!m) return copy;
+  const ramp = (g: CanvasGradient, size: number) => {
+    const f = Math.min(0.5, feather / size);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(f, "#000");
+    g.addColorStop(1 - f, "#000");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    return g;
+  };
+  m.fillStyle = ramp(m.createLinearGradient(0, 0, w, 0), w);
+  m.fillRect(0, 0, w, h);
+  m.globalCompositeOperation = "destination-in";
+  m.fillStyle = ramp(m.createLinearGradient(0, 0, 0, h), h);
+  m.fillRect(0, 0, w, h);
+  c.globalCompositeOperation = "destination-in";
+  c.drawImage(mask, 0, 0);
+  return copy;
 }
 
 function shapePath(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, shape: Shape) {

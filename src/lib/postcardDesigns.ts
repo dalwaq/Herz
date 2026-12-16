@@ -10,9 +10,11 @@ type Words = { en: string; ar: string };
 
 /**
  * Painted over the design's own content before a changed spot is drawn, so the old picture or
- * words don't show through. Defaults to the spot's own box and shape.
+ * words don't show through. Defaults to the spot's own box and shape. On textured paper, `from`
+ * copies a clean part of the design itself instead of a flat colour, with soft edges; the
+ * old content must sit well inside the box, clear of the soft edges.
  */
-export type Patch = { color: string; box?: Box; shape?: Shape };
+export type Patch = { color: string; box?: Box; shape?: Shape; from?: Box };
 
 type SlotBase = { id: string; label: Words; box: Box; shape?: Shape; patch?: Patch };
 /** A picture that fills its spot, cropped to it. */
@@ -39,6 +41,7 @@ export type Slot = PhotoSlot | LogoSlot | TextSlot;
 export type Design = { id: string; name: Words; image: string; slots: Slot[] };
 
 const SANS = 'Outfit, "Noto Kufi Arabic", system-ui, sans-serif';
+const HAND = '"Architects Daughter", "Noto Kufi Arabic", system-ui, sans-serif';
 const KUFI = '"Noto Kufi Arabic", Outfit, system-ui, sans-serif';
 
 export const DESIGNS: Design[] = [
@@ -70,7 +73,7 @@ export const DESIGNS: Design[] = [
     // Khan el-Khalili under an arch, with the round plate in the middle.
     id: "artistic",
     name: { en: "Artistic", ar: "فنّي" },
-    image: "/img/postcards/designs/artistic.jpg",
+    image: "/img/postcards/designs/Khan.jpg.jpeg",
     slots: [
       { id: "picture", kind: "photo", shape: "ellipse", label: { en: "Picture in the circle", ar: "الصورة في الدائرة" }, box: { x: 0.31, y: 0.345, w: 0.384, h: 0.268 } },
       {
@@ -120,16 +123,16 @@ export const DESIGNS: Design[] = [
     // An Archlab interior photo on white, with the logo and an email underneath.
     id: "corporate",
     name: { en: "Corporate", ar: "للشركات" },
-    image: "/img/postcards/designs/corporate.jpg",
+    image: "/img/postcards/designs/Postcard%2004.png",
     slots: [
-      { id: "picture", kind: "photo", label: { en: "Your photo", ar: "صورتك" }, box: { x: 0.0748, y: 0.101, w: 0.8364, h: 0.707 } },
+      { id: "picture", kind: "photo", label: { en: "Your photo", ar: "صورتك" }, box: { x: 0.0762, y: 0.1032, w: 0.8515, h: 0.7225 } },
       {
         id: "logo",
         kind: "logo",
         align: "start",
         label: { en: "Your logo", ar: "شعارك" },
-        box: { x: 0.08, y: 0.845, w: 0.3, h: 0.07 },
-        patch: { color: "#ffffff", box: { x: 0.07, y: 0.84, w: 0.32, h: 0.08 } },
+        box: { x: 0.08, y: 0.865, w: 0.3, h: 0.07 },
+        patch: { color: "#ffffff", box: { x: 0.07, y: 0.86, w: 0.32, h: 0.08 } },
       },
       {
         id: "contact",
@@ -141,8 +144,32 @@ export const DESIGNS: Design[] = [
         color: "#b3262d",
         weight: 400,
         align: "right",
-        box: { x: 0.5, y: 0.862, w: 0.411, h: 0.036 },
-        patch: { color: "#ffffff", box: { x: 0.49, y: 0.85, w: 0.43, h: 0.06 } },
+        box: { x: 0.5, y: 0.884, w: 0.428, h: 0.038 },
+        patch: { color: "#ffffff", box: { x: 0.49, y: 0.872, w: 0.45, h: 0.062 } },
+      },
+    ],
+  },
+  {
+    // A torn-edge paper card with a wax seal, the 7erz heart, and a hand-lettered note.
+    id: "love",
+    name: { en: "With love", ar: "بكل حب" },
+    image: "/img/postcards/designs/Gemini_Generated_Image_f69dd8dd2f431d18.jpeg",
+    slots: [
+      {
+        id: "note",
+        kind: "text",
+        label: { en: "Your note", ar: "رسالتك" },
+        text: "WITH LOVE FROM SARA",
+        max: 40,
+        font: HAND,
+        color: "#1d1b18",
+        weight: 400,
+        align: "center",
+        caps: true,
+        lines: 2,
+        box: { x: 0.52, y: 0.455, w: 0.34, h: 0.15 },
+        // Covered with the clean paper just below the words, so the texture carries on.
+        patch: { color: "#ece4d3", box: { x: 0.49, y: 0.42, w: 0.4, h: 0.225 }, from: { x: 0.49, y: 0.61, w: 0.4, h: 0.2 } },
       },
     ],
   },
