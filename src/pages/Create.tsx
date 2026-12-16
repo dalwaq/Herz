@@ -7,6 +7,7 @@ import type { Id } from "../../convex/_generated/dataModel";
 import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, OCCASIONS, OFFERED, STORY_LAYOUTS, VIBES, isFree, unlockCost, type Occasion, type Product, type StoryLayout } from "../../convex/catalog";
 import { productKind, useLang } from "../i18n";
 import { useDraft } from "../lib/draft";
+import { templatePath } from "../lib/templates";
 import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
 import { cropPhoto, shrinkPhoto } from "../lib/cropPhoto";
@@ -44,7 +45,7 @@ export function Create() {
   const [busy, setBusy] = useState(false);
   const [styling, setStyling] = useState(false);
 
-  if (!draft) return <Navigate to="/upload" replace />;
+  if (!draft) return <Navigate to={templatePath(product)} replace />;
 
   const locked = !isFree(product) && !unlocked.includes(product);
   const cost = unlockCost(product);
@@ -135,7 +136,7 @@ export function Create() {
 
   return (
     <div className="mx-auto max-w-[1200px] px-5 pt-6 pb-12 sm:px-10">
-      <BackButton to="/upload" />
+      <BackButton to={templatePath(product)} />
       <div className="mt-6 flex flex-wrap items-start gap-7 sm:mt-10 sm:gap-14">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-3.5 rounded-3xl bg-white p-5 shadow-[0_6px_24px_rgba(21,21,42,0.08)]">
           <div className={`relative flex h-[380px] items-center justify-center overflow-hidden rounded-2xl p-4 ${product === "sticker" ? "" : "bg-moss"}`}>
@@ -180,7 +181,7 @@ export function Create() {
           {isStyled(vibe) && <p className="m-0 text-sm text-slate">{t.styledNote}</p>}
           <div className="flex items-center justify-between gap-3">
             <div className="text-lg">{isStory ? t.sizes[product] : <>{t.occasions[occasion]} · <span className="text-slate">{t.sizes[product]}</span></>}</div>
-            <Link to="/upload" className="flex h-10 items-center rounded-full border border-field px-4 text-sm whitespace-nowrap">
+            <Link to={templatePath(product)} className="flex h-10 items-center rounded-full border border-field px-4 text-sm whitespace-nowrap">
               {t.changePhoto}
             </Link>
           </div>

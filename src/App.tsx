@@ -13,7 +13,7 @@ import { Result } from "./pages/Result";
 import { Review } from "./pages/Review";
 import { Splash } from "./pages/Splash";
 import { Story } from "./pages/Story";
-import { Upload } from "./pages/Upload";
+import { Upload, UploadTemplate } from "./pages/Upload";
 
 export function App() {
   return (
@@ -21,8 +21,9 @@ export function App() {
       <Route index element={<Splash />} />
       <Route element={<Layout />}>
         <Route path="feed" element={<Home />} />
-        {/* Anyone can browse Create and pick a photo; making it (/create) needs an account. */}
+        {/* Anyone can browse the templates; each template's page (/upload/<key>) and making it need an account. */}
         <Route path="upload" element={<Upload />} />
+        <Route path="upload/:template" element={<UploadTemplate />} />
         <Route path="create" element={<RequireAccount><Create /></RequireAccount>} />
         <Route path="sticker/:id" element={<Result />} />
         <Route path="print/:id" element={<Print />} />

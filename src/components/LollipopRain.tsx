@@ -54,7 +54,8 @@ function WelcomeWatcher({ onWelcome }: { onWelcome: () => void }) {
     if (!me?.welcome || shownFor.current === me._id) return;
     shownFor.current = me._id;
     onWelcome();
-    if (pathname !== "/upload") navigate("/upload", { replace: true });
+    // Already on Create or one of its templates (where sign-up brought them back): stay there.
+    if (!pathname.startsWith("/upload")) navigate("/upload", { replace: true });
     void finishWelcome({});
   }, [me, onWelcome, finishWelcome, navigate, pathname]);
   return null;

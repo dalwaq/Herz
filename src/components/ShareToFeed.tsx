@@ -108,7 +108,7 @@ export function ShareToFeed({ onClose }: { onClose: () => void }) {
           ) : mine.length === 0 ? (
             <div className="flex flex-col items-start gap-3">
               <p className="m-0 text-[15px] text-slate">{t.libraryEmpty}</p>
-              <ButtonLink to="/upload" onClick={onClose}>{t.makeSticker}</ButtonLink>
+              <ButtonLink to="/upload/sticker" onClick={onClose}>{t.makeSticker}</ButtonLink>
             </div>
           ) : (
             <>

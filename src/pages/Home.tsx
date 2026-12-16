@@ -140,7 +140,7 @@ export function Home() {
                   <h3 className="m-0 text-2xl font-semibold">{a.name}</h3>
                   <p className="m-0 max-w-[640px] text-[17px] leading-relaxed text-slate">{a.bio[lang]}</p>
                 </div>
-                <ButtonLink to="/upload" variant="secondary">{t.drawInStyle(a.name)} <Arrow /></ButtonLink>
+                <ButtonLink to="/upload/sticker" variant="secondary">{t.drawInStyle(a.name)} <Arrow /></ButtonLink>
               </div>
               <div className="grid max-w-[720px] grid-cols-3 gap-3">
                 {a.pieces.slice(0, 3).map((src, i) => (

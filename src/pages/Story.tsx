@@ -140,7 +140,7 @@ export function Story() {
         <h2 className="mt-8 mb-0 text-2xl font-semibold">{t.stories}</h2>
         <p className="m-0 text-[17px] text-slate">{t.storiesSub}</p>
         <StoryReel label={t.stories} slides={slides} />
-        <ButtonLink to="/upload?make=pc-story" variant="secondary">{t.uploadStory}</ButtonLink>
+        <ButtonLink to="/upload/story" variant="secondary">{t.uploadStory}</ButtonLink>
       </div>
     </div>
   );
