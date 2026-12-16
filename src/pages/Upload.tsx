@@ -82,18 +82,17 @@ function useAccess() {
   const { balance, unlocked, open } = useLollipops();
   const canAfford = (p: Product) =>
     signedOut ? isFree(p) : balance === undefined || isFree(p) || unlocked.includes(p) || balance >= unlockCost(p);
-  return { signedOut, canAfford, unlocked, openLollipops: open };
+  return { signedOut, canAfford, openLollipops: open };
 }
 
 /**
  * What a template costs to unlock (its cheapest type), shown in the corner of its card: "Free" for
- * the sticker and "Unlocked" once they've unlocked every type in it.
+ * the sticker. Always the price, even once it's unlocked.
  */
-function TemplateCost({ products, unlocked }: { products: readonly Product[]; unlocked: readonly string[] }) {
+function TemplateCost({ products }: { products: readonly Product[] }) {
   const { t } = useLang();
   const cost = Math.min(...products.map(unlockCost));
   if (cost === 0) return <span className="shrink-0 rounded-full bg-moss px-2.5 py-0.5 text-[13px] sm:text-sm">{t.freeTemplate}</span>;
-  if (products.every((p) => unlocked.includes(p))) return <span className="shrink-0 text-[13px] text-slate sm:text-sm">✓ {t.unlockedTemplate}</span>;
   return <LollipopCost n={cost} className="shrink-0 rounded-full bg-[#fbf3f6] px-2.5 py-0.5 text-[15px] sm:text-base" />;
 }
 
@@ -102,7 +101,7 @@ export function Upload() {
   const { t } = useLang();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { signedOut, canAfford, unlocked, openLollipops } = useAccess();
+  const { signedOut, canAfford, openLollipops } = useAccess();
   // The template a signed-out visitor tapped, so sign-up brings them back to it.
   const [asking, setAsking] = useState<TemplateKey | null>(null);
   const closeAsk = useCallback(() => setAsking(null), []);
@@ -140,7 +139,7 @@ export function Upload() {
                     {off && !signedOut && <img src="/img/lollipop.png" alt="" className="h-[18px] w-auto" />}
                     {off && (signedOut ? t.signUpToUse : t.notEnoughLollipops)}
                   </span>
-                  <TemplateCost products={tp.products} unlocked={unlocked} />
+                  <TemplateCost products={tp.products} />
                 </span>
               </motion.button>
             </motion.li>

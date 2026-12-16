@@ -52,7 +52,7 @@ const UNLOCK_COST: Record<Product, number> = {
   "pc-5x7": 5,
   "pc-story": 5,
   "ty-a6": 1,
-  invite: 10,
+  invite: 5,
   "wed-5x7": 10,
   "baby-5x7": 8,
   "bag-20": 15,
