@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MAX_PHOTOS } from "../../convex/catalog";
+import { PICKABLE_VIBES } from "./styles";
 
 // The pictures picked on the upload page, kept in memory until "Generate" uploads them.
 // Everything made here starts from the person's own photos or sketches: the first is the main
@@ -16,6 +17,9 @@ type Ctx = {
   // What the person told us about the situation on the upload page; Create starts its text from it.
   note: string;
   setNote: (note: string) => void;
+  // The style (index into VIBES) picked above the upload; Create draws the piece in it.
+  vibe: number;
+  setVibe: (vibe: number) => void;
 };
 
 // Kept across hot reloads, like LangContext in i18n.tsx.
@@ -34,6 +38,7 @@ export function isAcceptedPhoto(f: File): boolean {
 export function DraftProvider({ children }: { children: ReactNode }) {
   const [photos, setPhotos] = useState<readonly Photo[]>([]);
   const [note, setNote] = useState("");
+  const [vibe, setVibe] = useState(PICKABLE_VIBES[0] ?? 0);
   const count = useRef(0);
   count.current = photos.length;
 
@@ -56,8 +61,8 @@ export function DraftProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => shown.current.forEach((p) => URL.revokeObjectURL(p.previewUrl)), []);
 
   const value = useMemo(
-    () => ({ photos, draft: photos[0] ?? null, addFiles, removePhoto, clear, note, setNote }),
-    [photos, addFiles, removePhoto, clear, note],
+    () => ({ photos, draft: photos[0] ?? null, addFiles, removePhoto, clear, note, setNote, vibe, setVibe }),
+    [photos, addFiles, removePhoto, clear, note, vibe],
   );
   return <DraftContext.Provider value={value}>{children}</DraftContext.Provider>;
 }

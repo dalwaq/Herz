@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, OCCASIONS, OFFERED, STORY_LAYOUTS, VIBES, isFree, unlockCost, type Occasion, type Product, type StoryLayout } from "../../convex/catalog";
+import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, OCCASIONS, OFFERED, STORY_LAYOUTS, isFree, unlockCost, type Occasion, type Product, type StoryLayout } from "../../convex/catalog";
 import { productKind, useLang } from "../i18n";
 import { useDraft } from "../lib/draft";
 import { templatePath } from "../lib/templates";
@@ -13,7 +13,7 @@ import { guestId } from "../lib/guest";
 import { cropPhoto, shrinkPhoto } from "../lib/cropPhoto";
 import { finishSticker } from "../lib/finishSticker";
 import { makeWrap } from "../lib/wrapPattern";
-import { PICKABLE_VIBES, isStyled, vibeIcon } from "../lib/styles";
+import { isStyled } from "../lib/styles";
 import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { StickerArt } from "../components/StickerArt";
 import { useToast } from "../components/Toast";
@@ -25,7 +25,8 @@ export function Create() {
   const { t } = useLang();
   const navigate = useNavigate();
   const toast = useToast();
-  const { photos, draft, note } = useDraft();
+  // The style was picked above the upload on the template page.
+  const { photos, draft, note, vibe } = useDraft();
   const { balance, unlocked, open } = useLollipops();
   const unlock = useMutation(api.wallet.unlock);
   const generateUploadUrl = useMutation(api.stickers.generateUploadUrl);
@@ -36,7 +37,6 @@ export function Create() {
   const [product, setProduct] = useState<Product>(() => OFFERED.find((p) => p === params.get("make")) ?? "sticker");
   // A thank you card starts on the Thank you occasion.
   const [occasion, setOccasion] = useState<Occasion>(() => (params.get("make") === "ty-a6" ? "thankYou" : "justBecause"));
-  const [vibe, setVibe] = useState(PICKABLE_VIBES[0] ?? 0);
   const [text, setText] = useState("");
   // Both start from the situation told on the upload page; only the one this template uses is sent.
   const [info, setInfo] = useState(() => note.slice(0, MAX_INFO));
@@ -225,26 +225,6 @@ export function Create() {
               </div>
             </fieldset>
           )}
-
-          <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
-            <legend className="mb-2.5 p-0 text-lg font-semibold">{t.vibeQ}</legend>
-            <div className="flex flex-wrap gap-[18px]">
-              {VIBES.map((v, i) => ({ v, i })).filter(({ i }) => PICKABLE_VIBES.includes(i)).map(({ v, i }) => (
-                <button key={v.name} onClick={() => setVibe(i)} aria-pressed={i === vibe} className="flex flex-col items-center gap-1.5">
-                  <motion.span
-                    className="block size-[60px] rounded-full"
-                    style={{ background: vibeIcon(i) ? `url("${vibeIcon(i)}") center / cover no-repeat ${v.color}` : v.color }}
-                    animate={{
-                      boxShadow: i === vibe ? "inset 0 0 0 3px #fff, 0 0 0 2px #111" : "inset 0 0 0 0 #fff, 0 0 0 1px #e2e4ee",
-                      scale: i === vibe ? 1.06 : 1,
-                    }}
-                    whileHover={{ scale: 1.1 }}
-                  />
-                  <span className="text-[13px] text-[#3a3f5c]">{v.name}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
 
           {/* Wrapping paper is the pattern alone, with no text on it. */}
           {!isWrap && (

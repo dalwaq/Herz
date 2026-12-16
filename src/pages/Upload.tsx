@@ -10,6 +10,7 @@ import { StickerArt, WrapSheet } from "../components/StickerArt";
 import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { SignUpPrompt } from "../components/SignUpPrompt";
 import { TemplateSketch } from "../components/TemplateSketch";
+import { VibePicker } from "../components/VibePicker";
 import { Arrow, BackButton, Button } from "../components/ui";
 
 /** Each template's example, shown on its card. */
@@ -170,7 +171,7 @@ export function UploadTemplate() {
     navigate("/upload", { replace: true });
   }, [locked, openLollipops, navigate]);
   const leave = useCallback(() => navigate("/upload"), [navigate]);
-  const { photos, draft, addFiles, removePhoto, note, setNote } = useDraft();
+  const { photos, draft, addFiles, removePhoto, note, setNote, vibe, setVibe } = useDraft();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -211,6 +212,8 @@ export function UploadTemplate() {
         <h1 className="m-0 text-[28px] font-semibold sm:text-4xl">{t.makeCards[tp.key].name}</h1>
         <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.makeCards[tp.key].desc}</p>
       </div>
+      {/* The style comes first, so they know how their photo will be drawn before picking it. */}
+      <VibePicker vibe={vibe} onChange={setVibe} />
       <div>
         <h2 className="m-0 text-xl font-semibold sm:text-2xl">{t.uploadTitle}</h2>
         <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.uploadSub}</p>
