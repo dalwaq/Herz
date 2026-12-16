@@ -18,6 +18,9 @@ import { Arrow, Button, ButtonLink } from "../components/ui";
  * Each file is a 640 × 640 webp already cut to a centred circle with transparent corners, so
  * every one fills the feed's circle (STICKER_SIZE) the same way.
  */
+/** "Discover artists" section is hidden for now; flip to true to bring it back. */
+const SHOW_ARTISTS = false;
+
 const STARTERS = [
   { src: "/img/sticker-1.webp", en: "No. 1 stress deterrent", ar: "رقم ١ لتخفيف التوتر" },
   { src: "/img/sticker-2.webp", en: "Panda in a supermarket", ar: "باندا في السوبرماركت" },
@@ -131,6 +134,7 @@ export function Home() {
         </div>
       </div>
 
+      {SHOW_ARTISTS && (
       <Section id="artists" title={t.artistsTitle} sub={t.artistsSub}>
         <div className="flex flex-col gap-6">
           {ARTISTS.map((a) => (
@@ -153,6 +157,7 @@ export function Home() {
           ))}
         </div>
       </Section>
+      )}
 
       {mine && mine.length > 0 && (
         <Section id="library" title={t.libraryTitle} sub={t.librarySub}>
