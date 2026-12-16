@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, OCCASIONS, OFFERED, STORY_LAYOUTS, isFree, unlockCost, type Occasion, type Product, type StoryLayout } from "../../convex/catalog";
+import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, OFFERED, STORY_LAYOUTS, isFree, unlockCost, type Occasion, type Product, type StoryLayout } from "../../convex/catalog";
 import { productKind, useLang } from "../i18n";
 import { useDraft } from "../lib/draft";
 import { templatePath } from "../lib/templates";
@@ -36,8 +36,6 @@ export function Create() {
   const [product, setProduct] = useState<Product>(() => OFFERED.find((p) => p === params.get("make")) ?? "sticker");
   // Only stickers offer a style picker (above their upload); everything else uses the default style.
   const vibe = product === "sticker" ? picked : DEFAULT_VIBE;
-  // A thank you card starts on the Thank you occasion.
-  const [occasion, setOccasion] = useState<Occasion>(() => (params.get("make") === "ty-a6" ? "thankYou" : "justBecause"));
   const [text, setText] = useState("");
   // Both start from the situation told on the upload page; only the one this template uses is sent.
   const [info, setInfo] = useState(() => note.slice(0, MAX_INFO));
@@ -57,6 +55,9 @@ export function Create() {
   // Wrapping paper starts from one square drawing (like a sticker), repeated across the sheet at the end.
   const isWrap = product === "wrap-a2";
   const cropAs: Product = isWrap ? "sticker" : product;
+  // Nobody picks an occasion any more; it is still saved (as alt text for the picture), so thank
+  // you cards say Thank you and everything else Just because.
+  const occasion: Occasion = product === "ty-a6" ? "thankYou" : "justBecause";
 
   async function onUnlock() {
     if (!enough) return open();
@@ -182,7 +183,7 @@ export function Create() {
           )}
           {isStyled(vibe) && <p className="m-0 text-sm text-slate">{t.styledNote}</p>}
           <div className="flex items-center justify-between gap-3">
-            <div className="text-lg">{isStory ? t.sizes[product] : <>{t.occasions[occasion]} · <span className="text-slate">{t.sizes[product]}</span></>}</div>
+            <div className="text-lg">{t.sizes[product]}</div>
             <Link to={templatePath(product)} className="flex h-10 items-center rounded-full border border-field px-4 text-sm whitespace-nowrap">
               {t.changePhoto}
             </Link>
@@ -207,21 +208,12 @@ export function Create() {
             </div>
           </div>
 
-          {isStory ? (
+          {isStory && (
             <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
               <legend className="mb-2.5 p-0 text-lg font-semibold">{t.storyLayoutQ}</legend>
               <div className="flex flex-wrap gap-2">
                 {STORY_LAYOUTS.map((l) => (
                   <Pill key={l} on={l === layout} onClick={() => setLayout(l)}>{t.storyLayouts[l]}</Pill>
-                ))}
-              </div>
-            </fieldset>
-          ) : (
-            <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
-              <legend className="mb-2.5 p-0 text-lg font-semibold">{t.occasionQ}</legend>
-              <div className="flex flex-wrap gap-2">
-                {OCCASIONS.map((o) => (
-                  <Pill key={o} on={o === occasion} onClick={() => setOccasion(o)}>{t.occasions[o]}</Pill>
                 ))}
               </div>
             </fieldset>

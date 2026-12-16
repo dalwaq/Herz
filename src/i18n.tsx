@@ -101,7 +101,6 @@ const en = {
   situationPh: "e.g. My grandmother's balcony in Zamalek, where we drank tea every Friday.",
   // create
   whatMaking: "What are you making?",
-  occasionQ: "What's the occasion?",
   vibeQ: "Pick a style:",
   textOn: { sticker: "Text on sticker:", postcard: "Text on postcard:", envelope: "Text on envelope:", invitation: "Text on invitation:", wrap: "Text:", card: "Text on card:", bag: "Text on bag:", box: "Text on box:", monogram: "Initials:", pin: "Text on pin:" },
   textPh: "Enter text here...",
@@ -414,7 +413,6 @@ const ar: Dict = {
   situationSub: "صِف قصة ما تحاول أن تصنعه.",
   situationPh: "مثلاً: بلكونة جدّتي في الزمالك، حيث كنّا نشرب الشاي كل جمعة.",
   whatMaking: "ماذا تصنع؟",
-  occasionQ: "ما المناسبة؟",
   vibeQ: "اختر الأسلوب:",
   textOn: { sticker: "النص على الملصق:", postcard: "النص على البطاقة:", envelope: "النص على الظرف:", invitation: "النص على الدعوة:", wrap: "النص:", card: "النص على البطاقة:", bag: "النص على الكيس:", box: "النص على العلبة:", monogram: "الحروف:", pin: "النص على الدبوس:" },
   textPh: "اكتب النص هنا...",
