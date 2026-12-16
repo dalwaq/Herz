@@ -24,6 +24,7 @@ import type * as stickers from "../stickers.js";
 import type * as styleRefs from "../styleRefs.js";
 import type * as styles from "../styles.js";
 import type * as users from "../users.js";
+import type * as visits from "../visits.js";
 import type * as wallet from "../wallet.js";
 
 import type {
@@ -49,6 +50,7 @@ declare const fullApi: ApiFromModules<{
   styleRefs: typeof styleRefs;
   styles: typeof styles;
   users: typeof users;
+  visits: typeof visits;
   wallet: typeof wallet;
 }>;
 

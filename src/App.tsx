@@ -13,6 +13,7 @@ import { Print } from "./pages/Print";
 import { Result } from "./pages/Result";
 import { Review } from "./pages/Review";
 import { Splash } from "./pages/Splash";
+import { Stats } from "./pages/Stats";
 import { Story } from "./pages/Story";
 import { Upload, UploadTemplate } from "./pages/Upload";
 
@@ -37,6 +38,7 @@ export function App() {
         <Route path="about" element={<About />} />
         <Route path="review" element={<RequireAdmin><Review /></RequireAdmin>} />
         <Route path="accounts" element={<RequireAdmin><Accounts /></RequireAdmin>} />
+        <Route path="stats" element={<RequireAdmin><Stats /></RequireAdmin>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

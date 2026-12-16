@@ -131,4 +131,22 @@ export default defineSchema({
     phone: v.string(),
     status: v.literal("pending_payment"),
   }).index("by_guest", ["guestId"]),
+
+  // Site visits, for the admin Stats page. A visitor is one browser (its anonymous guest
+  // key); nothing else about them, such as their IP address, is stored.
+  visitors: defineTable({
+    guestId: v.string(),
+    // The Kuwait day (YYYY-MM-DD) of their latest visit.
+    lastDay: v.string(),
+    visits: v.number(),
+  }).index("by_guest", ["guestId"]),
+
+  // Visit counts per Kuwait day (YYYY-MM-DD), plus one row with day "total" for all time.
+  // visitors = different people that day (all time for "total"); newVisitors = first-ever visits.
+  visitDays: defineTable({
+    day: v.string(),
+    visits: v.number(),
+    visitors: v.number(),
+    newVisitors: v.number(),
+  }).index("by_day", ["day"]),
 });

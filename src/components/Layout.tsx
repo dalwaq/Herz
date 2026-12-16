@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useConvexAuth, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
+import { useEffect } from "react";
 import { api } from "../../convex/_generated/api";
 import { Link, NavLink, useLocation, useOutlet } from "react-router-dom";
 import { useLang, type Lang } from "../i18n";
+import { guestId } from "../lib/guest";
 import { Heart } from "./Heart";
 import { BalanceButton } from "./Lollipops";
 import { useToast } from "./Toast";
@@ -61,7 +63,7 @@ function AccountLink() {
   );
 }
 
-/** Review and Accounts, shown only to admins. */
+/** Review, Accounts and Stats, shown only to admins. */
 function AdminLinks() {
   const { t } = useLang();
   const { isAuthenticated } = useConvexAuth();
@@ -71,12 +73,27 @@ function AdminLinks() {
     <>
       <NavItem to="/review">{t.reviewNav}</NavItem>
       <NavItem to="/accounts">{t.accountsTitle}</NavItem>
+      <NavItem to="/stats">{t.statsTitle}</NavItem>
     </>
   );
 }
 
+const VISITED = "herz.visited";
+
+/** Counts this browser tab's visit once, after sign-in has loaded so admins can be left out. */
+function useCountVisit() {
+  const { isLoading } = useConvexAuth();
+  const record = useMutation(api.visits.record);
+  useEffect(() => {
+    if (isLoading || sessionStorage.getItem(VISITED)) return;
+    sessionStorage.setItem(VISITED, "1");
+    record({ guestId }).catch(() => sessionStorage.removeItem(VISITED));
+  }, [isLoading, record]);
+}
+
 export function Layout() {
   const { t } = useLang();
+  useCountVisit();
   const location = useLocation();
   const outlet = useOutlet();
   return (
