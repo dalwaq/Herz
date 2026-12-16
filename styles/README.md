@@ -1,7 +1,9 @@
 # Sticker styles
 
 Each folder here is one vibe that restyles photos with AI (the folder name is the vibe's
-name in lowercase, e.g. `dq` for the DQ vibe).
+name in lowercase with spaces as dashes, e.g. `dq` for DQ and `poetic-beast` for Poetic Beast;
+see `vibeKey` in `convex/catalog.ts`). A new vibe is added at the end of `VIBES` there, and its
+picker picture goes in `public/img/vibes/<folder>.webp` (listed in `src/lib/styles.ts`).
 
 - Put 3–8 example images in the folder (JPG, PNG or WebP, ideally under 500 KB each,
   around 1024 px on the long side): finished stickers in the style. They are for people to
@@ -23,6 +25,6 @@ service. A customer can upload up to 4 pictures of their own; those are combined
 instead, and keep it under about 1,650 characters: ImagineArt cuts the whole prompt (with the header for
 several pictures) at 2,000.
 
-`dq/gemini-skill.md` is the Gemini app skill the original DQ stickers were made with, kept for
-reference; `dq/prompt.txt` is built from it. The website draws the ink ring and the caption
+`dq/gemini-skill.md` and `poetic-beast/gemini-skill.md` are the Gemini app skills the original
+stickers were made with, kept for reference; each folder's `prompt.txt` is built from its skill. The website draws the ink ring and the caption
 itself (`src/lib/finishSticker.ts`), so the prompt asks for artwork without them.

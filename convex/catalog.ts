@@ -131,7 +131,14 @@ export const VIBES = [
   { name: "Mono", color: "#eeeeee" },
   { name: "Monsatriam", color: "#ebb6cf" },
   { name: "Sprinkles", color: "#b9e3cf" },
+  // Added after the others so saved stickers keep their vibe index.
+  { name: "Poetic Beast", color: "#f1efe9" },
 ] as const;
+
+/** A vibe's folder name under styles/: its name in lowercase, spaces as dashes ("Poetic Beast" → "poetic-beast"). */
+export function vibeKey(name: string): string {
+  return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
 
 export const MAX_QUANTITY = 99;
 export const MAX_TEXT = 80;

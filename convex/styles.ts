@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { action, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { product } from "./schema";
-import { MAX_PHOTOS, VIBES, type Product } from "./catalog";
+import { MAX_PHOTOS, VIBES, vibeKey, type Product } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUserInAction } from "./users";
 import { STYLE_REFS } from "./styleRefs";
@@ -97,7 +97,7 @@ export const restyle = action({
   handler: async (ctx, args): Promise<ArrayBuffer> => {
     assertGuest(args.guestId);
     await requireUserInAction(ctx);
-    const vibe = VIBES[args.vibe]?.name.toLowerCase() ?? "";
+    const vibe = vibeKey(VIBES[args.vibe]?.name ?? "");
     const style = STYLE_REFS[vibe];
     if (!style || style.images.length === 0) throw new ConvexError("This vibe doesn't restyle photos yet.");
     const photos = [args.photo, ...(args.extras ?? [])];
