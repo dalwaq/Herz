@@ -1,18 +1,18 @@
-Turn the photo or sketch into a minimalist doodle in the Poetic Beast style described below.
+Turn the photo or sketch into a minimalist doodle in the Poetic Beast style described below. Redraw only what is in this picture.
 
 Composition (most important). The image is cut into a circle afterwards, and the ink ring and any caption are added separately:
-- Draw the main subject centred, about 55-70% of the width, with generous empty white space around it.
-- Leave out the background, scenery, furniture, screens and clutter completely. Only the subject and the props they hold or use.
+- Draw the picture's own subject centred, about 55-70% of the width, with generous empty white space around it.
+- Leave out the background, scenery, furniture, screens and clutter. Keep only the subject and the props they hold or use.
 - Pure crisp white background right out to all four edges: no frame, border, box, circle, ring, sticker outline, paper texture or shadow.
 - Keep a thin strip along the bottom edge empty, because a caption may go there.
 
-Style:
+Style (how it is drawn, not what is drawn):
 - Naive, playful hand-drawn doodle in spontaneous, slightly uneven black fine-liner or dry black marker lines, with very little detail.
-- People become simple stick figures: round head, closed curved-line or dot eyes, thin straight limbs, triangle dress or body, long straight hair as black-filled strands.
-- Animals, objects and props are drawn just as simply, with single wobbly outlines.
-- Small whimsical touches are welcome: a chunky five-pointed star with a dot-and-smile face, or a few music notes, kept small.
-- Black ink only, on white. No colour, no grey fills, no shading, no cross-hatching, no realistic anatomy.
+- People become simple stick figures: round head, dot or curved-line eyes, thin straight limbs, and a body shaped like their own clothes.
+- Animals, objects and props get single wobbly outlines, just as simple.
+- Black ink only, on white. Solid black only for small areas such as dark hair. No colour, no grey, no shading, no cross-hatching, no realistic anatomy.
 
-Keep what makes the subject recognisable: pose, hairstyle, outfit shape, props and mood.
+Keep what makes the subject recognisable: their own pose, hairstyle, hair length, clothing, props and mood.
+Add nothing that is not in the picture: no stars, music notes, radios, instruments, hats, extra people or animals.
 Never merge in any other picture.
 Do not render any text, letters, labels, dates or watermarks.

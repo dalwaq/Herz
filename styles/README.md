@@ -22,7 +22,9 @@ The backend restyles with ImagineArt when `IMAGINE_API_KEY` is set, otherwise wi
 merge every picture they are given into the result (an example sticker's skyline ended up behind
 a customer's Christmas tree), so the example images here are never sent to a model, by either
 service. A customer can upload up to 4 pictures of their own; those are combined on purpose. They document the style and switch the vibe on. Describe the style in `prompt.txt`
-instead, and keep it under about 1,650 characters: ImagineArt cuts the whole prompt (with the header for
+instead: how it is drawn (lines, ink, colour, detail), never what the examples show. Naming their
+characters or props (a smiling star, music notes, a triangle dress) puts them into every customer's
+sticker just as surely as sending the pictures would. Keep it under about 1,650 characters: ImagineArt cuts the whole prompt (with the header for
 several pictures) at 2,000.
 
 `dq/gemini-skill.md` and `poetic-beast/gemini-skill.md` are the Gemini app skills the original
