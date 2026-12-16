@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { VIBES, type Product, type StoryLayout } from "../../convex/catalog";
 import { isStyled } from "../lib/styles";
 import { TEMPLATE_PX } from "../lib/cropPhoto";
@@ -54,6 +54,8 @@ type Props = {
   circle?: boolean;
   /** The image already has its caption and ring drawn in (finished styled stickers). */
   captioned?: boolean;
+  /** Show the whole picture rather than filling the shape (a ready-made postcard design before it's saved). */
+  whole?: boolean;
   /** Story postcards: the story, measurements and layout shown beside or under the sketch. */
   story?: string;
   measure?: string;
@@ -61,15 +63,19 @@ type Props = {
 };
 
 /** A photo framed in the chosen template, on the chosen vibe colour. */
-export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = false, captioned = false, story, measure, layout }: Props) {
+export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = false, captioned = false, whole = false, story, measure, layout }: Props) {
+  // Postcards made from a portrait design are portrait cards: the frame turns to match the picture.
+  const [tall, setTall] = useState(false);
   if (product === "pc-story" && !circle) {
     return <StoryCard src={src} alt={alt} title={text} story={story} measure={measure} layout={layout} width={SHAPES["pc-story"].w * scale} />;
   }
   if (product === "wrap-a2" && !circle) {
     return <WrapSheet src={src} alt={alt} finished={captioned} width={SHAPES["wrap-a2"].w * scale} />;
   }
-  const shape = circle ? SHAPES.sticker : SHAPES[product];
   const isSticker = circle || product === "sticker";
+  const base = circle ? SHAPES.sticker : SHAPES[product];
+  const turned = tall && !isSticker && base.w > base.h;
+  const shape = turned ? { ...base, w: base.h, h: base.w } : base;
   // Heart enamel pins: the square design is shown cut to the heart.
   const heart = product === "pin-heart" && !circle;
   // Styled vibes are finished drawings: shown on paper, not tinted with the vibe colour.
@@ -94,7 +100,13 @@ export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = 
       transition={{ type: "spring", stiffness: 260, damping: 28 }}
     >
       {src ? (
-        <img src={src} alt={alt} className="absolute inset-0 size-full object-cover" style={vibe === undefined || styled ? undefined : { mixBlendMode: "multiply" }} />
+        <img
+          src={src}
+          alt={alt}
+          onLoad={(e) => setTall(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.05)}
+          className={`absolute inset-0 size-full ${whole ? "object-contain" : "object-cover"}`}
+          style={vibe === undefined || styled ? undefined : { mixBlendMode: "multiply" }}
+        />
       ) : (
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#555b4e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-label={alt} role="img"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
       )}

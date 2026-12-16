@@ -5,6 +5,7 @@ import { About } from "./pages/About";
 import { Accounts } from "./pages/Accounts";
 import { ConfirmEmail, ResetPassword, VerifyEmail } from "./pages/AuthLinks";
 import { Create } from "./pages/Create";
+import { DesignEditor } from "./pages/DesignEditor";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { NotFound } from "./pages/NotFound";
@@ -24,6 +25,7 @@ export function App() {
         {/* Anyone can browse the templates; each template's page (/upload/<key>) and making it need an account. */}
         <Route path="upload" element={<Upload />} />
         <Route path="upload/:template" element={<UploadTemplate />} />
+        <Route path="upload/postcard/:design" element={<DesignEditor />} />
         <Route path="create" element={<RequireAccount><Create /></RequireAccount>} />
         <Route path="sticker/:id" element={<Result />} />
         <Route path="print/:id" element={<Print />} />

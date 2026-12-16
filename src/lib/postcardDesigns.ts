@@ -1,0 +1,153 @@
+// Ready-made postcard designs, picked on the postcard page (/upload/postcard) and filled in on
+// /upload/postcard/<id>. Each one is a finished picture (public/img/postcards/designs/) plus the
+// spots a customer may change: a picture, a logo, or a line of text. A spot left alone keeps the
+// design's own artwork. See public/img/postcards/designs/README.md for adding one.
+
+/** Part of the design, as fractions of its width (x, w) and height (y, h). */
+export type Box = { x: number; y: number; w: number; h: number };
+export type Shape = "rect" | "ellipse";
+type Words = { en: string; ar: string };
+
+/**
+ * Painted over the design's own content before a changed spot is drawn, so the old picture or
+ * words don't show through. Defaults to the spot's own box and shape.
+ */
+export type Patch = { color: string; box?: Box; shape?: Shape };
+
+type SlotBase = { id: string; label: Words; box: Box; shape?: Shape; patch?: Patch };
+/** A picture that fills its spot, cropped to it. */
+export type PhotoSlot = SlotBase & { kind: "photo" };
+/** A logo shown whole inside its spot (see-through PNGs keep the design behind them). */
+export type LogoSlot = SlotBase & { kind: "logo"; align?: "start" | "center" | "end" };
+/** Words fitted into their spot: shrunk until the longest line fits, wrapped onto up to `lines` lines. */
+export type TextSlot = SlotBase & {
+  kind: "text";
+  /** What the design says there now, shown in the box to start with. */
+  text: string;
+  max: number;
+  font: string;
+  color: string;
+  weight?: number;
+  align?: "left" | "center" | "right";
+  caps?: boolean;
+  /** Extra space between letters, as a fraction of the font size. */
+  tracking?: number;
+  lines?: number;
+};
+export type Slot = PhotoSlot | LogoSlot | TextSlot;
+
+export type Design = { id: string; name: Words; image: string; slots: Slot[] };
+
+const SANS = 'Outfit, "Noto Kufi Arabic", system-ui, sans-serif';
+const KUFI = '"Noto Kufi Arabic", Outfit, system-ui, sans-serif';
+
+export const DESIGNS: Design[] = [
+  {
+    // Cairo Design Week: the orange poster between two sketches.
+    id: "poster",
+    name: { en: "Poster", ar: "ملصق" },
+    image: "/img/postcards/cairo-design-week.webp",
+    slots: [
+      { id: "picture", kind: "photo", label: { en: "Your poster", ar: "ملصقك" }, box: { x: 0.147, y: 0.015, w: 0.727, h: 0.845 } },
+      {
+        id: "middle",
+        kind: "text",
+        label: { en: "Text in the middle", ar: "النص في المنتصف" },
+        text: "ALL ABOUT إحنا",
+        max: 40,
+        font: SANS,
+        color: "#1f1c19",
+        weight: 600,
+        align: "center",
+        lines: 2,
+        box: { x: 0.31, y: 0.41, w: 0.38, h: 0.18 },
+        // The cream oval the words sit in, so they read over any picture.
+        patch: { color: "#f3e6d4", box: { x: 0.262, y: 0.335, w: 0.476, h: 0.335 }, shape: "ellipse" },
+      },
+    ],
+  },
+  {
+    // Khan el-Khalili under an arch, with the round plate in the middle.
+    id: "artistic",
+    name: { en: "Artistic", ar: "فنّي" },
+    image: "/img/postcards/designs/artistic.jpg",
+    slots: [
+      { id: "picture", kind: "photo", shape: "ellipse", label: { en: "Picture in the circle", ar: "الصورة في الدائرة" }, box: { x: 0.31, y: 0.345, w: 0.384, h: 0.268 } },
+      {
+        id: "titleRight",
+        kind: "text",
+        label: { en: "Top title (right)", ar: "العنوان العلوي (يمين)" },
+        text: "خان الخليلي",
+        max: 24,
+        font: KUFI,
+        color: "#4a3b2c",
+        weight: 700,
+        align: "center",
+        box: { x: 0.59, y: 0.047, w: 0.34, h: 0.05 },
+        patch: { color: "#efe3cb", box: { x: 0.57, y: 0.04, w: 0.37, h: 0.064 } },
+      },
+      {
+        id: "titleLeft",
+        kind: "text",
+        label: { en: "Top title (left)", ar: "العنوان العلوي (يسار)" },
+        text: "بوابة الغوري",
+        max: 24,
+        font: KUFI,
+        color: "#4a3b2c",
+        weight: 700,
+        align: "center",
+        box: { x: 0.07, y: 0.047, w: 0.34, h: 0.05 },
+        patch: { color: "#efe3cb", box: { x: 0.06, y: 0.04, w: 0.37, h: 0.064 } },
+      },
+      {
+        id: "caption",
+        kind: "text",
+        label: { en: "Caption at the bottom", ar: "النص في الأسفل" },
+        text: "KHAN EL-KHALILI · CAIRO, EGYPT · 2026",
+        max: 48,
+        font: SANS,
+        color: "#2b2520",
+        weight: 500,
+        align: "center",
+        caps: true,
+        tracking: 0.06,
+        box: { x: 0.06, y: 0.93, w: 0.88, h: 0.036 },
+        patch: { color: "#efe3cb", box: { x: 0.045, y: 0.924, w: 0.91, h: 0.048 } },
+      },
+    ],
+  },
+  {
+    // An Archlab interior photo on white, with the logo and an email underneath.
+    id: "corporate",
+    name: { en: "Corporate", ar: "للشركات" },
+    image: "/img/postcards/designs/corporate.jpg",
+    slots: [
+      { id: "picture", kind: "photo", label: { en: "Your photo", ar: "صورتك" }, box: { x: 0.0748, y: 0.101, w: 0.8364, h: 0.707 } },
+      {
+        id: "logo",
+        kind: "logo",
+        align: "start",
+        label: { en: "Your logo", ar: "شعارك" },
+        box: { x: 0.08, y: 0.845, w: 0.3, h: 0.07 },
+        patch: { color: "#ffffff", box: { x: 0.07, y: 0.84, w: 0.32, h: 0.08 } },
+      },
+      {
+        id: "contact",
+        kind: "text",
+        label: { en: "Email or website", ar: "البريد أو الموقع" },
+        text: "hello@thearchlab.com",
+        max: 48,
+        font: SANS,
+        color: "#b3262d",
+        weight: 400,
+        align: "right",
+        box: { x: 0.5, y: 0.862, w: 0.411, h: 0.036 },
+        patch: { color: "#ffffff", box: { x: 0.49, y: 0.85, w: 0.43, h: 0.06 } },
+      },
+    ],
+  },
+];
+
+export function findDesign(id: string | undefined): Design | undefined {
+  return DESIGNS.find((d) => d.id === id);
+}

@@ -1,4 +1,5 @@
-import { ART_FEATHER, CAPTION_FONT, HALO, HALO_WIDTH, INK, LETTER_SPACING, MAX_FONT, MIN_FONT, PAPER, RING_RADIUS, TEXT_RADIUS, TEXT_SPAN, artBox, isRtl } from "./stickerLayout";
+import { edgeColour } from "./cropPhoto";
+import { ART_FEATHER, CAPTION_FONT, HALO, HALO_WIDTH, INK, LETTER_SPACING, MAX_FONT, MIN_FONT, RING_RADIUS, TEXT_RADIUS, TEXT_SPAN, artBox, isRtl } from "./stickerLayout";
 
 /**
  * Draws the hand-drawn ring and the caption, in architect's capitals curving along the bottom,
@@ -32,7 +33,7 @@ export async function finishSticker(art: Blob, text: string): Promise<Blob | nul
     const box = artBox(layout ? layout.font / R : 0, layout ? (layout.total * layout.squeeze) / (R * TEXT_RADIUS) : 0);
     if (box.size < 1) {
       // The circle stays the same size: the picture shrinks inside it, on its own background colour.
-      ctx.fillStyle = paperColour(img, sx, sy, size);
+      ctx.fillStyle = edgeColour(img, sx, sy, size, size);
       ctx.fillRect(0, 0, size, size);
       ctx.drawImage(featheredArt(img, sx, sy, size, Math.round(size * box.size)), Math.round(size * box.left), Math.round(size * box.top));
     } else {
@@ -59,31 +60,6 @@ export async function finishSticker(art: Blob, text: string): Promise<Blob | nul
   } finally {
     URL.revokeObjectURL(url);
   }
-}
-
-/**
- * The picture's background colour, to fill the circle around it once shrunk: the brighter half of
- * its edge pixels (the paper), so ink lines touching the edge don't darken it.
- */
-function paperColour(img: HTMLImageElement, sx: number, sy: number, size: number): string {
-  const n = 32;
-  const small = document.createElement("canvas");
-  small.width = small.height = n;
-  const s = small.getContext("2d", { willReadFrequently: true });
-  if (!s) return PAPER;
-  s.drawImage(img, sx, sy, size, size, 0, 0, n, n);
-  const data = s.getImageData(0, 0, n, n).data;
-  const edge: [number, number, number][] = [];
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      if (x > 0 && x < n - 1 && y > 0 && y < n - 1) continue;
-      const i = (y * n + x) * 4;
-      edge.push([data[i]!, data[i + 1]!, data[i + 2]!]);
-    }
-  }
-  const light = edge.sort((a, b) => b[0] + b[1] + b[2] - (a[0] + a[1] + a[2])).slice(0, Math.ceil(edge.length / 2));
-  const avg = (k: 0 | 1 | 2) => Math.round(light.reduce((t, p) => t + p[k], 0) / light.length);
-  return `rgb(${avg(0)}, ${avg(1)}, ${avg(2)})`;
 }
 
 /** The picture at `side` pixels, cut to a circle whose edge fades out into the fill around it. */

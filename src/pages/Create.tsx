@@ -7,10 +7,10 @@ import type { Id } from "../../convex/_generated/dataModel";
 import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, OFFERED, STORY_LAYOUTS, isFree, unlockCost, type Occasion, type Product, type StoryLayout } from "../../convex/catalog";
 import { productKind, useLang } from "../i18n";
 import { useDraft } from "../lib/draft";
-import { templatePath } from "../lib/templates";
+import { templateOf, templatePath } from "../lib/templates";
 import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
-import { cropPhoto, shrinkPhoto } from "../lib/cropPhoto";
+import { cropPhoto, fitDesign, shrinkPhoto } from "../lib/cropPhoto";
 import { finishSticker } from "../lib/finishSticker";
 import { makeWrap } from "../lib/wrapPattern";
 import { DEFAULT_VIBE, isStyled } from "../lib/styles";
@@ -25,7 +25,7 @@ export function Create() {
   const { t } = useLang();
   const navigate = useNavigate();
   const toast = useToast();
-  const { photos, draft, note, vibe: picked } = useDraft();
+  const { photos, draft, note, vibe: picked, design } = useDraft();
   const { balance, unlocked, open } = useLollipops();
   const unlock = useMutation(api.wallet.unlock);
   const generateUploadUrl = useMutation(api.stickers.generateUploadUrl);
@@ -58,6 +58,8 @@ export function Create() {
   // Nobody picks an occasion any more; it is still saved (as alt text for the picture), so thank
   // you cards say Thank you and everything else Just because.
   const occasion: Occasion = product === "ty-a6" ? "thankYou" : "justBecause";
+  // A ready-made postcard design is already finished: it goes on the card whole, with its own words.
+  const designed = design !== null && templateOf(product).key === "postcard";
 
   async function onUnlock() {
     if (!enough) return open();
@@ -77,7 +79,7 @@ export function Create() {
     try {
       // Every upload is cropped to its template's exact shape and size before it leaves the device.
       // If this browser can't read the photo, nothing is uploaded rather than an uncropped original.
-      let photo = await cropPhoto(draft.file, cropAs);
+      let photo = designed ? await fitDesign(draft.file, product) : await cropPhoto(draft.file, cropAs);
       // More pictures to combine with it are only shrunk (kept whole), then the AI merges them in.
       const extras = await Promise.all(photos.slice(1).map((p) => shrinkPhoto(p.file)));
       if (!photo || extras.some((e) => !e)) {
@@ -88,7 +90,7 @@ export function Create() {
       // Vibes with example images redraw the photo in their style, then it is cropped to the template again.
       // Round styled stickers then get their ring and caption drawn into the image itself.
       let captioned = false;
-      if (isStyled(vibe)) {
+      if (isStyled(vibe) && !designed) {
         setStyling(true);
         const styled = await restyle({
           guestId,
@@ -124,7 +126,7 @@ export function Create() {
         product,
         occasion,
         vibe,
-        text: isWrap ? "" : text,
+        text: isWrap || designed ? "" : text,
         info: isStory ? "" : info,
         captioned,
         ...(isStory ? { story, measure, layout } : {}),
@@ -139,11 +141,11 @@ export function Create() {
 
   return (
     <div className="mx-auto max-w-[1200px] px-5 pt-6 pb-12 sm:px-10">
-      <BackButton to={templatePath(product)} />
+      <BackButton to={designed ? `/upload/postcard/${design}` : templatePath(product)} />
       <div className="mt-6 flex flex-wrap items-start gap-7 sm:mt-10 sm:gap-14">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-3.5 rounded-3xl bg-white p-5 shadow-[0_6px_24px_rgba(21,21,42,0.08)]">
           <div className={`relative flex h-[380px] items-center justify-center overflow-hidden rounded-2xl p-4 ${product === "sticker" ? "" : "bg-moss"}`}>
-            <StickerArt product={product} vibe={vibe} text={text} src={draft.previewUrl} alt="" story={story} measure={measure} layout={layout} />
+            <StickerArt product={product} vibe={vibe} text={designed ? "" : text} whole={designed} src={draft.previewUrl} alt="" story={story} measure={measure} layout={layout} />
             <AnimatePresence>
               {locked && (
                 <motion.div
@@ -181,7 +183,7 @@ export function Create() {
               <span className="text-sm text-slate">{t.combineNote(photos.length)}</span>
             </div>
           )}
-          {isStyled(vibe) && <p className="m-0 text-sm text-slate">{t.styledNote}</p>}
+          {isStyled(vibe) && !designed && <p className="m-0 text-sm text-slate">{t.styledNote}</p>}
           <div className="flex items-center justify-between gap-3">
             <div className="text-lg">{t.sizes[product]}</div>
             <Link to={templatePath(product)} className="flex h-10 items-center rounded-full border border-field px-4 text-sm whitespace-nowrap">
@@ -200,7 +202,7 @@ export function Create() {
                 onChange={(e) => setProduct(e.target.value as Product)}
                 className="h-[52px] w-full cursor-pointer appearance-none rounded-[26px] border-[1.5px] border-ink bg-white ps-5 pe-12 text-base font-medium"
               >
-                {OFFERED.map((p) => (
+                {(design === null ? OFFERED : OFFERED.filter((p) => templateOf(p).key === "postcard")).map((p) => (
                   <option key={p} value={p}>{t.products[p]}</option>
                 ))}
               </select>
@@ -220,7 +222,7 @@ export function Create() {
           )}
 
           {/* Wrapping paper is the pattern alone, with no text on it. */}
-          {!isWrap && (
+          {!isWrap && !designed && (
             <div className="flex flex-col gap-2">
               <label htmlFor="msg" className="text-lg font-semibold">{isStory ? t.storyTitle : t.textOn[kind]}</label>
               <input id="msg" value={text} maxLength={MAX_TEXT} onChange={(e) => setText(e.target.value)} placeholder={isStory ? t.storyTitlePh : t.textPh} className={`${field} h-[50px]`} />

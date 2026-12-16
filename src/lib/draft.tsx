@@ -20,6 +20,10 @@ type Ctx = {
   // The style (index into VIBES) picked above the sticker upload; Create draws a sticker in it.
   vibe: number;
   setVibe: (vibe: number) => void;
+  /** The ready-made postcard design the picture was made from (see postcardDesigns), or null. */
+  design: string | null;
+  /** Makes a finished design the only picture: Create then uses it whole, with no caption added. */
+  pickDesign: (file: File, design: string) => void;
 };
 
 // Kept across hot reloads, like LangContext in i18n.tsx.
@@ -39,18 +43,30 @@ export function DraftProvider({ children }: { children: ReactNode }) {
   const [photos, setPhotos] = useState<readonly Photo[]>([]);
   const [note, setNote] = useState("");
   const [vibe, setVibe] = useState(DEFAULT_VIBE);
+  const [design, setDesign] = useState<string | null>(null);
   const count = useRef(0);
   count.current = photos.length;
 
   const addFiles = useCallback((files: File[]) => {
     const fitted = files.slice(0, Math.max(0, MAX_PHOTOS - count.current));
     if (fitted.length > 0) {
+      setDesign(null);
       setPhotos((cur) => [...cur, ...fitted.map((file) => ({ file, previewUrl: URL.createObjectURL(file) }))].slice(0, MAX_PHOTOS));
     }
     return fitted.length;
   }, []);
-  const removePhoto = useCallback((index: number) => setPhotos((cur) => cur.filter((_, i) => i !== index)), []);
-  const clear = useCallback(() => setPhotos([]), []);
+  const removePhoto = useCallback((index: number) => {
+    setPhotos((cur) => cur.filter((_, i) => i !== index));
+    setDesign(null);
+  }, []);
+  const clear = useCallback(() => {
+    setPhotos([]);
+    setDesign(null);
+  }, []);
+  const pickDesign = useCallback((file: File, id: string) => {
+    setPhotos([{ file, previewUrl: URL.createObjectURL(file) }]);
+    setDesign(id);
+  }, []);
 
   // Frees the previews of pictures that were removed (and all of them when the page closes).
   const shown = useRef<readonly Photo[]>([]);
@@ -61,8 +77,8 @@ export function DraftProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => shown.current.forEach((p) => URL.revokeObjectURL(p.previewUrl)), []);
 
   const value = useMemo(
-    () => ({ photos, draft: photos[0] ?? null, addFiles, removePhoto, clear, note, setNote, vibe, setVibe }),
-    [photos, addFiles, removePhoto, clear, note, vibe],
+    () => ({ photos, draft: photos[0] ?? null, addFiles, removePhoto, clear, note, setNote, vibe, setVibe, design, pickDesign }),
+    [photos, addFiles, removePhoto, clear, note, vibe, design, pickDesign],
   );
   return <DraftContext.Provider value={value}>{children}</DraftContext.Provider>;
 }

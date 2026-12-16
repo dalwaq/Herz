@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useConvexAuth } from "convex/react";
 import { useCallback, useEffect, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
-import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { MAX_INFO, MAX_PHOTOS, isFree, unlockCost, type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { isAcceptedPhoto, useDraft } from "../lib/draft";
 import { TEMPLATES, findTemplate, templatePath, type TemplateKey } from "../lib/templates";
+import { DESIGNS } from "../lib/postcardDesigns";
 import { StickerArt, WrapSheet } from "../components/StickerArt";
 import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { SignUpPrompt } from "../components/SignUpPrompt";
@@ -77,7 +78,7 @@ const ART: Record<TemplateKey, ReactNode> = {
  * them to sign up first. While the account or balance is still loading nothing is greyed, so the
  * cards don't flicker.
  */
-function useAccess() {
+export function useAccess() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const signedOut = !isLoading && !isAuthenticated;
   const { balance, unlocked, open } = useLollipops();
@@ -171,7 +172,11 @@ export function UploadTemplate() {
     navigate("/upload", { replace: true });
   }, [locked, openLollipops, navigate]);
   const leave = useCallback(() => navigate("/upload"), [navigate]);
-  const { photos, draft, addFiles, removePhoto, note, setNote, vibe, setVibe } = useDraft();
+  const { photos, draft, addFiles, removePhoto, clear, note, setNote, vibe, setVibe, design } = useDraft();
+  // A finished postcard design isn't one of their own photos: start this page empty.
+  useEffect(() => {
+    if (design) clear();
+  }, [design, clear]);
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -214,8 +219,10 @@ export function UploadTemplate() {
       </div>
       {/* Stickers pick their style first, so they know how the photo will be drawn before choosing it. */}
       {tp.key === "sticker" && <VibePicker vibe={vibe} onChange={setVibe} />}
+      {/* Postcards can start from a ready-made design instead of a photo. */}
+      {tp.key === "postcard" && <DesignGallery make={product} />}
       <div>
-        <h2 className="m-0 text-xl font-semibold sm:text-2xl">{t.uploadTitle}</h2>
+        <h2 className="m-0 text-xl font-semibold sm:text-2xl">{tp.key === "postcard" ? t.ownPhotoTitle : t.uploadTitle}</h2>
         <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.uploadSub}</p>
       </div>
       <input
@@ -319,5 +326,43 @@ export function UploadTemplate() {
       {/* Opened directly while signed out: sign up first, or go back to the templates. */}
       <AnimatePresence>{signedOut && <SignUpPrompt next={`/upload/${tp.key}`} onClose={leave} title={t.signUpToMake(t.makeCards[tp.key].name)} />}</AnimatePresence>
     </div>
+  );
+}
+
+/** The ready-made postcard designs; each opens its page to swap in a picture and words. */
+function DesignGallery({ make }: { make: Product | undefined }) {
+  const { t, lang } = useLang();
+  // Designs whose picture hasn't been added to the site yet are left out.
+  const [missing, setMissing] = useState<readonly string[]>([]);
+  const shown = DESIGNS.filter((d) => !missing.includes(d.id));
+  if (shown.length === 0) return null;
+  return (
+    <section className="flex flex-col gap-4">
+      <div>
+        <h2 className="m-0 text-xl font-semibold sm:text-2xl">{t.designsTitle}</h2>
+        <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.designsSub}</p>
+      </div>
+      <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 sm:gap-5">
+        {shown.map((d) => (
+          <li key={d.id}>
+            <Link
+              to={`/upload/postcard/${d.id}${make ? `?make=${encodeURIComponent(make)}` : ""}`}
+              className="flex size-full flex-col gap-2 rounded-[20px] border border-field p-3 text-ink no-underline transition-transform hover:-translate-y-1 sm:p-4"
+            >
+              <div className="flex h-[150px] items-center justify-center rounded-2xl bg-moss p-3 sm:h-[200px]">
+                <img
+                  src={d.image}
+                  alt=""
+                  loading="lazy"
+                  onError={() => setMissing((cur) => [...cur, d.id])}
+                  className="max-h-full max-w-full rounded-[3px] border-4 border-white object-contain shadow-[0_0_0_1px_#c9cdc2,0_10px_30px_rgba(21,21,42,.12)]"
+                />
+              </div>
+              <b className="text-[17px]">{d.name[lang]}</b>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

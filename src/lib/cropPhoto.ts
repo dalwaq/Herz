@@ -6,7 +6,8 @@ import type { Product } from "../../convex/catalog";
  */
 export const TEMPLATE_PX: Record<Product, { w: number; h: number; fit?: true }> = {
   sticker: { w: 1080, h: 1080 },
-  "pc-a6": { w: 1748, h: 1240 }, // 14.8 × 10.5 cm
+  // Postcards are A5 (the product keeps its old "pc-a6" name so saved ones still work).
+  "pc-a6": { w: 2480, h: 1748 }, // 21 × 14.8 cm
   "pc-5x7": { w: 2100, h: 1500 }, // 17.8 × 12.7 cm (sold as 13 × 18 cm)
   // Story postcards show the whole sketch, uncropped, within this size (see StoryCard).
   "pc-story": { w: 2400, h: 2400, fit: true },
@@ -65,6 +66,66 @@ export async function cropPhoto(file: Blob, product: Product): Promise<Blob | nu
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/**
+ * Puts a finished postcard design on the card: the card turns portrait for a portrait design, and
+ * the design is shown whole (nothing cropped), any space around it filled with its own paper colour.
+ */
+export async function fitDesign(file: Blob, product: Product): Promise<Blob | null> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (!w || !h) return null;
+    const card = TEMPLATE_PX[product];
+    const portrait = h > w;
+    const outW = portrait ? Math.min(card.w, card.h) : Math.max(card.w, card.h);
+    const outH = portrait ? Math.max(card.w, card.h) : Math.min(card.w, card.h);
+    const canvas = document.createElement("canvas");
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = edgeColour(img, 0, 0, w, h);
+    ctx.fillRect(0, 0, outW, outH);
+    const s = Math.min(outW / w, outH / h);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, (outW - w * s) / 2, (outH - h * s) / 2, w * s, h * s);
+    return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/**
+ * A picture's paper colour: the brighter half of the pixels round the edge of the given area,
+ * so ink lines touching the edge don't darken it.
+ */
+export function edgeColour(img: CanvasImageSource, sx: number, sy: number, sw: number, sh: number): string {
+  const n = 32;
+  const small = document.createElement("canvas");
+  small.width = small.height = n;
+  const s = small.getContext("2d", { willReadFrequently: true });
+  if (!s) return "#ffffff";
+  s.drawImage(img, sx, sy, sw, sh, 0, 0, n, n);
+  const data = s.getImageData(0, 0, n, n).data;
+  const edge: [number, number, number][] = [];
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      if (x > 0 && x < n - 1 && y > 0 && y < n - 1) continue;
+      const i = (y * n + x) * 4;
+      edge.push([data[i]!, data[i + 1]!, data[i + 2]!]);
+    }
+  }
+  const light = edge.sort((a, b) => b[0] + b[1] + b[2] - (a[0] + a[1] + a[2])).slice(0, Math.ceil(edge.length / 2));
+  const avg = (k: 0 | 1 | 2) => Math.round(light.reduce((t, p) => t + p[k], 0) / light.length);
+  return `rgb(${avg(0)}, ${avg(1)}, ${avg(2)})`;
 }
 
 /**
