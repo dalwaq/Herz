@@ -45,7 +45,14 @@ const ASPECT: Record<Product, string> = {
   "pc-a6": "4:3",
   "pc-5x7": "4:3",
   "pc-story": "4:3",
+  "ty-a6": "4:3",
   invite: "4:3",
+  "wed-5x7": "4:3",
+  "baby-5x7": "4:3",
+  // Gift bag and box prints and the monogram are square.
+  "bag-20": "1:1",
+  "mono-10": "1:1",
+  "box-20": "1:1",
   // Wrapping paper: the AI draws one square motif, which the browser repeats across the sheet.
   "wrap-a2": "1:1",
   "env-c6": "4:3",

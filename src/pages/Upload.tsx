@@ -9,6 +9,7 @@ import { TEMPLATES, findTemplate, templatePath, type TemplateKey } from "../lib/
 import { StickerArt, WrapSheet } from "../components/StickerArt";
 import { useLollipops } from "../components/Lollipops";
 import { SignUpPrompt } from "../components/SignUpPrompt";
+import { TemplateSketch } from "../components/TemplateSketch";
 import { Arrow, BackButton, Button } from "../components/ui";
 
 /** Each template's example, shown on its card. */
@@ -36,7 +37,13 @@ const ART: Record<TemplateKey, ReactNode> = {
       className="max-h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(21,21,42,.14)]"
     />
   ),
-  invite: (
+  thankyou: <TemplateSketch kind="thankyou" />,
+  newborn: <TemplateSketch kind="newborn" />,
+  giftbag: <TemplateSketch kind="giftbag" />,
+  monogram: <TemplateSketch kind="monogram" />,
+  giftbox: <TemplateSketch kind="giftbox" />,
+  invite: <TemplateSketch kind="party" />,
+  wedding: (
     <img
       src="/img/invitations/ramez-wedding.webp"
       alt=""

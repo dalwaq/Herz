@@ -1,21 +1,64 @@
 // Products, packs and prices shared by the backend and the website.
 // Prices are stored in fils (1 KD = 1000 fils) to avoid rounding errors.
 
-export const PRODUCTS = ["sticker", "pc-a6", "pc-5x7", "pc-story", "invite", "wrap-a2", "env-c6", "env-a7"] as const;
+export const PRODUCTS = [
+  "sticker",
+  "pc-a6",
+  "pc-5x7",
+  "pc-story",
+  "ty-a6",
+  "invite",
+  "wed-5x7",
+  "baby-5x7",
+  "bag-20",
+  "mono-10",
+  "box-20",
+  "wrap-a2",
+  "env-c6",
+  "env-a7",
+] as const;
 export type Product = (typeof PRODUCTS)[number];
 
 /** Templates people can pick in Create. Envelopes are hidden until their template is ready; add them back here. */
-export const OFFERED = ["sticker", "pc-a6", "pc-5x7", "pc-story", "invite", "wrap-a2"] as const satisfies readonly Product[];
+export const OFFERED = [
+  "sticker",
+  "pc-a6",
+  "pc-5x7",
+  "pc-story",
+  "ty-a6",
+  "invite",
+  "wed-5x7",
+  "baby-5x7",
+  "bag-20",
+  "mono-10",
+  "box-20",
+  "wrap-a2",
+] as const satisfies readonly Product[];
 
 export function isOffered(product: Product): boolean {
   return (OFFERED as readonly Product[]).includes(product);
 }
 
-/** Lollipops to unlock a template: the circle sticker is free, wrapping paper 15, invitations 10, postcards 5. */
+/** Lollipops to unlock each template. The circle sticker is free. */
+const UNLOCK_COST: Record<Product, number> = {
+  sticker: 0,
+  "pc-a6": 5,
+  "pc-5x7": 5,
+  "pc-story": 5,
+  "ty-a6": 1,
+  invite: 10,
+  "wed-5x7": 10,
+  "baby-5x7": 8,
+  "bag-20": 15,
+  "mono-10": 10,
+  "box-20": 15,
+  "wrap-a2": 15,
+  "env-c6": 5,
+  "env-a7": 5,
+};
+
 export function unlockCost(product: Product): number {
-  if (isFree(product)) return 0;
-  if (product === "wrap-a2") return 15;
-  return product === "invite" ? 10 : 5;
+  return isFree(product) ? 0 : UNLOCK_COST[product];
 }
 
 /** Every new account starts with this many lollipops, once, when it is made. */
@@ -35,10 +78,13 @@ export function lollipopDay(nowMs: number): string {
   return new Date(nowMs + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+/** What one lollipop is worth: 0.250 KD. Packs are priced at exactly this, with no bulk discount. */
+export const LOLLIPOP_PRICE_FILS = 250;
+
 export const LOLLIPOP_PACKS = [
-  { lollipops: 10, priceFils: 1110 },
-  { lollipops: 20, priceFils: 2110, popular: true },
-  { lollipops: 60, priceFils: 6110 },
+  { lollipops: 10, priceFils: 10 * LOLLIPOP_PRICE_FILS }, // 2.500 KD
+  { lollipops: 20, priceFils: 20 * LOLLIPOP_PRICE_FILS, popular: true }, // 5.000 KD
+  { lollipops: 60, priceFils: 60 * LOLLIPOP_PRICE_FILS }, // 15.000 KD
 ] as const;
 
 export const PAPERS = ["sticker", "normal", "cardstock"] as const;
@@ -50,7 +96,14 @@ export const PRINT_PRICE_FILS: Record<Product, number> = {
   "pc-a6": 1110,
   "pc-5x7": 1110,
   "pc-story": 1110,
+  "ty-a6": 1110,
   invite: 1110,
+  "wed-5x7": 1110,
+  "baby-5x7": 1110,
+  // Gift bag and box prints (20 × 20 cm) and the 10 × 10 cm monogram: placeholder prices; set the real ones.
+  "bag-20": 2000,
+  "mono-10": 1110,
+  "box-20": 2000,
   // A2 wrapping paper (42 × 59.4 cm): a large-format print. Placeholder price; set the real one.
   "wrap-a2": 3000,
   "env-c6": 1110,

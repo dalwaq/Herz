@@ -10,7 +10,13 @@ export const TEMPLATE_PX: Record<Product, { w: number; h: number; fit?: true }> 
   "pc-5x7": { w: 2100, h: 1500 }, // 17.8 × 12.7 cm (sold as 13 × 18 cm)
   // Story postcards show the whole sketch, uncropped, within this size (see StoryCard).
   "pc-story": { w: 2400, h: 2400, fit: true },
+  "ty-a6": { w: 1748, h: 1240 }, // 14.8 × 10.5 cm
   invite: { w: 2100, h: 1500 }, // 17.8 × 12.7 cm (sold as 13 × 18 cm)
+  "wed-5x7": { w: 2100, h: 1500 }, // 17.8 × 12.7 cm (sold as 13 × 18 cm)
+  "baby-5x7": { w: 2100, h: 1500 }, // 17.8 × 12.7 cm (sold as 13 × 18 cm)
+  "bag-20": { w: 2362, h: 2362 }, // 20 × 20 cm
+  "mono-10": { w: 1181, h: 1181 }, // 10 × 10 cm
+  "box-20": { w: 2362, h: 2362 }, // 20 × 20 cm
   // A2 wrapping paper (42 × 59.4 cm) at 150 dpi: plenty for gift wrap, and small enough for phone browsers to draw.
   "wrap-a2": { w: 2480, h: 3508 },
   "env-c6": { w: 1913, h: 1346 }, // 16.2 × 11.4 cm

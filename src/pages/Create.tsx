@@ -34,7 +34,8 @@ export function Create() {
 
   const [params] = useSearchParams();
   const [product, setProduct] = useState<Product>(() => OFFERED.find((p) => p === params.get("make")) ?? "sticker");
-  const [occasion, setOccasion] = useState<Occasion>("justBecause");
+  // A thank you card starts on the Thank you occasion.
+  const [occasion, setOccasion] = useState<Occasion>(() => (params.get("make") === "ty-a6" ? "thankYou" : "justBecause"));
   const [vibe, setVibe] = useState(PICKABLE_VIBES[0] ?? 0);
   const [text, setText] = useState("");
   // Both start from the situation told on the upload page; only the one this template uses is sent.

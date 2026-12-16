@@ -8,7 +8,13 @@ export const TEMPLATES = [
   { key: "sticker", products: ["sticker"] },
   { key: "postcard", products: ["pc-a6", "pc-5x7"] },
   { key: "story", products: ["pc-story"] },
+  { key: "thankyou", products: ["ty-a6"] },
   { key: "invite", products: ["invite"] },
+  { key: "wedding", products: ["wed-5x7"] },
+  { key: "newborn", products: ["baby-5x7"] },
+  { key: "giftbag", products: ["bag-20"] },
+  { key: "monogram", products: ["mono-10"] },
+  { key: "giftbox", products: ["box-20"] },
   { key: "wrap", products: ["wrap-a2"] },
 ] as const satisfies readonly { key: string; products: readonly Product[] }[];
 
