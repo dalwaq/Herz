@@ -7,6 +7,18 @@ import { wrapTiles } from "../lib/wrapPattern";
 import { StoryCard } from "./StoryCard";
 import { CAPTION_FONT, HALO, HALO_WIDTH, INK, LETTER_SPACING, MAX_FONT, MIN_FONT, PAPER, RING_RADIUS, TEXT_RADIUS, TEXT_SPAN, isRtl } from "../lib/stickerLayout";
 
+/** Cuts an element to a heart, the shape of the 7erz enamel pins. */
+const HEART_PATH = "M50 90C20 70 2 52 2 30 2 14 14 3 28 3c9 0 17 5 22 13C55 8 63 3 72 3c14 0 26 11 26 27 0 22-18 40-48 60z";
+const HEART_URL = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 92'><path d='${HEART_PATH}'/></svg>`)}")`;
+const HEART_MASK = {
+  maskImage: HEART_URL,
+  WebkitMaskImage: HEART_URL,
+  maskSize: "100% 100%",
+  WebkitMaskSize: "100% 100%",
+  maskRepeat: "no-repeat",
+  WebkitMaskRepeat: "no-repeat",
+} as const;
+
 /** Every round sticker on the site is this many pixels across, wherever it is shown. */
 export const STICKER_SIZE = 220;
 
@@ -23,7 +35,7 @@ const SHAPES: Record<Product, { w: number; h: number; r: string }> = {
   "mono-10": { w: 240, h: 240, r: "4px" },
   "box-20": { w: 260, h: 260, r: "4px" },
   "biz-card": { w: 300, h: 194, r: "6px" },
-  "pin-58": { w: 220, h: 220, r: "50%" },
+  "pin-heart": { w: 240, h: 221, r: "0" },
   "wrap-a2": { w: 240, h: 339, r: "2px" },
   "env-c6": { w: 320, h: 225, r: "6px" },
   "env-a7": { w: 314, h: 227, r: "6px" },
@@ -58,6 +70,8 @@ export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = 
   }
   const shape = circle ? SHAPES.sticker : SHAPES[product];
   const isSticker = circle || product === "sticker";
+  // Heart enamel pins: the square design is shown cut to the heart.
+  const heart = product === "pin-heart" && !circle;
   // Styled vibes are finished drawings: shown on paper, not tinted with the vibe colour.
   const styled = vibe !== undefined && isStyled(vibe);
   const color = vibe === undefined ? "#fff" : styled ? PAPER : VIBES[vibe]?.color ?? "#dde1d8";
@@ -73,8 +87,9 @@ export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = 
         aspectRatio: `${shape.w} / ${shape.h}`,
         borderRadius: shape.r,
         background: color,
-        border: isSticker ? "6px solid #fff" : "1px solid #c9cdc2",
-        boxShadow: isSticker ? "0 0 0 1px #b9bfb1, 0 10px 30px rgba(21,21,42,.12)" : "0 10px 30px rgba(21,21,42,.10)",
+        border: isSticker ? "6px solid #fff" : heart ? "none" : "1px solid #c9cdc2",
+        boxShadow: isSticker ? "0 0 0 1px #b9bfb1, 0 10px 30px rgba(21,21,42,.12)" : heart ? "none" : "0 10px 30px rgba(21,21,42,.10)",
+        ...(heart ? HEART_MASK : {}),
       }}
       transition={{ type: "spring", stiffness: 260, damping: 28 }}
     >

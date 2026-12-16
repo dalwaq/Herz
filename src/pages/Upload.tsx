@@ -44,7 +44,10 @@ const ART: Record<TemplateKey, ReactNode> = {
   giftbox: <TemplateSketch kind="giftbox" />,
   business: <TemplateSketch kind="business" />,
   envelope: <TemplateSketch kind="envelope" />,
-  pin: <TemplateSketch kind="pin" />,
+  pin: (
+    // Four of the 7erz heart enamel pins on cream paper.
+    <img src="/img/pins/heart-pins.webp" alt="" loading="lazy" className="max-h-full w-full rounded-xl object-contain" />
+  ),
   invite: <TemplateSketch kind="party" />,
   wedding: (
     <img

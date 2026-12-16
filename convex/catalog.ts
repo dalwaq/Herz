@@ -14,7 +14,7 @@ export const PRODUCTS = [
   "mono-10",
   "box-20",
   "biz-card",
-  "pin-58",
+  "pin-heart",
   "wrap-a2",
   "env-c6",
   "env-a7",
@@ -37,7 +37,7 @@ export const OFFERED = [
   "biz-card",
   "env-c6",
   "env-a7",
-  "pin-58",
+  "pin-heart",
   "wrap-a2",
 ] as const satisfies readonly Product[];
 
@@ -60,7 +60,7 @@ const UNLOCK_COST: Record<Product, number> = {
   "box-20": 15,
   "biz-card": 10,
   "wrap-a2": 15,
-  "pin-58": 20,
+  "pin-heart": 20,
   "env-c6": 15,
   "env-a7": 15,
 };
@@ -116,8 +116,8 @@ export const PRINT_PRICE_FILS: Record<Product, number> = {
   "biz-card": 1110,
   // A2 wrapping paper (42 × 59.4 cm): a large-format print. Placeholder price; set the real one.
   "wrap-a2": 3000,
-  // A round 58 mm button pin: placeholder price; set the real one.
-  "pin-58": 1110,
+  // A 3 cm heart enamel pin: placeholder price; set the real one.
+  "pin-heart": 1110,
   "env-c6": 1110,
   "env-a7": 1110,
 };

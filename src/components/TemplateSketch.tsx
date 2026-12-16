@@ -4,7 +4,7 @@
 const INK = "#555b4e";
 const ACCENT = "#6b1d3a";
 
-export type SketchKind = "thankyou" | "party" | "newborn" | "giftbag" | "monogram" | "giftbox" | "business" | "envelope" | "pin";
+export type SketchKind = "thankyou" | "party" | "newborn" | "giftbag" | "monogram" | "giftbox" | "business" | "envelope";
 
 export function TemplateSketch({ kind }: { kind: SketchKind }) {
   return (
@@ -84,15 +84,6 @@ const DRAWINGS: Record<SketchKind, React.ReactNode> = {
       <path d="M22 49l58 42 58-42" />
       <path d="M22 123l44-36M138 123l-44-36" strokeWidth="1.2" />
       <rect x="112" y="54" width="18" height="20" rx="1" stroke={ACCENT} fill="#f3dde5" strokeWidth="1.4" />
-    </>
-  ),
-  pin: (
-    <>
-      <circle cx="80" cy="80" r="48" fill="#fff" />
-      <circle cx="80" cy="80" r="42" stroke={ACCENT} strokeWidth="1.4" />
-      <circle cx="68" cy="72" r="3" fill={INK} stroke="none" />
-      <circle cx="92" cy="72" r="3" fill={INK} stroke="none" />
-      <path d="M66 98c8 6 20 6 28 0" strokeWidth="1.6" />
     </>
   ),
 };

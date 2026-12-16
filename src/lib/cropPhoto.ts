@@ -18,7 +18,7 @@ export const TEMPLATE_PX: Record<Product, { w: number; h: number; fit?: true }> 
   "mono-10": { w: 1181, h: 1181 }, // 10 × 10 cm
   "box-20": { w: 2362, h: 2362 }, // 20 × 20 cm
   "biz-card": { w: 1004, h: 650 }, // 8.5 × 5.5 cm
-  "pin-58": { w: 685, h: 685 }, // 58 mm round button pin
+  "pin-heart": { w: 354, h: 354 }, // 3 cm heart enamel pin, designed square (the heart is cut from it)
   // A2 wrapping paper (42 × 59.4 cm) at 150 dpi: plenty for gift wrap, and small enough for phone browsers to draw.
   "wrap-a2": { w: 2480, h: 3508 },
   "env-c6": { w: 1913, h: 1346 }, // 16.2 × 11.4 cm
