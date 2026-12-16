@@ -123,6 +123,7 @@ const en = {
   cta: { sticker: "Generate my sticker", postcard: "Make my postcard", envelope: "Make my envelope", invitation: "Make my invitation", wrap: "Make my wrapping paper", card: "Make my card", bag: "Make my gift bag", box: "Make my gift box", monogram: "Make my monogram", pin: "Make my pin" },
   making: "Making it...",
   styling: "Styling your photo... up to a minute",
+  inkingSticker: "Inking your sticker up...",
   styledNote: "This vibe redraws your photo in its style with AI.",
   products: {
     sticker: "Sticker (digital, free)",
@@ -435,6 +436,7 @@ const ar: Dict = {
   cta: { sticker: "اصنع ملصقي", postcard: "اصنع بطاقتي", envelope: "اصنع ظرفي", invitation: "اصنع دعوتي", wrap: "اصنع ورق التغليف", card: "اصنع بطاقتي", bag: "اصنع كيس الهدية", box: "اصنع علبة الهدية", monogram: "اصنع المونوغرام", pin: "اصنع دبوسي" },
   making: "جارٍ التحضير...",
   styling: "نرسم صورتك بالطابع... قد يستغرق دقيقة",
+  inkingSticker: "نحبّر ملصقك...",
   styledNote: "هذا الطابع يعيد رسم صورتك بأسلوبه بالذكاء الاصطناعي.",
   products: {
     sticker: "ملصق (رقمي، مجاني)",

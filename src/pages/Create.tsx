@@ -267,7 +267,8 @@ export function Create() {
             </Button>
           ) : (
             <Button onClick={onGenerate} disabled={busy} className="w-full">
-              {styling ? t.styling : busy ? t.making : t.cta[kind]} {!busy && <Arrow />}
+              {/* Stickers show one playful line for the whole wait; everything else says what step it is on. */}
+              {busy && product === "sticker" ? t.inkingSticker : styling ? t.styling : busy ? t.making : t.cta[kind]} {!busy && <Arrow />}
             </Button>
           )}
         </div>
