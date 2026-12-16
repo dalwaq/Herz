@@ -7,12 +7,25 @@ export type Fills = Record<string, HTMLImageElement | string | undefined>;
 /** Whether a spot has been changed from the design's own artwork. */
 export function isChanged(slot: Slot, fill: Fills[string]): boolean {
   if (slot.kind === "text") return typeof fill === "string" && fill.trim() !== slot.text;
+  if (slot.kind === "logo" && slot.name && typeof fill === "string") return fill.trim() !== "";
   return fill instanceof HTMLImageElement;
+}
+
+/** Required spots the customer hasn't filled with their own picture, logo or words yet. */
+export function missingSpots(design: Design, fills: Fills): Slot[] {
+  return design.slots.filter((s) => {
+    if (!s.required) return false;
+    const fill = fills[s.id];
+    // Emptying the words counts as a change elsewhere (it clears them), but not as their own words.
+    if (typeof fill === "string" && fill.trim() === "") return true;
+    return !isChanged(s, fill);
+  });
 }
 
 /** Loads the fonts the design's words use, so the first drawing already has them. */
 export async function loadDesignFonts(design: Design): Promise<void> {
-  const fonts = design.slots.filter((s): s is TextSlot => s.kind === "text").map((s) => `${s.weight ?? 400} 32px ${s.font}`);
+  const styles = design.slots.flatMap((s) => (s.kind === "text" ? [s] : s.kind === "logo" && s.name ? [s.name] : []));
+  const fonts = styles.map((s) => `${s.weight ?? 400} 32px ${s.font}`);
   await Promise.all(fonts.map((f) => document.fonts.load(f).catch(() => undefined)));
 }
 
@@ -39,7 +52,7 @@ export function drawDesign(canvas: HTMLCanvasElement, design: Design, base: HTML
       const to = px(slot.patch.box ?? slot.box);
       shapePath(ctx, to, slot.patch.shape ?? slot.shape ?? "rect");
       if (slot.patch.from) {
-        ctx.drawImage(softCopy(base, slot.patch.from, to), to.x, to.y);
+        ctx.drawImage(softCopy(base, slot.patch.from, to, slot.patch.feather), to.x, to.y);
       } else {
         ctx.fillStyle = slot.patch.color;
         ctx.fill();
@@ -48,6 +61,11 @@ export function drawDesign(canvas: HTMLCanvasElement, design: Design, base: HTML
     const box = px(slot.box);
     if (slot.kind === "text") {
       drawWords(ctx, slot, String(fill ?? ""), box);
+    } else if (slot.kind === "logo" && slot.name && typeof fill === "string") {
+      // A typed name in place of a logo, written in the design's own lettering.
+      const n = slot.name;
+      const align = slot.align === "end" ? "right" : slot.align === "center" ? "center" : "left";
+      drawWords(ctx, { ...slot, ...n, kind: "text", text: "", align, lines: 1 }, fill, box);
     } else if (fill instanceof HTMLImageElement) {
       ctx.save();
       shapePath(ctx, box, slot.shape ?? "rect");
@@ -56,6 +74,7 @@ export function drawDesign(canvas: HTMLCanvasElement, design: Design, base: HTML
       const ih = fill.naturalHeight;
       if (slot.kind === "photo") {
         // Fills the spot, cropped to its centre.
+        if (slot.blend === "multiply") ctx.globalCompositeOperation = "multiply";
         const s = Math.max(box.w / iw, box.h / ih);
         ctx.drawImage(fill, box.x + (box.w - iw * s) / 2, box.y + (box.h - ih * s) / 2, iw * s, ih * s);
       } else {
@@ -72,7 +91,7 @@ export function drawDesign(canvas: HTMLCanvasElement, design: Design, base: HTML
 }
 
 /** A part of the design, resized to `to`, whose edges fade out so it blends into the paper around it. */
-function softCopy(base: HTMLImageElement, from: Box, to: { w: number; h: number }): HTMLCanvasElement {
+function softCopy(base: HTMLImageElement, from: Box, to: { w: number; h: number }, soft = 0.18): HTMLCanvasElement {
   const w = Math.max(1, Math.round(to.w));
   const h = Math.max(1, Math.round(to.h));
   const nw = base.naturalWidth;
@@ -82,9 +101,24 @@ function softCopy(base: HTMLImageElement, from: Box, to: { w: number; h: number 
   copy.height = h;
   const c = copy.getContext("2d");
   if (!c) return copy;
-  c.drawImage(base, from.x * nw, from.y * nh, from.w * nw, from.h * nh, 0, 0, w, h);
+  // Scaled to the width, then repeated down (every other copy mirrored, so no seam shows) rather
+  // than stretched, which would coarsen the paper's grain.
+  const sx = from.x * nw;
+  const sy = from.y * nh;
+  const sw = from.w * nw;
+  const sh = from.h * nh;
+  const tile = sh * (w / sw);
+  for (let y = 0, i = 0; y < h; y += tile, i++) {
+    c.save();
+    if (i % 2 === 1) {
+      c.translate(0, 2 * y + tile);
+      c.scale(1, -1);
+    }
+    c.drawImage(base, sx, sy, sw, sh, 0, y, w, tile);
+    c.restore();
+  }
   // Fade = horizontal ramp × vertical ramp.
-  const feather = Math.min(w, h) * 0.18;
+  const feather = Math.min(w, h) * soft;
   const mask = document.createElement("canvas");
   mask.width = w;
   mask.height = h;

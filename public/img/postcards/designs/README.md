@@ -27,3 +27,13 @@ A spot the customer doesn't change keeps the design's own artwork. When they do 
 `patch` colour is painted first to cover the old picture or words (or, on textured paper, a clean
 part of the same design is copied over them with soft edges). A version of the design without
 the sample photo and words gives the cleanest result, if you have one.
+
+**AI.** A design with an entry in `convex/designStyles.ts` redraws the customer's picture in that
+style before it is placed (the customer can switch it off or ask for another version). As with the
+sticker styles, the AI gets only the customer's picture and those words, never the design image:
+describe how it is drawn, never what the design shows. Words and logos are never drawn by the AI;
+the website writes them exactly as typed.
+
+**Required spots.** Mark a spot `required` when the design's own content there is someone else's
+photo, brand, name or contact details. The customer can't continue until they've put in their own,
+so nobody can order a card with another business's branding.

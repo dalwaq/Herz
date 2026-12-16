@@ -1,11 +1,12 @@
 import { ConvexError, v } from "convex/values";
-import { action, internalMutation } from "./_generated/server";
+import { action, internalMutation, type ActionCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { product } from "./schema";
 import { MAX_PHOTOS, VIBES, vibeKey, type Product } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUserInAction } from "./users";
 import { STYLE_REFS } from "./styleRefs";
+import { DESIGN_STYLES } from "./designStyles";
 import { fromBase64, toBase64 } from "./base64";
 import { DEFAULT_IMAGINE_MODEL, restyleWithImagineArt } from "./imagineRestyle";
 
@@ -107,76 +108,98 @@ export const restyle = action({
       throw new ConvexError("Please choose a smaller photo.");
     }
     const prompt = style.prompt + (args.product === "wrap-a2" ? WRAP_NOTE : "");
-    const imagineKey = process.env.IMAGINE_API_KEY;
-    const key = process.env.GEMINI_API_KEY;
-    if (!imagineKey && !key) throw new ConvexError("Styling isn't set up yet. Please try again later.");
-    await ctx.runMutation(internal.styles.claim, { guestId: args.guestId });
-
-    if (imagineKey) {
-      return await restyleWithImagineArt(ctx.storage, {
-        key: imagineKey,
-        model: process.env.IMAGINE_IMAGE_MODEL || DEFAULT_IMAGINE_MODEL,
-        prompt,
-        photos,
-        aspectRatio: ASPECT[args.product],
-      });
-    }
-    if (!key) throw new ConvexError("Styling isn't set up yet. Please try again later.");
-
-    const model = process.env.GEMINI_IMAGE_MODEL || DEFAULT_MODEL;
-    const body = {
-      contents: [
-        {
-          role: "user",
-          parts: [
-            { text: prompt },
-            // Only the customer's pictures: see THE RULE above.
-            {
-              text:
-                photos.length === 1
-                  ? "The customer's photo or sketch. Redraw only this image, in the style above:"
-                  : `The customer's ${photos.length} photos or sketches. Combine them into one artwork in the style above, ` +
-                    "keeping the subjects of each together in a single scene, and add nothing that is not in them:",
-            },
-            ...photos.map((p) => ({ inlineData: { mimeType: "image/jpeg", data: toBase64(new Uint8Array(p)) } })),
-          ],
-        },
-      ],
-      generationConfig: {
-        responseModalities: ["IMAGE"],
-        imageConfig: { aspectRatio: ASPECT[args.product] },
-      },
-    };
-
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
-    let res: Response;
-    try {
-      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify(body),
-        signal: abort.signal,
-      });
-    } catch {
-      throw new ConvexError("Styling took too long. Please try again.");
-    } finally {
-      clearTimeout(timer);
-    }
-    if (!res.ok) {
-      // Logged for the developer (never the key); the visitor gets a plain message.
-      console.error(`Gemini ${model} returned ${res.status}: ${(await res.text()).slice(0, 500)}`);
-      throw new ConvexError("We couldn't style this photo. Please try again.");
-    }
-    const json = (await res.json()) as GeminiResponse;
-    const image = json.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
-    if (!image?.data) {
-      console.error(`Gemini ${model} returned no image: ${json.promptFeedback?.blockReason ?? json.candidates?.[0]?.finishReason ?? "unknown"}`);
-      throw new ConvexError("We couldn't style this photo. Please try a different one.");
-    }
-    return fromBase64(image.data).buffer as ArrayBuffer;
+    return await generate(ctx, args.guestId, prompt, photos, ASPECT[args.product]);
   },
 });
+
+/**
+ * Redraws the customer's picture for a ready-made postcard design (src/lib/postcardDesigns.ts) in
+ * that design's style (convex/designStyles.ts) and returns the new image's bytes. The website then
+ * places it in the design with the customer's exact words and logo.
+ */
+export const restyleDesign = action({
+  args: { guestId, design: v.string(), photo: v.bytes() },
+  handler: async (ctx, args): Promise<ArrayBuffer> => {
+    assertGuest(args.guestId);
+    await requireUserInAction(ctx);
+    const style = Object.prototype.hasOwnProperty.call(DESIGN_STYLES, args.design) ? DESIGN_STYLES[args.design] : undefined;
+    if (!style) throw new ConvexError("This design doesn't restyle pictures.");
+    if (args.photo.byteLength === 0 || args.photo.byteLength > MAX_PHOTO_BYTES) throw new ConvexError("Please choose a smaller photo.");
+    return await generate(ctx, args.guestId, style.prompt, [args.photo], style.aspect);
+  },
+});
+
+/** Counts the restyle against the daily limits, then redraws the pictures with ImagineArt or Gemini. */
+async function generate(ctx: ActionCtx, guest: string, prompt: string, photos: ArrayBuffer[], aspectRatio: string): Promise<ArrayBuffer> {
+  const imagineKey = process.env.IMAGINE_API_KEY;
+  const key = process.env.GEMINI_API_KEY;
+  if (!imagineKey && !key) throw new ConvexError("Styling isn't set up yet. Please try again later.");
+  await ctx.runMutation(internal.styles.claim, { guestId: guest });
+
+  if (imagineKey) {
+    return await restyleWithImagineArt(ctx.storage, {
+      key: imagineKey,
+      model: process.env.IMAGINE_IMAGE_MODEL || DEFAULT_IMAGINE_MODEL,
+      prompt,
+      photos,
+      aspectRatio,
+    });
+  }
+  if (!key) throw new ConvexError("Styling isn't set up yet. Please try again later.");
+
+  const model = process.env.GEMINI_IMAGE_MODEL || DEFAULT_MODEL;
+  const body = {
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { text: prompt },
+          // Only the customer's pictures: see THE RULE above.
+          {
+            text:
+              photos.length === 1
+                ? "The customer's photo or sketch. Redraw only this image, in the style above:"
+                : `The customer's ${photos.length} photos or sketches. Combine them into one artwork in the style above, ` +
+                  "keeping the subjects of each together in a single scene, and add nothing that is not in them:",
+          },
+          ...photos.map((p) => ({ inlineData: { mimeType: "image/jpeg", data: toBase64(new Uint8Array(p)) } })),
+        ],
+      },
+    ],
+    generationConfig: {
+      responseModalities: ["IMAGE"],
+      imageConfig: { aspectRatio },
+    },
+  };
+
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(body),
+      signal: abort.signal,
+    });
+  } catch {
+    throw new ConvexError("Styling took too long. Please try again.");
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) {
+    // Logged for the developer (never the key); the visitor gets a plain message.
+    console.error(`Gemini ${model} returned ${res.status}: ${(await res.text()).slice(0, 500)}`);
+    throw new ConvexError("We couldn't style this photo. Please try again.");
+  }
+  const json = (await res.json()) as GeminiResponse;
+  const image = json.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
+  if (!image?.data) {
+    console.error(`Gemini ${model} returned no image: ${json.promptFeedback?.blockReason ?? json.candidates?.[0]?.finishReason ?? "unknown"}`);
+    throw new ConvexError("We couldn't style this photo. Please try a different one.");
+  }
+  return fromBase64(image.data).buffer as ArrayBuffer;
+}
 
 type GeminiResponse = {
   candidates?: { finishReason?: string; content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] } }[];
