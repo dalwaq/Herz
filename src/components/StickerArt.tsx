@@ -23,6 +23,7 @@ const SHAPES: Record<Product, { w: number; h: number; r: string }> = {
   "mono-10": { w: 240, h: 240, r: "4px" },
   "box-20": { w: 260, h: 260, r: "4px" },
   "biz-card": { w: 300, h: 194, r: "6px" },
+  "pin-58": { w: 220, h: 220, r: "50%" },
   "wrap-a2": { w: 240, h: 339, r: "2px" },
   "env-c6": { w: 320, h: 225, r: "6px" },
   "env-a7": { w: 314, h: 227, r: "6px" },

@@ -55,6 +55,8 @@ const ASPECT: Record<Product, string> = {
   "box-20": "1:1",
   // Business card, 8.5 × 5.5 cm.
   "biz-card": "3:2",
+  // Round 58 mm pin, drawn square and cut round.
+  "pin-58": "1:1",
   // Wrapping paper: the AI draws one square motif, which the browser repeats across the sheet.
   "wrap-a2": "1:1",
   "env-c6": "4:3",

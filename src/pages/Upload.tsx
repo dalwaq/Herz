@@ -7,7 +7,7 @@ import { useLang } from "../i18n";
 import { isAcceptedPhoto, useDraft } from "../lib/draft";
 import { TEMPLATES, findTemplate, templatePath, type TemplateKey } from "../lib/templates";
 import { StickerArt, WrapSheet } from "../components/StickerArt";
-import { useLollipops } from "../components/Lollipops";
+import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { SignUpPrompt } from "../components/SignUpPrompt";
 import { TemplateSketch } from "../components/TemplateSketch";
 import { Arrow, BackButton, Button } from "../components/ui";
@@ -43,6 +43,8 @@ const ART: Record<TemplateKey, ReactNode> = {
   monogram: <TemplateSketch kind="monogram" />,
   giftbox: <TemplateSketch kind="giftbox" />,
   business: <TemplateSketch kind="business" />,
+  envelope: <TemplateSketch kind="envelope" />,
+  pin: <TemplateSketch kind="pin" />,
   invite: <TemplateSketch kind="party" />,
   wedding: (
     <img
@@ -77,7 +79,19 @@ function useAccess() {
   const { balance, unlocked, open } = useLollipops();
   const canAfford = (p: Product) =>
     signedOut ? isFree(p) : balance === undefined || isFree(p) || unlocked.includes(p) || balance >= unlockCost(p);
-  return { signedOut, canAfford, openLollipops: open };
+  return { signedOut, canAfford, unlocked, openLollipops: open };
+}
+
+/**
+ * What a template costs to unlock (its cheapest type), shown in the corner of its card: "Free" for
+ * the sticker and "Unlocked" once they've unlocked every type in it.
+ */
+function TemplateCost({ products, unlocked }: { products: readonly Product[]; unlocked: readonly string[] }) {
+  const { t } = useLang();
+  const cost = Math.min(...products.map(unlockCost));
+  if (cost === 0) return <span className="shrink-0 rounded-full bg-moss px-2.5 py-0.5 text-[13px] sm:text-sm">{t.freeTemplate}</span>;
+  if (products.every((p) => unlocked.includes(p))) return <span className="shrink-0 text-[13px] text-slate sm:text-sm">✓ {t.unlockedTemplate}</span>;
+  return <LollipopCost n={cost} className="shrink-0 rounded-full bg-[#fbf3f6] px-2.5 py-0.5 text-[15px] sm:text-base" />;
 }
 
 /** Create: just the templates. Each card opens its own page, where the photo is uploaded. */
@@ -85,7 +99,7 @@ export function Upload() {
   const { t } = useLang();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { signedOut, canAfford, openLollipops } = useAccess();
+  const { signedOut, canAfford, unlocked, openLollipops } = useAccess();
   // The template a signed-out visitor tapped, so sign-up brings them back to it.
   const [asking, setAsking] = useState<TemplateKey | null>(null);
   const closeAsk = useCallback(() => setAsking(null), []);
@@ -115,15 +129,16 @@ export function Upload() {
                 className="flex size-full flex-col gap-2 rounded-[20px] border border-field p-3 text-start sm:gap-3 sm:p-5"
               >
                 <div aria-hidden="true" className={`flex h-[150px] w-full items-center justify-center rounded-2xl transition-[filter,opacity] sm:h-[236px] ${tp.key === "sticker" ? "" : "overflow-hidden bg-moss p-3"} ${off ? "opacity-45 grayscale" : ""}`}>{ART[tp.key]}</div>
-                {/* No prices here: lollipop costs only show in the lollipop pop-up and in Create. */}
                 <b className={`text-[17px] sm:text-[19px] ${off ? "text-slate" : ""}`}>{t.makeCards[tp.key].name}</b>
                 <span className={`text-[14px] leading-snug text-slate sm:text-[15px] ${off ? "opacity-70" : ""}`}>{t.makeCards[tp.key].desc}</span>
-                {off && (
-                  <span className="mt-auto flex items-center gap-1.5 text-[14px] font-semibold sm:text-[15px]">
-                    {!signedOut && <img src="/img/lollipop.png" alt="" className="h-[18px] w-auto" />}
-                    {signedOut ? t.signUpToUse : t.notEnoughLollipops}
+                {/* Why it's greyed (on the left), and what it costs to unlock in the bottom corner. */}
+                <span className="mt-auto flex items-end justify-between gap-2 text-[14px] font-semibold sm:text-[15px]">
+                  <span className="flex items-center gap-1.5">
+                    {off && !signedOut && <img src="/img/lollipop.png" alt="" className="h-[18px] w-auto" />}
+                    {off && (signedOut ? t.signUpToUse : t.notEnoughLollipops)}
                   </span>
-                )}
+                  <TemplateCost products={tp.products} unlocked={unlocked} />
+                </span>
               </motion.button>
             </motion.li>
           );

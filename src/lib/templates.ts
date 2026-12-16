@@ -16,6 +16,8 @@ export const TEMPLATES = [
   { key: "monogram", products: ["mono-10"] },
   { key: "giftbox", products: ["box-20"] },
   { key: "business", products: ["biz-card"] },
+  { key: "envelope", products: ["env-c6", "env-a7"] },
+  { key: "pin", products: ["pin-58"] },
   { key: "wrap", products: ["wrap-a2"] },
 ] as const satisfies readonly { key: string; products: readonly Product[] }[];
 

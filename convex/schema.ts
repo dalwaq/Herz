@@ -14,6 +14,7 @@ export const product = v.union(
   v.literal("mono-10"),
   v.literal("box-20"),
   v.literal("biz-card"),
+  v.literal("pin-58"),
   v.literal("wrap-a2"),
   v.literal("env-c6"),
   v.literal("env-a7"),

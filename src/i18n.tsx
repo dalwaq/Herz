@@ -50,6 +50,8 @@ const en = {
     monogram: { name: "Monogram", desc: "Your initials drawn into a 10 × 10 cm design." },
     giftbox: { name: "Gift boxes", desc: "Your drawing printed for a gift box, 20 × 20 cm." },
     business: { name: "Business card", desc: "A standard 8.5 × 5.5 cm card with your drawing." },
+    envelope: { name: "Envelopes", desc: "C6 or A7, to send your cards in." },
+    pin: { name: "Pins", desc: "A round 58 mm button pin with your drawing." },
     wrap: { name: "Wrapping paper", desc: "An A2 sheet (42 × 59.4 cm) with your drawing as a repeating pattern." },
   },
   artistsTitle: "Discover artists",
@@ -101,7 +103,7 @@ const en = {
   whatMaking: "What are you making?",
   occasionQ: "What's the occasion?",
   vibeQ: "Pick a vibe:",
-  textOn: { sticker: "Text on sticker:", postcard: "Text on postcard:", envelope: "Text on envelope:", invitation: "Text on invitation:", wrap: "Text:", card: "Text on card:", bag: "Text on bag:", box: "Text on box:", monogram: "Initials:" },
+  textOn: { sticker: "Text on sticker:", postcard: "Text on postcard:", envelope: "Text on envelope:", invitation: "Text on invitation:", wrap: "Text:", card: "Text on card:", bag: "Text on bag:", box: "Text on box:", monogram: "Initials:", pin: "Text on pin:" },
   textPh: "Enter text here...",
   info: "Additional information",
   storyLayoutQ: "Layout",
@@ -118,7 +120,7 @@ const en = {
   unlockWith: "Unlock it with",
   unlock: "Unlock",
   unlockFor: "Unlock for",
-  cta: { sticker: "Generate my sticker", postcard: "Make my postcard", envelope: "Make my envelope", invitation: "Make my invitation", wrap: "Make my wrapping paper", card: "Make my card", bag: "Make my gift bag", box: "Make my gift box", monogram: "Make my monogram" },
+  cta: { sticker: "Generate my sticker", postcard: "Make my postcard", envelope: "Make my envelope", invitation: "Make my invitation", wrap: "Make my wrapping paper", card: "Make my card", bag: "Make my gift bag", box: "Make my gift box", monogram: "Make my monogram", pin: "Make my pin" },
   making: "Making it...",
   styling: "Styling your photo... up to a minute",
   styledNote: "This vibe redraws your photo in its style with AI.",
@@ -136,8 +138,9 @@ const en = {
     "box-20": "Gift box · 20 × 20 cm — 15 lollipops",
     "biz-card": "Business card · 8.5 × 5.5 cm — 10 lollipops",
     "wrap-a2": "Wrapping paper · A2 (42 × 59.4 cm) — 15 lollipops",
-    "env-c6": "Envelope · C6 (11.4 × 16.2 cm) — 5 lollipops",
-    "env-a7": "Envelope · A7 (13.3 × 18.4 cm) — 5 lollipops",
+    "pin-58": "Pin · 58 mm round — 20 lollipops",
+    "env-c6": "Envelope · C6 (11.4 × 16.2 cm) — 15 lollipops",
+    "env-a7": "Envelope · A7 (13.3 × 18.4 cm) — 15 lollipops",
   } satisfies Record<Product, string>,
   sizes: {
     sticker: "Sticker",
@@ -153,6 +156,7 @@ const en = {
     "box-20": "Gift box · 20 × 20 cm",
     "biz-card": "Business card · 8.5 × 5.5 cm",
     "wrap-a2": "Wrapping paper · A2 · 42 × 59.4 cm",
+    "pin-58": "Pin · 58 mm",
     "env-c6": "C6 · 11.4 × 16.2 cm",
     "env-a7": "A7 · 13.3 × 18.4 cm",
   } satisfies Record<Product, string>,
@@ -257,6 +261,8 @@ const en = {
   signUpGift: "Sign up to create free stickers",
   signUpPromptTitle: "Sign up to make your sticker",
   signUpToMake: (name: string) => `Sign up to make your ${name.toLowerCase()}`,
+  freeTemplate: "Free",
+  unlockedTemplate: "Unlocked",
   signUpPromptBody: (n: number) => `It's free, and a new account starts with ${n} lollipops for postcards, stories and invites.`,
   signUpEmail: "Sign up with email",
   haveAccount: "Already have an account?",
@@ -359,6 +365,8 @@ const ar: Dict = {
     monogram: { name: "مونوغرام", desc: "حروفك الأولى في تصميم 10 × 10 سم." },
     giftbox: { name: "علب هدايا", desc: "رسمتك مطبوعة لعلبة هدية، 20 × 20 سم." },
     business: { name: "بطاقة عمل", desc: "بطاقة قياسية 8.5 × 5.5 سم برسمتك." },
+    envelope: { name: "أظرف", desc: "C6 أو A7، لترسل بطاقاتك فيها." },
+    pin: { name: "دبابيس", desc: "دبوس دائري 58 مم برسمتك." },
     wrap: { name: "ورق تغليف", desc: "ورقة A2 (42 × 59.4 سم) برسمتك كنقشة متكررة." },
   },
   artistsTitle: "اكتشف الفنانين",
@@ -408,7 +416,7 @@ const ar: Dict = {
   whatMaking: "ماذا تصنع؟",
   occasionQ: "ما المناسبة؟",
   vibeQ: "اختر الطابع:",
-  textOn: { sticker: "النص على الملصق:", postcard: "النص على البطاقة:", envelope: "النص على الظرف:", invitation: "النص على الدعوة:", wrap: "النص:", card: "النص على البطاقة:", bag: "النص على الكيس:", box: "النص على العلبة:", monogram: "الحروف:" },
+  textOn: { sticker: "النص على الملصق:", postcard: "النص على البطاقة:", envelope: "النص على الظرف:", invitation: "النص على الدعوة:", wrap: "النص:", card: "النص على البطاقة:", bag: "النص على الكيس:", box: "النص على العلبة:", monogram: "الحروف:", pin: "النص على الدبوس:" },
   textPh: "اكتب النص هنا...",
   info: "معلومات إضافية",
   storyLayoutQ: "التصميم",
@@ -425,7 +433,7 @@ const ar: Dict = {
   unlockWith: "افتحه بـ",
   unlock: "افتح القالب",
   unlockFor: "افتح بـ",
-  cta: { sticker: "اصنع ملصقي", postcard: "اصنع بطاقتي", envelope: "اصنع ظرفي", invitation: "اصنع دعوتي", wrap: "اصنع ورق التغليف", card: "اصنع بطاقتي", bag: "اصنع كيس الهدية", box: "اصنع علبة الهدية", monogram: "اصنع المونوغرام" },
+  cta: { sticker: "اصنع ملصقي", postcard: "اصنع بطاقتي", envelope: "اصنع ظرفي", invitation: "اصنع دعوتي", wrap: "اصنع ورق التغليف", card: "اصنع بطاقتي", bag: "اصنع كيس الهدية", box: "اصنع علبة الهدية", monogram: "اصنع المونوغرام", pin: "اصنع دبوسي" },
   making: "جارٍ التحضير...",
   styling: "نرسم صورتك بالطابع... قد يستغرق دقيقة",
   styledNote: "هذا الطابع يعيد رسم صورتك بأسلوبه بالذكاء الاصطناعي.",
@@ -443,8 +451,9 @@ const ar: Dict = {
     "box-20": "علبة هدية · 20 × 20 سم — 15 مصاصة",
     "biz-card": "بطاقة عمل · 8.5 × 5.5 سم — 10 مصاصات",
     "wrap-a2": "ورق تغليف · A2 (42 × 59.4 سم) — 15 مصاصة",
-    "env-c6": "ظرف · C6 (11.4 × 16.2 سم) — 5 مصاصات",
-    "env-a7": "ظرف · A7 (13.3 × 18.4 سم) — 5 مصاصات",
+    "pin-58": "دبوس · دائري 58 مم — 20 مصاصة",
+    "env-c6": "ظرف · C6 (11.4 × 16.2 سم) — 15 مصاصة",
+    "env-a7": "ظرف · A7 (13.3 × 18.4 سم) — 15 مصاصة",
   },
   sizes: {
     sticker: "ملصق",
@@ -460,6 +469,7 @@ const ar: Dict = {
     "box-20": "علبة هدية · 20 × 20 سم",
     "biz-card": "بطاقة عمل · 8.5 × 5.5 سم",
     "wrap-a2": "ورق تغليف · A2 · 42 × 59.4 سم",
+    "pin-58": "دبوس · 58 مم",
     "env-c6": "C6 · 11.4 × 16.2 سم",
     "env-a7": "A7 · 13.3 × 18.4 سم",
   },
@@ -561,6 +571,8 @@ const ar: Dict = {
   signUpGift: "أنشئ حساباً لتصنع ملصقات مجانية",
   signUpPromptTitle: "أنشئ حساباً لتصنع ملصقك",
   signUpToMake: (name: string) => `أنشئ حساباً لتصنع ${name}`,
+  freeTemplate: "مجاني",
+  unlockedTemplate: "مفتوح",
   signUpPromptBody: (n: number) => `إنشاء الحساب مجاني، ويبدأ الحساب الجديد بـ ${n.toLocaleString("ar-EG")} مصّاصة للبطاقات والقصص والدعوات.`,
   signUpEmail: "إنشاء حساب بالبريد الإلكتروني",
   haveAccount: "لديك حساب بالفعل؟",
@@ -647,7 +659,7 @@ export function useLang(): Ctx {
   return ctx;
 }
 
-export function productKind(p: Product): "sticker" | "postcard" | "invitation" | "envelope" | "wrap" | "card" | "bag" | "box" | "monogram" {
+export function productKind(p: Product): "sticker" | "postcard" | "invitation" | "envelope" | "wrap" | "card" | "bag" | "box" | "monogram" | "pin" {
   if (p === "sticker") return "sticker";
   if (p === "wrap-a2") return "wrap";
   if (p === "invite" || p === "wed-5x7") return "invitation";
@@ -655,5 +667,6 @@ export function productKind(p: Product): "sticker" | "postcard" | "invitation" |
   if (p === "bag-20") return "bag";
   if (p === "box-20") return "box";
   if (p === "mono-10") return "monogram";
+  if (p === "pin-58") return "pin";
   return p.startsWith("pc-") ? "postcard" : "envelope";
 }
