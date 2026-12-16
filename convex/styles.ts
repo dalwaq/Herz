@@ -53,6 +53,8 @@ const ASPECT: Record<Product, string> = {
   "bag-20": "1:1",
   "mono-10": "1:1",
   "box-20": "1:1",
+  // Business card, 8.5 × 5.5 cm.
+  "biz-card": "3:2",
   // Wrapping paper: the AI draws one square motif, which the browser repeats across the sheet.
   "wrap-a2": "1:1",
   "env-c6": "4:3",

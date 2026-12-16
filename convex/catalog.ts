@@ -13,6 +13,7 @@ export const PRODUCTS = [
   "bag-20",
   "mono-10",
   "box-20",
+  "biz-card",
   "wrap-a2",
   "env-c6",
   "env-a7",
@@ -32,6 +33,7 @@ export const OFFERED = [
   "bag-20",
   "mono-10",
   "box-20",
+  "biz-card",
   "wrap-a2",
 ] as const satisfies readonly Product[];
 
@@ -52,6 +54,7 @@ const UNLOCK_COST: Record<Product, number> = {
   "bag-20": 15,
   "mono-10": 10,
   "box-20": 15,
+  "biz-card": 10,
   "wrap-a2": 15,
   "env-c6": 5,
   "env-a7": 5,
@@ -104,6 +107,8 @@ export const PRINT_PRICE_FILS: Record<Product, number> = {
   "bag-20": 2000,
   "mono-10": 1110,
   "box-20": 2000,
+  // Business cards (8.5 × 5.5 cm): placeholder price; set the real one.
+  "biz-card": 1110,
   // A2 wrapping paper (42 × 59.4 cm): a large-format print. Placeholder price; set the real one.
   "wrap-a2": 3000,
   "env-c6": 1110,

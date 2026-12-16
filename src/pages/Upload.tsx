@@ -42,6 +42,7 @@ const ART: Record<TemplateKey, ReactNode> = {
   giftbag: <TemplateSketch kind="giftbag" />,
   monogram: <TemplateSketch kind="monogram" />,
   giftbox: <TemplateSketch kind="giftbox" />,
+  business: <TemplateSketch kind="business" />,
   invite: <TemplateSketch kind="party" />,
   wedding: (
     <img

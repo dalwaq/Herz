@@ -49,6 +49,7 @@ const en = {
     giftbag: { name: "Gift bags", desc: "Your drawing printed for a gift bag, 20 × 20 cm." },
     monogram: { name: "Monogram", desc: "Your initials drawn into a 10 × 10 cm design." },
     giftbox: { name: "Gift boxes", desc: "Your drawing printed for a gift box, 20 × 20 cm." },
+    business: { name: "Business card", desc: "A standard 8.5 × 5.5 cm card with your drawing." },
     wrap: { name: "Wrapping paper", desc: "An A2 sheet (42 × 59.4 cm) with your drawing as a repeating pattern." },
   },
   artistsTitle: "Discover artists",
@@ -133,6 +134,7 @@ const en = {
     "bag-20": "Gift bag · 20 × 20 cm — 15 lollipops",
     "mono-10": "Monogram · 10 × 10 cm — 10 lollipops",
     "box-20": "Gift box · 20 × 20 cm — 15 lollipops",
+    "biz-card": "Business card · 8.5 × 5.5 cm — 10 lollipops",
     "wrap-a2": "Wrapping paper · A2 (42 × 59.4 cm) — 15 lollipops",
     "env-c6": "Envelope · C6 (11.4 × 16.2 cm) — 5 lollipops",
     "env-a7": "Envelope · A7 (13.3 × 18.4 cm) — 5 lollipops",
@@ -149,6 +151,7 @@ const en = {
     "bag-20": "Gift bag · 20 × 20 cm",
     "mono-10": "Monogram · 10 × 10 cm",
     "box-20": "Gift box · 20 × 20 cm",
+    "biz-card": "Business card · 8.5 × 5.5 cm",
     "wrap-a2": "Wrapping paper · A2 · 42 × 59.4 cm",
     "env-c6": "C6 · 11.4 × 16.2 cm",
     "env-a7": "A7 · 13.3 × 18.4 cm",
@@ -355,6 +358,7 @@ const ar: Dict = {
     giftbag: { name: "أكياس هدايا", desc: "رسمتك مطبوعة لكيس هدية، 20 × 20 سم." },
     monogram: { name: "مونوغرام", desc: "حروفك الأولى في تصميم 10 × 10 سم." },
     giftbox: { name: "علب هدايا", desc: "رسمتك مطبوعة لعلبة هدية، 20 × 20 سم." },
+    business: { name: "بطاقة عمل", desc: "بطاقة قياسية 8.5 × 5.5 سم برسمتك." },
     wrap: { name: "ورق تغليف", desc: "ورقة A2 (42 × 59.4 سم) برسمتك كنقشة متكررة." },
   },
   artistsTitle: "اكتشف الفنانين",
@@ -437,6 +441,7 @@ const ar: Dict = {
     "bag-20": "كيس هدية · 20 × 20 سم — 15 مصاصة",
     "mono-10": "مونوغرام · 10 × 10 سم — 10 مصاصات",
     "box-20": "علبة هدية · 20 × 20 سم — 15 مصاصة",
+    "biz-card": "بطاقة عمل · 8.5 × 5.5 سم — 10 مصاصات",
     "wrap-a2": "ورق تغليف · A2 (42 × 59.4 سم) — 15 مصاصة",
     "env-c6": "ظرف · C6 (11.4 × 16.2 سم) — 5 مصاصات",
     "env-a7": "ظرف · A7 (13.3 × 18.4 سم) — 5 مصاصات",
@@ -453,6 +458,7 @@ const ar: Dict = {
     "bag-20": "كيس هدية · 20 × 20 سم",
     "mono-10": "مونوغرام · 10 × 10 سم",
     "box-20": "علبة هدية · 20 × 20 سم",
+    "biz-card": "بطاقة عمل · 8.5 × 5.5 سم",
     "wrap-a2": "ورق تغليف · A2 · 42 × 59.4 سم",
     "env-c6": "C6 · 11.4 × 16.2 سم",
     "env-a7": "A7 · 13.3 × 18.4 سم",
@@ -645,7 +651,7 @@ export function productKind(p: Product): "sticker" | "postcard" | "invitation" |
   if (p === "sticker") return "sticker";
   if (p === "wrap-a2") return "wrap";
   if (p === "invite" || p === "wed-5x7") return "invitation";
-  if (p === "ty-a6" || p === "baby-5x7") return "card";
+  if (p === "ty-a6" || p === "baby-5x7" || p === "biz-card") return "card";
   if (p === "bag-20") return "bag";
   if (p === "box-20") return "box";
   if (p === "mono-10") return "monogram";
