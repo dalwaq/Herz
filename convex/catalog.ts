@@ -133,7 +133,12 @@ export const VIBES = [
   { name: "Sprinkles", color: "#b9e3cf" },
   // Added after the others so saved stickers keep their vibe index.
   { name: "Poetic Beast", color: "#f1efe9" },
+  // The photo as it is: no AI redraw, and white so the photo isn't tinted.
+  { name: "No style", color: "#ffffff" },
 ] as const;
+
+/** Index of the "No style" vibe: the photo kept as it is. */
+export const NO_STYLE_VIBE: number = VIBES.findIndex((v) => v.name === "No style");
 
 /** A vibe's folder name under styles/: its name in lowercase, spaces as dashes ("Poetic Beast" → "poetic-beast"). */
 export function vibeKey(name: string): string {

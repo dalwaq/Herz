@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { VIBES } from "../../convex/catalog";
+import { NO_STYLE_VIBE, VIBES } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { PICKABLE_VIBES, vibeIcon } from "../lib/styles";
 
@@ -10,18 +10,22 @@ export function VibePicker({ vibe, onChange }: { vibe: number; onChange: (vibe: 
     <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
       <legend className="mb-2.5 p-0 text-lg font-semibold">{t.vibeQ}</legend>
       <div className="flex flex-wrap gap-[18px]">
-        {VIBES.map((v, i) => ({ v, i })).filter(({ i }) => PICKABLE_VIBES.includes(i)).map(({ v, i }) => (
+        {PICKABLE_VIBES.map((i) => ({ v: VIBES[i], i })).map(({ v, i }) => (
           <button key={v.name} type="button" onClick={() => onChange(i)} aria-pressed={i === vibe} className="flex flex-col items-center gap-1.5">
             <motion.span
-              className="block size-[60px] rounded-full"
-              style={{ background: vibeIcon(i) ? `url("${vibeIcon(i)}") center / cover no-repeat ${v.color}` : v.color }}
+              className="flex size-[60px] items-center justify-center rounded-full text-center text-[11px] leading-tight font-semibold text-[#3a3f5c]"
+              style={{
+                background: i === NO_STYLE_VIBE ? "#d9dbe3" : vibeIcon(i) ? `url("${vibeIcon(i)}") center / cover no-repeat ${v.color}` : v.color,
+              }}
               animate={{
                 boxShadow: i === vibe ? "inset 0 0 0 3px #fff, 0 0 0 2px #111" : "inset 0 0 0 0 #fff, 0 0 0 1px #e2e4ee",
                 scale: i === vibe ? 1.06 : 1,
               }}
               whileHover={{ scale: 1.1 }}
-            />
-            <span className="text-[13px] text-[#3a3f5c]">{v.name}</span>
+            >
+              {i === NO_STYLE_VIBE && t.noStyle}
+            </motion.span>
+            <span className="text-[13px] text-[#3a3f5c]">{i === NO_STYLE_VIBE ? t.asIs : v.name}</span>
           </button>
         ))}
       </div>

@@ -116,6 +116,8 @@ const en = {
   // create
   whatMaking: "What are you making?",
   vibeQ: "Pick a style:",
+  noStyle: "No style",
+  asIs: "As is",
   textOn: { sticker: "Text on sticker:", postcard: "Text on postcard:", envelope: "Text on envelope:", invitation: "Text on invitation:", wrap: "Text:", card: "Text on card:", bag: "Text on bag:", box: "Text on box:", monogram: "Initials:", pin: "Text on pin:" },
   textPh: "Enter text here...",
   info: "Additional information",
@@ -454,6 +456,8 @@ const ar: Dict = {
   situationPh: "مثلاً: بلكونة جدّتي في الزمالك، حيث كنّا نشرب الشاي كل جمعة.",
   whatMaking: "ماذا تصنع؟",
   vibeQ: "اختر الأسلوب:",
+  noStyle: "بدون أسلوب",
+  asIs: "كما هي",
   textOn: { sticker: "النص على الملصق:", postcard: "النص على البطاقة:", envelope: "النص على الظرف:", invitation: "النص على الدعوة:", wrap: "النص:", card: "النص على البطاقة:", bag: "النص على الكيس:", box: "النص على العلبة:", monogram: "الحروف:", pin: "النص على الدبوس:" },
   textPh: "اكتب النص هنا...",
   info: "معلومات إضافية",
