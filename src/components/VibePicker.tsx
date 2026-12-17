@@ -10,7 +10,7 @@ export function VibePicker({ vibe, onChange }: { vibe: number; onChange: (vibe: 
     <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
       <legend className="mb-2.5 p-0 text-lg font-semibold">{t.vibeQ}</legend>
       <div className="flex flex-wrap gap-[18px]">
-        {PICKABLE_VIBES.map((i) => ({ v: VIBES[i], i })).map(({ v, i }) => (
+        {PICKABLE_VIBES.flatMap((i) => { const v = VIBES[i]; return v ? [{ v, i }] : []; }).map(({ v, i }) => (
           <button key={v.name} type="button" onClick={() => onChange(i)} aria-pressed={i === vibe} className="flex flex-col items-center gap-1.5">
             <motion.span
               className="flex size-[60px] items-center justify-center rounded-full text-center text-[11px] leading-tight font-semibold text-[#3a3f5c]"
