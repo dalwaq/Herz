@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { RequireAccount, RequireAdmin } from "./lib/auth";
 import { About } from "./pages/About";
@@ -21,6 +21,9 @@ export function App() {
   return (
     <Routes>
       <Route index element={<Splash />} />
+      {/* The old static site lived under /app/*.html (and /index.html); bookmarks and browser autocomplete still send people there. */}
+      <Route path="app/*" element={<Navigate to="/" replace />} />
+      <Route path="index.html" element={<Navigate to="/" replace />} />
       <Route element={<Layout />}>
         <Route path="feed" element={<Home />} />
         {/* Anyone can browse the templates; each template's page (/upload/<key>) and making it need an account. */}
