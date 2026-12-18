@@ -5,6 +5,8 @@ import { useLang } from "../i18n";
 
 const primary =
   "inline-flex h-14 items-center justify-center gap-2 rounded-full bg-black px-7 text-[17px] font-semibold text-white disabled:opacity-50";
+const sage =
+  "inline-flex h-14 items-center justify-center gap-2 rounded-full bg-sage px-7 text-[17px] font-semibold text-white disabled:opacity-50";
 const secondary =
   "inline-flex h-14 items-center justify-center gap-2 rounded-full border-[1.5px] border-black bg-white px-7 text-[17px] font-semibold text-black disabled:opacity-50";
 
@@ -28,10 +30,10 @@ export function Button({ variant = "primary", className = "", ...rest }: HTMLMot
 }
 
 /** A router link styled as a button, with the same hover and press motion. */
-export function ButtonLink({ variant = "primary", className = "", children, ...rest }: LinkProps & { variant?: "primary" | "secondary"; children: ReactNode }) {
+export function ButtonLink({ variant = "primary", className = "", children, ...rest }: LinkProps & { variant?: "primary" | "secondary" | "sage"; children: ReactNode }) {
   return (
     <motion.span whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} className="inline-flex">
-      <Link className={`${variant === "primary" ? primary : secondary} w-full ${className}`} {...rest}>
+      <Link className={`${variant === "primary" ? primary : variant === "sage" ? sage : secondary} w-full ${className}`} {...rest}>
         {children}
       </Link>
     </motion.span>
