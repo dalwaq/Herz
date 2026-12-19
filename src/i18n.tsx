@@ -42,7 +42,7 @@ const en = {
   makeCards: {
     sticker: { name: "Sticker", desc: "A round sticker that you can use anywhere: as a sticker, a profile picture, or an album cover." },
     postcard: { name: "Postcard", desc: "A5 or 13 × 18 cm, ready to print." },
-    story: { name: "Story postcard", desc: "A5 landscape and punched, with your story and its measurements." },
+    story: { name: "Story postcard", desc: "The story of a special piece, who made it or gave it and why it matters." },
     thankyou: { name: "Thank you card", desc: "A6 (10.5 × 14.8 cm), to say thank you." },
     invite: { name: "Party invitation", desc: "13 × 18 cm, for parties and gatherings." },
     wedding: { name: "Wedding", desc: "A 13 × 18 cm wedding invitation." },
@@ -385,7 +385,7 @@ const ar: Dict = {
   makeCards: {
     sticker: { name: "ملصق", desc: "ملصق دائري تستخدمه في كل مكان: كملصق، أو صورة شخصية، أو غلاف ألبوم." },
     postcard: { name: "بطاقة بريدية", desc: "A5 أو 13 × 18 سم، جاهزة للطباعة." },
-    story: { name: "بطاقة قصة", desc: "A5 بالعرض بحافة مثقّبة، مع قصتك ومقاساتها." },
+    story: { name: "بطاقة قصة", desc: "قصة قطعة مميزة، من صنعها أو أهداها ولماذا تهمّك." },
     thankyou: { name: "بطاقة شكر", desc: "A6 (10.5 × 14.8 سم)، لتقول شكراً." },
     invite: { name: "دعوة حفلة", desc: "13 × 18 سم، للحفلات والمناسبات." },
     wedding: { name: "زفاف", desc: "دعوة زفاف 13 × 18 سم." },
