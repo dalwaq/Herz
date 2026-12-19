@@ -220,11 +220,8 @@ export type MonogramLetter = (typeof MONOGRAM_LETTERS)[number];
 /** Other spellings of the same letters: hamza and madda forms, alif maqsura, ta marbuta. */
 const LETTER_FORMS: Record<string, string> = { "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ئ": "ي", "ؤ": "و", "ة": "ه" };
 
-/**
- * The two Arabic letters of a monogram, in the order typed (spaces, "&", tatweel and harakat
- * ignored), or null unless there are exactly two of the 28 letters and nothing else.
- */
-export function monogramLetters(input: string): [MonogramLetter, MonogramLetter] | null {
+/** The Arabic letters in some text (spaces, "&", tatweel and harakat ignored), or null if it has anything else. */
+function arabicLetters(input: string): MonogramLetter[] | null {
   const found: MonogramLetter[] = [];
   for (const c of Array.from(input.normalize("NFC"))) {
     if (/[\s&+\u0640\u064B-\u065F\u0670]/u.test(c)) continue;
@@ -232,5 +229,17 @@ export function monogramLetters(input: string): [MonogramLetter, MonogramLetter]
     if (!letter) return null;
     found.push(letter);
   }
-  return found.length === 2 ? [found[0]!, found[1]!] : null;
+  return found;
+}
+
+/** One of the 28 letters, or null unless the text is exactly one letter. */
+export function monogramLetter(input: string): MonogramLetter | null {
+  const found = arabicLetters(input);
+  return found?.length === 1 ? found[0]! : null;
+}
+
+/** The two letters of a monogram, in order, or null unless the text is exactly two of the 28 letters. */
+export function monogramLetters(input: string): [MonogramLetter, MonogramLetter] | null {
+  const found = arabicLetters(input);
+  return found?.length === 2 ? [found[0]!, found[1]!] : null;
 }
