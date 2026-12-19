@@ -11,7 +11,7 @@ import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
 import { StickerArt } from "../components/StickerArt";
 import { isStyled } from "../lib/styles";
-import { greetingCardImage } from "../lib/greetingCardImage";
+import { fetchImage } from "../lib/fetchImage";
 import { saveToDevice, storyCardImage } from "../lib/storyCardImage";
 import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { useToast } from "../components/Toast";
@@ -62,7 +62,9 @@ export function Result() {
   const isStory = sticker.product === "pc-story";
   const digital = isDigital(sticker.product);
 
-  // Story cards and digital greeting cards: the whole card as one picture, to send from or save to their phone.
+  // The finished picture, saved to the phone's photos (the share sheet's "Save Image", or a download
+  // on a computer). Story cards are redrawn whole; everything else is the stored picture. It also
+  // goes into their library on the site, which "Choose from your library" uses.
   async function onSaveToPhone() {
     if (!sticker) return;
     // A digital greeting card costs a lollipop to send or save, once; after that it's free.
@@ -71,13 +73,14 @@ export function Result() {
     setSaving(true);
     try {
       if (toPay) await payDownload({ guestId, stickerId: sticker._id });
-      const blob = digital
-        ? sticker.url ? await greetingCardImage(sticker.url) : null
-        : await storyCardImage({ src: sticker.url, title: sticker.text, story: sticker.story, measure: sticker.measure, layout: sticker.layout });
-      if (!blob) throw new Error("card couldn't be drawn");
-      const fallback = digital ? "greeting-card" : "story-card";
-      const ext = digital ? "jpg" : "png";
+      const blob = isStory
+        ? await storyCardImage({ src: sticker.url, title: sticker.text, story: sticker.story, measure: sticker.measure, layout: sticker.layout })
+        : sticker.url ? await fetchImage(sticker.url) : null;
+      if (!blob) throw new Error("picture couldn't be loaded");
+      const fallback = digital ? "greeting-card" : isStory ? "story-card" : "7erz";
+      const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
       await saveToDevice(blob, `${(sticker.text || fallback).replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").toLowerCase() || fallback}.${ext}`);
+      if (!sticker.saved) void save({ guestId, id: sticker._id }).catch(() => undefined);
     } catch (err) {
       toast(errorMessage(err, t.error));
     } finally {
@@ -99,20 +102,15 @@ export function Result() {
           {!isStyled(sticker.vibe) && sticker.vibe !== NO_STYLE_VIBE && <p className="m-0 rounded-2xl bg-[#fbf3f6] px-4 py-3 text-sm leading-relaxed text-[#5a3344]">{t.aiSoon}</p>}
           {sticker.mine ? (
             <div className="mt-2 flex flex-col gap-3">
-              <Button variant="secondary" disabled={busy || sticker.saved} onClick={() => run(save, t.saved)}>
-                {sticker.saved ? `✓ ${t.saved}` : t.save}
-              </Button>
               {/* Private until sent: a moderator then approves it onto the live feed. */}
               <Button variant="secondary" disabled={busy || sticker.sent} onClick={() => run(sendToFeed, t.sentToast)}>
                 {sticker.approved ? `✓ ${t.onFeed}` : sticker.sent ? `✓ ${t.shared}` : t.sendToFeed}
               </Button>
               {!sticker.approved && <p className="m-0 text-center text-sm text-slate">{isStory ? t.storyReviewNote : t.reviewNote}</p>}
-              {(isStory || digital) && (
-                <Button variant={digital ? "primary" : "secondary"} disabled={saving} onClick={onSaveToPhone}>
-                  {saving ? t.savingToPhone : digital ? t.shareCard : t.saveToPhone}
-                  {digital && !sticker.downloaded && !saving && <LollipopCost n={DOWNLOAD_COST} className="ms-2" />}
-                </Button>
-              )}
+              <Button variant={digital ? "primary" : "secondary"} disabled={saving} onClick={onSaveToPhone}>
+                {saving ? t.savingToPhone : digital ? t.shareCard : t.saveToPhone}
+                {digital && !sticker.downloaded && !saving && <LollipopCost n={DOWNLOAD_COST} className="ms-2" />}
+              </Button>
               {/* Digital greeting cards are never printed. */}
               {!digital && (
                 <ButtonLink to={`/print/${sticker._id}`}>

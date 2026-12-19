@@ -24,7 +24,10 @@ const DRAWINGS: Record<SketchKind, React.ReactNode> = {
       <path d="M72 26h16" strokeWidth="1.6" />
       <rect x="57" y="36" width="46" height="88" rx="3" fill="#f3dde5" stroke={ACCENT} strokeWidth="1.4" />
       <path d="M80 54l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" stroke={ACCENT} fill="#fff" strokeWidth="1.4" />
-      <text x="80" y="102" textAnchor="middle" fontSize="9" style={script}>Greetings</text>
+      <text x="80" y="96" textAnchor="middle" fontSize="9" style={script}>
+        <tspan x="80">Happy</tspan>
+        <tspan x="80" dy="11">holidays</tspan>
+      </text>
       <path d="M118 40l4-4M124 52h5M116 28l1-5" stroke={ACCENT} strokeWidth="2" />
     </>
   ),

@@ -1,9 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useConvexAuth } from "convex/react";
+import { useConvexAuth, useMutation } from "convex/react";
+import { api } from "../../convex/_generated/api";
 import { useCallback, useEffect, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { MAX_INFO, MAX_PHOTOS, isFree, unlockCost, type Product } from "../../convex/catalog";
 import { useLang } from "../i18n";
+import { errorMessage } from "../lib/errors";
+import { guestId } from "../lib/guest";
+import { useToast } from "../components/Toast";
 import { isAcceptedPhoto, useDraft } from "../lib/draft";
 import { TEMPLATES, findTemplate, templatePath, type TemplateKey } from "../lib/templates";
 import { DESIGNS } from "../lib/postcardDesigns";
@@ -99,12 +103,19 @@ function TemplateCost({ products }: { products: readonly Product[] }) {
   return <LollipopCost n={cost} className="shrink-0 rounded-full bg-[#fbf3f6] px-2.5 py-0.5 text-[15px] sm:text-base" />;
 }
 
+/** Templates unlocked from their card on this page rather than inside their own page. */
+const UNLOCK_HERE = new Set<TemplateKey>(["greeting", "story"]);
+
 /** Create: just the templates. Each card opens its own page, where the photo is uploaded. */
 export function Upload() {
   const { t } = useLang();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { signedOut, canAfford, openLollipops } = useAccess();
+  const { balance, unlocked } = useLollipops();
+  const unlock = useMutation(api.wallet.unlock);
+  const toast = useToast();
+  const [unlocking, setUnlocking] = useState<TemplateKey | null>(null);
   // The template a signed-out visitor tapped, so sign-up brings them back to it.
   const [asking, setAsking] = useState<TemplateKey | null>(null);
   const closeAsk = useCallback(() => setAsking(null), []);
@@ -123,13 +134,32 @@ export function Upload() {
         {TEMPLATES.map((tp, i) => {
           // Greyed out when signed out, or when none of its types is affordable. Tapping it then opens
           // the sign-up pop-up (signed out) or the lollipop pop-up (signed in).
-          const off = !tp.products.some(canAfford);
+          // Some templates are unlocked right here: greyed until then, and tapping one spends the
+          // lollipops and opens it (or opens the lollipop pop-up when there aren't enough).
+          const gate = UNLOCK_HERE.has(tp.key) && !signedOut && balance !== undefined && !tp.products.some((p) => isFree(p) || unlocked.includes(p));
+          const off = gate || !tp.products.some(canAfford);
+          const affordable = tp.products.some(canAfford);
+          async function onTap() {
+            if (signedOut) return setAsking(tp.key);
+            if (!affordable) return openLollipops();
+            if (gate) {
+              if (unlocking) return;
+              setUnlocking(tp.key);
+              try {
+                await unlock({ guestId, product: tp.products[0]! });
+              } catch (err) {
+                setUnlocking(null);
+                return toast(errorMessage(err, t.error));
+              }
+            }
+            navigate(`/upload/${tp.key}`);
+          }
           return (
             <motion.li key={tp.key} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
               <motion.button
                 type="button"
                 aria-disabled={off || undefined}
-                onClick={() => (signedOut ? setAsking(tp.key) : off ? openLollipops() : navigate(`/upload/${tp.key}`))}
+                onClick={onTap}
                 whileHover={off ? undefined : { y: -4 }}
                 className="flex size-full flex-col gap-2 rounded-[20px] border border-field p-3 text-start sm:gap-3 sm:p-5"
               >
@@ -140,7 +170,7 @@ export function Upload() {
                 <span className="mt-auto flex items-end justify-between gap-2 text-[14px] font-semibold sm:text-[15px]">
                   <span className="flex items-center gap-1.5">
                     {off && !signedOut && <img src="/img/lollipop.png" alt="" className="h-[18px] w-auto" />}
-                    {off && (signedOut ? t.signUpToUse : t.notEnoughLollipops)}
+                    {off && (signedOut ? t.signUpToUse : affordable ? t.tapToUnlock : t.notEnoughLollipops)}
                   </span>
                   <TemplateCost products={tp.products} />
                 </span>

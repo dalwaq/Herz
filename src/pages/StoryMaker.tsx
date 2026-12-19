@@ -4,14 +4,14 @@ import { useCallback, useEffect, useRef, useState, type DragEvent } from "react"
 import { useNavigate } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { MAX_MEASURE, MAX_STORY, MAX_TEXT, NO_STYLE_VIBE, STORY_LAYOUTS, isFree, unlockCost, type StoryLayout } from "../../convex/catalog";
+import { MAX_MEASURE, MAX_STORY, MAX_TEXT, NO_STYLE_VIBE, STORY_LAYOUTS, isFree, type StoryLayout } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { isAcceptedPhoto } from "../lib/draft";
 import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
 import { cropPhoto } from "../lib/cropPhoto";
 import { loadPhoto, sketchPhoto } from "../lib/sketchPhoto";
-import { LollipopCost, useLollipops } from "../components/Lollipops";
+import { useLollipops } from "../components/Lollipops";
 import { SignUpPrompt } from "../components/SignUpPrompt";
 import { StoryCard } from "../components/StoryCard";
 import { StoryCarousel } from "../components/StoryCarousel";
@@ -91,8 +91,7 @@ export function StoryMaker() {
   const navigate = useNavigate();
   const toast = useToast();
   const { signedOut, canAfford, openLollipops } = useAccess();
-  const { balance, unlocked, open } = useLollipops();
-  const unlock = useMutation(api.wallet.unlock);
+  const { balance, unlocked } = useLollipops();
   const generateUploadUrl = useMutation(api.stickers.generateUploadUrl);
   const create = useMutation(api.stickers.create);
 
@@ -109,23 +108,21 @@ export function StoryMaker() {
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  // Signed in without enough lollipops (and not unlocked yet): back to the templates, with the lollipop pop-up.
-  const locked = !signedOut && !canAfford(PRODUCT);
+  // The template is unlocked from its card on the Create page. Signed in but not unlocked (a direct
+  // link): back there, with the lollipop pop-up when there aren't enough to unlock it.
+  const locked = !signedOut && balance !== undefined && !isFree(PRODUCT) && !unlocked.includes(PRODUCT);
+  const short = !canAfford(PRODUCT);
   useEffect(() => {
     if (!locked) return;
-    openLollipops();
+    if (short) openLollipops();
     navigate("/upload", { replace: true });
-  }, [locked, openLollipops, navigate]);
+  }, [locked, short, openLollipops, navigate]);
   useEffect(() => () => {
     if (sketch) URL.revokeObjectURL(sketch.url);
   }, [sketch]);
   const leave = useCallback(() => navigate("/upload"), [navigate]);
   if (locked) return null;
 
-  // The template is unlocked once, before anything else; until then the steps below can be seen but not used.
-  const cost = unlockCost(PRODUCT);
-  const needsUnlock = !signedOut && balance !== undefined && !isFree(PRODUCT) && !unlocked.includes(PRODUCT);
-  const enough = (balance ?? 0) >= cost;
   const need = (l: StoryLayout) => (l === "side" ? t.storyNeedsVertical : t.storyNeedsHorizontal);
   const measure = noSize ? "" : measureText(size.w, size.h, size.d).slice(0, MAX_MEASURE);
 
@@ -164,21 +161,8 @@ export function StoryMaker() {
     void pick(e.dataTransfer.files[0]);
   }
 
-  async function onUnlock() {
-    if (!enough) return open();
-    setBusy(true);
-    try {
-      await unlock({ guestId, product: PRODUCT });
-    } catch (err) {
-      toast(errorMessage(err, t.error));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function onUpload() {
-    // Uploading is free: the lollipops are spent once, when the template is unlocked at the top.
-    if (needsUnlock) return;
+    // Uploading is free: the lollipops are spent once, when the template is unlocked on the Create page.
     if (!sketch) return setError(t.storyAddPhotoFirst);
     setBusy(true);
     try {
@@ -218,27 +202,7 @@ export function StoryMaker() {
         <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.makeCards.story.desc}</p>
       </div>
 
-      {needsUnlock && (
-        <div className="flex flex-col items-center gap-2.5 rounded-[20px] border-[1.5px] border-field bg-white px-4 py-6 text-center">
-          <img src="/img/lollipop.png" alt="" className="h-20 w-auto" />
-          <div className="text-xl font-semibold">{t.locked}</div>
-          <div className="flex items-center gap-1.5 text-slate">{t.unlockWith} <LollipopCost n={cost} className="font-semibold text-ink" /></div>
-          <Button onClick={onUnlock} disabled={busy} className="mt-1 !bg-wine">
-            {enough ? (
-              <>
-                {t.unlockFor} <LollipopCost n={cost} />
-              </>
-            ) : (
-              <>
-                <img src="/img/lollipop.png" alt="" className="h-[26px] w-auto" />
-                {t.getLollipops}
-              </>
-            )}
-          </Button>
-        </div>
-      )}
-
-      <div inert={needsUnlock} className={`flex flex-col gap-8 transition-opacity ${needsUnlock ? "opacity-40" : ""}`}>
+      <div className="flex flex-col gap-8">
 
         {/* 1. Vertical or horizontal card. */}
         <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
