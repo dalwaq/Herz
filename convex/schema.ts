@@ -93,6 +93,8 @@ export default defineSchema({
     // The picture's fingerprint (sha256 of the stored file), so the same picture can't go on the
     // live feed twice. Older rows don't have it until a moderator's next approval fills it in.
     photoHash: v.optional(v.string()),
+    // Digital greeting cards: its download (DOWNLOAD_COST) is paid, so it downloads again for free.
+    downloaded: v.optional(v.boolean()),
   })
     .index("by_guest", ["guestId"])
     .index("by_review", ["shared", "status", "sharedAt"])

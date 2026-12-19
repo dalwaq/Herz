@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { NO_STYLE_VIBE, isDigital } from "../../convex/catalog";
+import { DOWNLOAD_COST, NO_STYLE_VIBE, isDigital } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { useDraft } from "../lib/draft";
 import { errorMessage } from "../lib/errors";
@@ -13,6 +13,7 @@ import { StickerArt } from "../components/StickerArt";
 import { isStyled } from "../lib/styles";
 import { greetingCardImage } from "../lib/greetingCardImage";
 import { saveToDevice, storyCardImage } from "../lib/storyCardImage";
+import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { useToast } from "../components/Toast";
 import { Arrow, BackButton, Button, ButtonLink } from "../components/ui";
 
@@ -23,6 +24,8 @@ export function Result() {
   const sticker = useQuery(api.stickers.get, { id, guestId });
   const save = useMutation(api.stickers.save);
   const sendToFeed = useMutation(api.stickers.sendToFeed);
+  const payDownload = useMutation(api.wallet.payDownload);
+  const { balance, open } = useLollipops();
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const { clear } = useDraft();
@@ -62,8 +65,12 @@ export function Result() {
   // Story cards and digital greeting cards: the whole card as one picture, to send from or save to their phone.
   async function onSaveToPhone() {
     if (!sticker) return;
+    // A digital greeting card costs a lollipop to send or save, once; after that it's free.
+    const toPay = digital && !sticker.downloaded;
+    if (toPay && (balance ?? 0) < DOWNLOAD_COST) return open();
     setSaving(true);
     try {
+      if (toPay) await payDownload({ guestId, stickerId: sticker._id });
       const blob = digital
         ? sticker.url ? await greetingCardImage(sticker.url, sticker.text) : null
         : await storyCardImage({ src: sticker.url, title: sticker.text, story: sticker.story, measure: sticker.measure, layout: sticker.layout });
@@ -103,6 +110,7 @@ export function Result() {
               {(isStory || digital) && (
                 <Button variant={digital ? "primary" : "secondary"} disabled={saving} onClick={onSaveToPhone}>
                   {saving ? t.savingToPhone : digital ? t.shareCard : t.saveToPhone}
+                  {digital && !sticker.downloaded && !saving && <LollipopCost n={DOWNLOAD_COST} className="ms-2" />}
                 </Button>
               )}
               {/* Digital greeting cards are never printed. */}

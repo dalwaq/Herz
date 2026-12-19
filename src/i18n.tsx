@@ -162,7 +162,7 @@ const en = {
   styledNote: "This vibe redraws your photo in its style with AI.",
   products: {
     sticker: "Sticker (digital, free)",
-    "card-digital": "Digital greeting card · for phones — 5 lollipops",
+    "card-digital": "Digital greeting card — 5 lollipops to unlock, then 1 to send or save each card",
     "pc-a6": "Postcard · A5 (14.8 × 21 cm) — 5 lollipops",
     "pc-5x7": "Postcard · 13 × 18 cm — 5 lollipops",
     "pc-story": "Story postcard · A5 landscape, punched — 5 lollipops",
@@ -526,7 +526,7 @@ const ar: Dict = {
   styledNote: "هذا الطابع يعيد رسم صورتك بأسلوبه بالذكاء الاصطناعي.",
   products: {
     sticker: "ملصق (رقمي، مجاني)",
-    "card-digital": "بطاقة تهنئة رقمية · للهواتف — 5 مصاصات",
+    "card-digital": "بطاقة تهنئة رقمية — 5 مصاصات لفتحها، ثم مصاصة لإرسال أو حفظ كل بطاقة",
     "pc-a6": "بطاقة بريدية · A5 (14.8 × 21 سم) — 5 مصاصات",
     "pc-5x7": "بطاقة بريدية · 13 × 18 سم — 5 مصاصات",
     "pc-story": "بطاقة قصة · A5 بالعرض، بحافة مثقّبة — 5 مصاصات",

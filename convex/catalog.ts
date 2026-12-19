@@ -162,6 +162,12 @@ export type StoryLayout = (typeof STORY_LAYOUTS)[number];
 export const MAX_STORY = 600;
 export const MAX_MEASURE = 40;
 
+/**
+ * Lollipops to send or save a finished digital greeting card, paid once per card: after that the
+ * same card downloads again for free.
+ */
+export const DOWNLOAD_COST = 1;
+
 /** Templates that are only ever digital: shared by link or saved to the phone, with no print order. */
 export function isDigital(product: Product): boolean {
   return product === "card-digital";

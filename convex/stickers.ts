@@ -70,6 +70,7 @@ export async function toPublic(ctx: QueryCtx, s: Doc<"stickers">) {
     story: s.story ?? "",
     measure: s.measure ?? "",
     layout: s.layout ?? "side",
+    downloaded: s.downloaded === true,
     url: await ctx.storage.getUrl(s.photo),
   };
 }

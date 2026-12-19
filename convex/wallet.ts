@@ -3,7 +3,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { product } from "./schema";
-import { DAILY_LOLLIPOPS, DAILY_LOLLIPOP_CAP, LOLLIPOP_PACKS, isFree, isOffered, lollipopDay, unlockCost } from "./catalog";
+import { DAILY_LOLLIPOPS, DAILY_LOLLIPOP_CAP, DOWNLOAD_COST, LOLLIPOP_PACKS, isDigital, isFree, isOffered, lollipopDay, unlockCost } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUser } from "./users";
 
@@ -67,6 +67,25 @@ export const unlock = mutation({
       balance: wallet.balance - cost,
       unlocked: [...wallet.unlocked, args.product],
     });
+    return null;
+  },
+});
+
+/**
+ * Pays to send or save one of the visitor's digital greeting cards: DOWNLOAD_COST lollipops the
+ * first time, then nothing for that card again.
+ */
+export const payDownload = mutation({
+  args: { guestId, stickerId: v.id("stickers") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const sticker = await ctx.db.get(args.stickerId);
+    if (!sticker || sticker.guestId !== args.guestId) throw new ConvexError("Card not found.");
+    if (!isDigital(sticker.product) || sticker.downloaded) return null;
+    const wallet = await findWallet(ctx, await owner(ctx, args.guestId));
+    if (!wallet || wallet.balance < DOWNLOAD_COST) throw new ConvexError("Not enough lollipops.");
+    await ctx.db.patch(wallet._id, { balance: wallet.balance - DOWNLOAD_COST });
+    await ctx.db.patch(sticker._id, { downloaded: true });
     return null;
   },
 });
