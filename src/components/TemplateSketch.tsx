@@ -4,7 +4,7 @@
 const INK = "#555b4e";
 const ACCENT = "#6b1d3a";
 
-export type SketchKind = "thankyou" | "party" | "newborn" | "giftbag" | "monogram" | "giftbox" | "business" | "envelope";
+export type SketchKind = "greeting" | "thankyou" | "party" | "newborn" | "giftbag" | "monogram" | "giftbox" | "business" | "envelope";
 
 export function TemplateSketch({ kind }: { kind: SketchKind }) {
   return (
@@ -17,6 +17,17 @@ export function TemplateSketch({ kind }: { kind: SketchKind }) {
 const script = { fontFamily: "'Architects Daughter', cursive", fill: INK, stroke: "none" } as const;
 
 const DRAWINGS: Record<SketchKind, React.ReactNode> = {
+  greeting: (
+    <>
+      {/* a phone showing a greeting card, with a little sparkle */}
+      <rect x="50" y="18" width="60" height="124" rx="10" fill="#fff" />
+      <path d="M72 26h16" strokeWidth="1.6" />
+      <rect x="57" y="36" width="46" height="88" rx="3" fill="#f3dde5" stroke={ACCENT} strokeWidth="1.4" />
+      <path d="M80 54l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" stroke={ACCENT} fill="#fff" strokeWidth="1.4" />
+      <text x="80" y="102" textAnchor="middle" fontSize="9" style={script}>Greetings</text>
+      <path d="M118 40l4-4M124 52h5M116 28l1-5" stroke={ACCENT} strokeWidth="2" />
+    </>
+  ),
   thankyou: (
     <>
       <rect x="22" y="44" width="116" height="80" rx="3" fill="#fff" />

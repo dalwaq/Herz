@@ -24,6 +24,7 @@ export const STICKER_SIZE = 220;
 
 const SHAPES: Record<Product, { w: number; h: number; r: string }> = {
   sticker: { w: 240, h: 240, r: "50%" },
+  "card-digital": { w: 240, h: 320, r: "10px" },
   "pc-a6": { w: 320, h: 227, r: "10px" },
   "pc-5x7": { w: 314, h: 224, r: "10px" },
   "pc-story": { w: 420, h: 256, r: "0" },

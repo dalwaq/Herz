@@ -41,6 +41,7 @@ const en = {
   createSub: "Pick what to make, then upload your photo or sketch.",
   makeCards: {
     sticker: { name: "Sticker", desc: "A round sticker that you can use anywhere: as a sticker, a profile picture, or an album cover." },
+    greeting: { name: "Digital greeting cards", desc: "A digital card for the holidays only." },
     postcard: { name: "Postcard", desc: "A5 or 13 × 18 cm, ready to print." },
     story: { name: "Story postcard", desc: "The story of a special piece, who made it or gave it and why it matters." },
     thankyou: { name: "Thank you card", desc: "A6 (10.5 × 14.8 cm), to say thank you." },
@@ -161,6 +162,7 @@ const en = {
   styledNote: "This vibe redraws your photo in its style with AI.",
   products: {
     sticker: "Sticker (digital, free)",
+    "card-digital": "Digital greeting card · for phones — 5 lollipops",
     "pc-a6": "Postcard · A5 (14.8 × 21 cm) — 5 lollipops",
     "pc-5x7": "Postcard · 13 × 18 cm — 5 lollipops",
     "pc-story": "Story postcard · A5 landscape, punched — 5 lollipops",
@@ -179,6 +181,7 @@ const en = {
   } satisfies Record<Product, string>,
   sizes: {
     sticker: "Sticker",
+    "card-digital": "Digital greeting card",
     "pc-a6": "A5 · 14.8 × 21 cm",
     "pc-5x7": "13 × 18 cm",
     "pc-story": "Story postcard · 21 × 12.8 cm",
@@ -209,6 +212,7 @@ const en = {
   aiSoon: "AI styling in your vibe is coming soon. For now your photo is framed in your template.",
   save: "Save to library",
   saveToPhone: "Save to my phone",
+  shareCard: "Send or save the card",
   savingToPhone: "Getting it ready...",
   saved: "Saved to your library",
   shared: "Sent for review",
@@ -403,6 +407,7 @@ const ar: Dict = {
   createSub: "اختر ما تريد صنعه، ثم حمّل صورتك أو رسمتك.",
   makeCards: {
     sticker: { name: "ملصق", desc: "ملصق دائري تستخدمه في كل مكان: كملصق، أو صورة شخصية، أو غلاف ألبوم." },
+    greeting: { name: "بطاقات تهنئة رقمية", desc: "بطاقة رقمية للأعياد فقط." },
     postcard: { name: "بطاقة بريدية", desc: "A5 أو 13 × 18 سم، جاهزة للطباعة." },
     story: { name: "بطاقة قصة", desc: "قصة قطعة مميزة، من صنعها أو أهداها ولماذا تهمّك." },
     thankyou: { name: "بطاقة شكر", desc: "A6 (10.5 × 14.8 سم)، لتقول شكراً." },
@@ -521,6 +526,7 @@ const ar: Dict = {
   styledNote: "هذا الطابع يعيد رسم صورتك بأسلوبه بالذكاء الاصطناعي.",
   products: {
     sticker: "ملصق (رقمي، مجاني)",
+    "card-digital": "بطاقة تهنئة رقمية · للهواتف — 5 مصاصات",
     "pc-a6": "بطاقة بريدية · A5 (14.8 × 21 سم) — 5 مصاصات",
     "pc-5x7": "بطاقة بريدية · 13 × 18 سم — 5 مصاصات",
     "pc-story": "بطاقة قصة · A5 بالعرض، بحافة مثقّبة — 5 مصاصات",
@@ -539,6 +545,7 @@ const ar: Dict = {
   },
   sizes: {
     sticker: "ملصق",
+    "card-digital": "بطاقة تهنئة رقمية",
     "pc-a6": "A5 · 14.8 × 21 سم",
     "pc-5x7": "13 × 18 سم",
     "pc-story": "بطاقة قصة · 21 × 12.8 سم",
@@ -568,6 +575,7 @@ const ar: Dict = {
   aiSoon: "التصميم بالذكاء الاصطناعي بطابعك قادم قريباً. حالياً تظهر صورتك داخل القالب.",
   save: "حفظ في المكتبة",
   saveToPhone: "احفظ في هاتفي",
+  shareCard: "أرسل البطاقة أو احفظها",
   savingToPhone: "جارٍ التحضير...",
   saved: "حُفظ في مكتبتك",
   shared: "أُرسل للمراجعة",
@@ -756,7 +764,7 @@ export function productKind(p: Product): "sticker" | "postcard" | "invitation" |
   if (p === "sticker") return "sticker";
   if (p === "wrap-a2") return "wrap";
   if (p === "invite" || p === "wed-5x7") return "invitation";
-  if (p === "ty-a6" || p === "baby-5x7" || p === "biz-card") return "card";
+  if (p === "card-digital" || p === "ty-a6" || p === "baby-5x7" || p === "biz-card") return "card";
   if (p === "bag-20") return "bag";
   if (p === "box-20") return "box";
   if (p === "mono-10") return "monogram";

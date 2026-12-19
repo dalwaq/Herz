@@ -3,6 +3,7 @@
 
 export const PRODUCTS = [
   "sticker",
+  "card-digital",
   "pc-a6",
   "pc-5x7",
   "pc-story",
@@ -24,6 +25,7 @@ export type Product = (typeof PRODUCTS)[number];
 /** Templates people can pick in Create. */
 export const OFFERED = [
   "sticker",
+  "card-digital",
   "pc-a6",
   "pc-5x7",
   "pc-story",
@@ -48,6 +50,7 @@ export function isOffered(product: Product): boolean {
 /** Lollipops to unlock each template. The circle sticker is free. */
 const UNLOCK_COST: Record<Product, number> = {
   sticker: 0,
+  "card-digital": 5,
   "pc-a6": 5,
   "pc-5x7": 5,
   "pc-story": 5,
@@ -101,6 +104,8 @@ export type Paper = (typeof PAPERS)[number];
 /** Price of one printed item, in fils. */
 export const PRINT_PRICE_FILS: Record<Product, number> = {
   sticker: 1000,
+  // Digital greeting cards are shared and saved on the phone, never printed (orders refuse them).
+  "card-digital": 0,
   "pc-a6": 1110,
   "pc-5x7": 1110,
   "pc-story": 1110,
@@ -156,6 +161,11 @@ export const STORY_LAYOUTS = ["side", "top"] as const;
 export type StoryLayout = (typeof STORY_LAYOUTS)[number];
 export const MAX_STORY = 600;
 export const MAX_MEASURE = 40;
+
+/** Templates that are only ever digital: shared by link or saved to the phone, with no print order. */
+export function isDigital(product: Product): boolean {
+  return product === "card-digital";
+}
 
 export function isFree(product: Product): boolean {
   return product === "sticker";

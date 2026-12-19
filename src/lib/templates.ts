@@ -6,6 +6,8 @@ import type { Product } from "../../convex/catalog";
  */
 export const TEMPLATES = [
   { key: "sticker", products: ["sticker"] },
+  // Digital only: shared by link or saved to the phone, never printed.
+  { key: "greeting", products: ["card-digital"] },
   { key: "postcard", products: ["pc-a6", "pc-5x7"] },
   { key: "story", products: ["pc-story"] },
   { key: "thankyou", products: ["ty-a6"] },

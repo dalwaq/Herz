@@ -6,6 +6,8 @@ import type { Product } from "../../convex/catalog";
  */
 export const TEMPLATE_PX: Record<Product, { w: number; h: number; fit?: true }> = {
   sticker: { w: 1080, h: 1080 },
+  // Digital greeting card: 3:4 portrait, sharp on a phone screen.
+  "card-digital": { w: 1200, h: 1600 },
   // Postcards are A5 (the product keeps its old "pc-a6" name so saved ones still work).
   "pc-a6": { w: 2480, h: 1748 }, // 21 × 14.8 cm
   "pc-5x7": { w: 2100, h: 1500 }, // 17.8 × 12.7 cm (sold as 13 × 18 cm)

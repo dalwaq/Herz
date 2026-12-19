@@ -43,6 +43,8 @@ const WRAP_NOTE =
 /** Closest aspect ratio the model offers; the browser then crops the result to the exact template. */
 const ASPECT: Record<Product, string> = {
   sticker: "1:1",
+  // Digital greeting card: portrait, shaped for a phone screen.
+  "card-digital": "3:4",
   "pc-a6": "4:3",
   "pc-5x7": "4:3",
   "pc-story": "4:3",

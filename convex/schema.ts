@@ -3,6 +3,7 @@ import { v } from "convex/values";
 
 export const product = v.union(
   v.literal("sticker"),
+  v.literal("card-digital"),
   v.literal("pc-a6"),
   v.literal("pc-5x7"),
   v.literal("pc-story"),

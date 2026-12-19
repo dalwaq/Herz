@@ -22,6 +22,7 @@ const ART: Record<TemplateKey, ReactNode> = {
       <StickerArt circle product="sticker" src="/img/sticker-1.webp" alt="" />
     </div>
   ),
+  greeting: <TemplateSketch kind="greeting" />,
   postcard: (
     <img
       src="/img/postcards/cairo-design-week.webp"

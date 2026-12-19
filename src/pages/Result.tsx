@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { NO_STYLE_VIBE } from "../../convex/catalog";
+import { NO_STYLE_VIBE, isDigital } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { useDraft } from "../lib/draft";
 import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
 import { StickerArt } from "../components/StickerArt";
 import { isStyled } from "../lib/styles";
+import { greetingCardImage } from "../lib/greetingCardImage";
 import { saveToDevice, storyCardImage } from "../lib/storyCardImage";
 import { useToast } from "../components/Toast";
 import { Arrow, BackButton, Button, ButtonLink } from "../components/ui";
@@ -56,15 +57,20 @@ export function Result() {
 
   const alt = sticker.text || t.occasions[sticker.occasion];
   const isStory = sticker.product === "pc-story";
+  const digital = isDigital(sticker.product);
 
-  // Story cards: the whole card (sketch, story, measurements, punched edge) as one picture for their phone.
+  // Story cards and digital greeting cards: the whole card as one picture, to send from or save to their phone.
   async function onSaveToPhone() {
     if (!sticker) return;
     setSaving(true);
     try {
-      const blob = await storyCardImage({ src: sticker.url, title: sticker.text, story: sticker.story, measure: sticker.measure, layout: sticker.layout });
+      const blob = digital
+        ? sticker.url ? await greetingCardImage(sticker.url, sticker.text) : null
+        : await storyCardImage({ src: sticker.url, title: sticker.text, story: sticker.story, measure: sticker.measure, layout: sticker.layout });
       if (!blob) throw new Error("card couldn't be drawn");
-      await saveToDevice(blob, `${(sticker.text || "story-card").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").toLowerCase() || "story-card"}.png`);
+      const fallback = digital ? "greeting-card" : "story-card";
+      const ext = digital ? "jpg" : "png";
+      await saveToDevice(blob, `${(sticker.text || fallback).replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").toLowerCase() || fallback}.${ext}`);
     } catch (err) {
       toast(errorMessage(err, t.error));
     } finally {
@@ -94,14 +100,17 @@ export function Result() {
                 {sticker.approved ? `✓ ${t.onFeed}` : sticker.sent ? `✓ ${t.shared}` : t.sendToFeed}
               </Button>
               {!sticker.approved && <p className="m-0 text-center text-sm text-slate">{isStory ? t.storyReviewNote : t.reviewNote}</p>}
-              {isStory && (
-                <Button variant="secondary" disabled={saving} onClick={onSaveToPhone}>
-                  {saving ? t.savingToPhone : t.saveToPhone}
+              {(isStory || digital) && (
+                <Button variant={digital ? "primary" : "secondary"} disabled={saving} onClick={onSaveToPhone}>
+                  {saving ? t.savingToPhone : digital ? t.shareCard : t.saveToPhone}
                 </Button>
               )}
-              <ButtonLink to={`/print/${sticker._id}`}>
-                {t.print} <Arrow />
-              </ButtonLink>
+              {/* Digital greeting cards are never printed. */}
+              {!digital && (
+                <ButtonLink to={`/print/${sticker._id}`}>
+                  {t.print} <Arrow />
+                </ButtonLink>
+              )}
             </div>
           ) : (
             <ButtonLink to="/upload" className="mt-2">
