@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { NO_STYLE_VIBE, isFree, monogramLetters } from "../../convex/catalog";
+import { MONOGRAM_LETTERS, NO_STYLE_VIBE, isFree, monogramLetters, type MonogramLetter } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { cropPhoto } from "../lib/cropPhoto";
 import { errorMessage } from "../lib/errors";
@@ -20,10 +20,10 @@ const EXAMPLE = "/img/monograms/embossed.webp";
 const field = "box-border rounded-[25px] border border-[#777e6f] bg-moss px-5 text-base text-ink placeholder:text-[#5f6656]";
 
 /**
- * The two letters typed plainly side by side, black on white, for the AI to redraw as one merged
- * monogram. Arabic letters read right to left, so the first one goes on the right.
+ * The two Arabic letters typed plainly, black on white and close enough to touch, for the AI to
+ * redraw as one monogram. Arabic reads right to left, so the first letter goes on the right.
  */
-async function typeLetters([a, b]: [string, string]): Promise<Blob> {
+async function typeLetters([a, b]: [MonogramLetter, MonogramLetter]): Promise<Blob> {
   const size = 1024;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
@@ -33,10 +33,9 @@ async function typeLetters([a, b]: [string, string]): Promise<Blob> {
   ctx.fillStyle = "#000";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `bold 360px "Noto Kufi Arabic", Georgia, "Times New Roman", serif`;
-  const rtl = /\p{Script=Arabic}/u.test(a + b);
-  ctx.fillText(rtl ? b : a, size * 0.3, size / 2);
-  ctx.fillText(rtl ? a : b, size * 0.7, size / 2);
+  ctx.font = `bold 420px "Noto Kufi Arabic", "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", sans-serif`;
+  ctx.fillText(a.letter, size * 0.6, size / 2);
+  ctx.fillText(b.letter, size * 0.4, size / 2);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
   if (!blob) throw new Error("letters couldn't be drawn");
   return blob;
@@ -61,8 +60,13 @@ export function MonogramMaker() {
   const [drawing, setDrawing] = useState(false);
   const [saving, setSaving] = useState(false);
   // The latest drawing, and the letters it was drawn from.
-  const [result, setResult] = useState<{ blob: Blob; url: string; letters: [string, string] } | null>(null);
+  const [result, setResult] = useState<{ blob: Blob; url: string; letters: string } | null>(null);
   const letters = monogramLetters(input);
+  // New letters need a new drawing.
+  function change(value: string) {
+    setInput(value);
+    setResult(null);
+  }
 
   useEffect(() => () => {
     if (result) URL.revokeObjectURL(result.url);
@@ -86,11 +90,12 @@ export function MonogramMaker() {
     setDrawing(true);
     try {
       const typed = await typeLetters(letters);
-      const bytes = await draw({ guestId, letters: letters.join(" "), photo: await typed.arrayBuffer() });
+      const pair = `${letters[0].letter} ${letters[1].letter}`;
+      const bytes = await draw({ guestId, letters: pair, photo: await typed.arrayBuffer() });
       // Saved at the monogram's exact print size (10 × 10 cm), like every other piece.
       const blob = await cropPhoto(new Blob([bytes]), PRODUCT);
       if (!blob) throw new Error("monogram unreadable");
-      setResult({ blob, url: URL.createObjectURL(blob), letters });
+      setResult({ blob, url: URL.createObjectURL(blob), letters: pair });
     } catch (err) {
       toast(errorMessage(err, t.error));
     } finally {
@@ -113,7 +118,7 @@ export function MonogramMaker() {
         occasion: "justBecause",
         vibe: NO_STYLE_VIBE,
         // The letters are drawn into the picture; kept here as its description.
-        text: result.letters.join(" "),
+        text: result.letters,
         info: "",
         captioned: true,
       });
@@ -148,14 +153,30 @@ export function MonogramMaker() {
           autoComplete="off"
           aria-invalid={tried && !letters ? true : undefined}
           aria-describedby={tried && !letters ? "mono-error" : undefined}
-          onChange={(e) => {
-            setInput(e.target.value);
-            setResult(null); // new letters need a new drawing
-          }}
+          dir="rtl"
+          lang="ar"
+          onChange={(e) => change(e.target.value)}
           placeholder={t.monoLettersPh}
           className={`${field} h-[60px] max-w-[260px] text-center text-2xl font-semibold tracking-[0.15em] placeholder:text-lg placeholder:font-normal placeholder:tracking-normal`}
         />
         {tried && !letters && <p id="mono-error" role="alert" className="m-0 text-wine">{t.monoNeedTwo}</p>}
+        {/* Tap to type, for keyboards without Arabic. */}
+        <div role="group" aria-label={t.monoPad} dir="rtl" className="mt-2 flex max-w-[520px] flex-wrap gap-1.5">
+          {MONOGRAM_LETTERS.map((l) => (
+            <button
+              key={l.letter}
+              type="button"
+              aria-label={l.name}
+              onClick={() => change((monogramLetters(input)?.length === 2 ? "" : input.trim()) + l.letter)}
+              className="flex size-10 items-center justify-center rounded-xl border border-field bg-white text-xl font-semibold transition-colors hover:bg-moss"
+            >
+              {l.letter}
+            </button>
+          ))}
+          <button type="button" onClick={() => change("")} className="h-10 rounded-xl border border-field bg-white px-3 text-[15px] font-medium hover:bg-moss">
+            {t.monoClear}
+          </button>
+        </div>
       </form>
 
       {/* The example until they've drawn their own, then their monogram. */}

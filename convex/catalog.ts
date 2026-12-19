@@ -182,11 +182,55 @@ export function formatKD(fils: number): string {
 }
 
 /**
- * The two letters of a monogram, in any alphabet (spaces and "&" between them are ignored), or
- * null unless there are exactly two letters.
+ * The 28 Arabic letters a monogram can be made of: name, dots (described for the AI, so it draws
+ * them right and adds no others) and whether the letter joins the one after it in normal writing.
  */
-export function monogramLetters(input: string): [string, string] | null {
-  const letters = Array.from(input.normalize("NFC")).filter((c) => /\p{L}/u.test(c));
-  if (letters.length !== 2 || Array.from(input.normalize("NFC")).some((c) => !/[\p{L}\p{M}\s&+]/u.test(c))) return null;
-  return [letters[0]!, letters[1]!];
+export const MONOGRAM_LETTERS = [
+  { letter: "ا", name: "alif", dots: "no dots, a single upright stroke", joinsNext: false },
+  { letter: "ب", name: "ba", dots: "one dot below", joinsNext: true },
+  { letter: "ت", name: "ta", dots: "two dots above", joinsNext: true },
+  { letter: "ث", name: "tha", dots: "three dots above", joinsNext: true },
+  { letter: "ج", name: "jim", dots: "one dot inside its bowl", joinsNext: true },
+  { letter: "ح", name: "ḥa", dots: "no dots", joinsNext: true },
+  { letter: "خ", name: "kha", dots: "one dot above", joinsNext: true },
+  { letter: "د", name: "dal", dots: "no dots", joinsNext: false },
+  { letter: "ذ", name: "dhal", dots: "one dot above", joinsNext: false },
+  { letter: "ر", name: "ra", dots: "no dots", joinsNext: false },
+  { letter: "ز", name: "zay", dots: "one dot above", joinsNext: false },
+  { letter: "س", name: "sin", dots: "no dots, three small teeth", joinsNext: true },
+  { letter: "ش", name: "shin", dots: "three dots above", joinsNext: true },
+  { letter: "ص", name: "ṣad", dots: "no dots", joinsNext: true },
+  { letter: "ض", name: "ḍad", dots: "one dot above", joinsNext: true },
+  { letter: "ط", name: "ṭa", dots: "no dots", joinsNext: true },
+  { letter: "ظ", name: "ẓa", dots: "one dot above", joinsNext: true },
+  { letter: "ع", name: "ayn", dots: "no dots", joinsNext: true },
+  { letter: "غ", name: "ghayn", dots: "one dot above", joinsNext: true },
+  { letter: "ف", name: "fa", dots: "one dot above", joinsNext: true },
+  { letter: "ق", name: "qaf", dots: "two dots above", joinsNext: true },
+  { letter: "ك", name: "kaf", dots: "no dots", joinsNext: true },
+  { letter: "ل", name: "lam", dots: "no dots", joinsNext: true },
+  { letter: "م", name: "mim", dots: "no dots", joinsNext: true },
+  { letter: "ن", name: "nun", dots: "one dot above", joinsNext: true },
+  { letter: "ه", name: "ha", dots: "no dots", joinsNext: true },
+  { letter: "و", name: "waw", dots: "no dots", joinsNext: false },
+  { letter: "ي", name: "ya", dots: "two dots below", joinsNext: true },
+] as const;
+export type MonogramLetter = (typeof MONOGRAM_LETTERS)[number];
+
+/** Other spellings of the same letters: hamza and madda forms, alif maqsura, ta marbuta. */
+const LETTER_FORMS: Record<string, string> = { "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ئ": "ي", "ؤ": "و", "ة": "ه" };
+
+/**
+ * The two Arabic letters of a monogram, in the order typed (spaces, "&", tatweel and harakat
+ * ignored), or null unless there are exactly two of the 28 letters and nothing else.
+ */
+export function monogramLetters(input: string): [MonogramLetter, MonogramLetter] | null {
+  const found: MonogramLetter[] = [];
+  for (const c of Array.from(input.normalize("NFC"))) {
+    if (/[\s&+\u0640\u064B-\u065F\u0670]/u.test(c)) continue;
+    const letter = MONOGRAM_LETTERS.find((l) => l.letter === (LETTER_FORMS[c] ?? c));
+    if (!letter) return null;
+    found.push(letter);
+  }
+  return found.length === 2 ? [found[0]!, found[1]!] : null;
 }

@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { action, internalMutation, type ActionCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { product } from "./schema";
-import { MAX_PHOTOS, VIBES, monogramLetters, vibeKey, type Product } from "./catalog";
+import { MAX_PHOTOS, VIBES, monogramLetters, vibeKey, type MonogramLetter, type Product } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUserInAction } from "./users";
 import { STYLE_REFS } from "./styleRefs";
@@ -135,16 +135,25 @@ export const restyleDesign = action({
  * How a monogram is drawn: the two letters merged into one embossed calligraphic mark, like the
  * house example (public/img/monograms/embossed.webp). Described in words only: THE RULE above.
  */
-const monogramPrompt = ([a, b]: [string, string]) =>
-  `This image shows two letters, "${a}" and "${b}", typed plainly side by side. Redraw them as one ` +
-  "merged monogram: a single calligraphic mark where the two letters flow into each other, " +
-  "interlock and share strokes, with bold, smooth, rounded strokes that swell and taper to fine " +
-  "points, in the spirit of modern Arabic calligraphy. Both letters must stay readable. Keep " +
-  "correct Arabic letterforms for Arabic letters; draw Latin letters in the same flowing style.\n\n" +
-  "It is blind-embossed: the letters are raised out of thick white textured cotton paper, white on " +
-  "white with no ink and no colour, shown only by soft shadows from light coming from the top left. " +
-  "Seen straight on and centred, with plenty of plain paper all around. No other letters, words, " +
-  "borders, frames or objects.";
+const monogramPrompt = ([a, b]: [MonogramLetter, MonogramLetter]) => {
+  const same = a.letter === b.letter;
+  const letters = same
+    ? `the Arabic letter ${a.letter} (${a.name}, ${a.dots}) twice`
+    : `the Arabic letters ${a.letter} (${a.name}, ${a.dots}) and ${b.letter} (${b.name}, ${b.dots})`;
+  return (
+    `The image shows ${letters}, typed plainly. Redraw them as ONE monogram made of exactly these ` +
+    "two letters and nothing else. The two letters cross over and weave through each other, " +
+    (a.joinsNext ? "and may also join with one connecting stroke. " : "without being joined into a word. ") +
+    "Each letter keeps its correct isolated Arabic shape, stays easy to read, and has only its own " +
+    "dots. Add no other letters, words, numbers, dots, diacritics, flourishes or ornaments.\n\n" +
+    "Style: bold, smooth, rounded calligraphic strokes that taper to fine points. Blind-embossed: " +
+    "the letters are raised from the paper, white on white, no ink, no colour, shown only by soft " +
+    "shadows from light coming from the top left.\n\n" +
+    "Paper: one flat sheet of plain white matte paper with a fine, even texture, filling the whole " +
+    "image edge to edge, seen straight on. No paper edges, corners, folds, curls, cards, table, " +
+    "frame or background. The monogram is centred with plenty of empty paper around it."
+  );
+};
 
 /**
  * Draws a monogram from two letters and returns the image's bytes. `photo` is the two letters typed
@@ -156,7 +165,7 @@ export const drawMonogram = action({
     assertGuest(args.guestId);
     await requireUserInAction(ctx);
     const letters = monogramLetters(args.letters);
-    if (!letters) throw new ConvexError("Please type two letters.");
+    if (!letters) throw new ConvexError("Please type two Arabic letters.");
     if (args.photo.byteLength === 0 || args.photo.byteLength > MAX_PHOTO_BYTES) throw new ConvexError("We couldn't draw these letters. Please try again.");
     return await generate(ctx, args.guestId, monogramPrompt(letters), [args.photo], ASPECT["mono-10"]);
   },
