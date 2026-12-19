@@ -119,7 +119,8 @@ export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = 
       ) : (
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#555b4e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-label={alt} role="img"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
       )}
-      {text && (
+      {/* Finished pictures (a monogram) already have their words drawn in. */}
+      {text && !captioned && (
         <figcaption
           className="absolute inset-x-3 bottom-[12%] rounded-full bg-white/85 px-3 py-1 text-center font-semibold leading-tight text-ink"
           style={{ fontSize: 15 * (isSticker ? STICKER_SIZE / SHAPES.sticker.w : scale) }}

@@ -107,7 +107,7 @@ function TemplateCost({ products }: { products: readonly Product[] }) {
 }
 
 /** Templates unlocked from their card on this page rather than inside their own page. */
-const UNLOCK_HERE = new Set<TemplateKey>(["greeting", "story"]);
+const UNLOCK_HERE = new Set<TemplateKey>(["greeting", "story", "monogram"]);
 
 /** Create: just the templates. Each card opens its own page, where the photo is uploaded. */
 export function Upload() {

@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { action, internalMutation, type ActionCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { product } from "./schema";
-import { MAX_PHOTOS, VIBES, vibeKey, type Product } from "./catalog";
+import { MAX_PHOTOS, VIBES, monogramLetters, vibeKey, type Product } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUserInAction } from "./users";
 import { STYLE_REFS } from "./styleRefs";
@@ -128,6 +128,37 @@ export const restyleDesign = action({
     if (!style) throw new ConvexError("This design doesn't restyle pictures.");
     if (args.photo.byteLength === 0 || args.photo.byteLength > MAX_PHOTO_BYTES) throw new ConvexError("Please choose a smaller photo.");
     return await generate(ctx, args.guestId, style.prompt, [args.photo], style.aspect);
+  },
+});
+
+/**
+ * How a monogram is drawn: the two letters merged into one embossed calligraphic mark, like the
+ * house example (public/img/monograms/embossed.webp). Described in words only: THE RULE above.
+ */
+const monogramPrompt = ([a, b]: [string, string]) =>
+  `This image shows two letters, "${a}" and "${b}", typed plainly side by side. Redraw them as one ` +
+  "merged monogram: a single calligraphic mark where the two letters flow into each other, " +
+  "interlock and share strokes, with bold, smooth, rounded strokes that swell and taper to fine " +
+  "points, in the spirit of modern Arabic calligraphy. Both letters must stay readable. Keep " +
+  "correct Arabic letterforms for Arabic letters; draw Latin letters in the same flowing style.\n\n" +
+  "It is blind-embossed: the letters are raised out of thick white textured cotton paper, white on " +
+  "white with no ink and no colour, shown only by soft shadows from light coming from the top left. " +
+  "Seen straight on and centred, with plenty of plain paper all around. No other letters, words, " +
+  "borders, frames or objects.";
+
+/**
+ * Draws a monogram from two letters and returns the image's bytes. `photo` is the two letters typed
+ * plainly (drawn by the website), which the model redraws merged into one embossed mark.
+ */
+export const drawMonogram = action({
+  args: { guestId, letters: v.string(), photo: v.bytes() },
+  handler: async (ctx, args): Promise<ArrayBuffer> => {
+    assertGuest(args.guestId);
+    await requireUserInAction(ctx);
+    const letters = monogramLetters(args.letters);
+    if (!letters) throw new ConvexError("Please type two letters.");
+    if (args.photo.byteLength === 0 || args.photo.byteLength > MAX_PHOTO_BYTES) throw new ConvexError("We couldn't draw these letters. Please try again.");
+    return await generate(ctx, args.guestId, monogramPrompt(letters), [args.photo], ASPECT["mono-10"]);
   },
 });
 

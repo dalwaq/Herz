@@ -16,6 +16,7 @@ import { Splash } from "./pages/Splash";
 import { Stats } from "./pages/Stats";
 import { Story } from "./pages/Story";
 import { GreetingMaker } from "./pages/GreetingMaker";
+import { MonogramMaker } from "./pages/MonogramMaker";
 import { StoryMaker } from "./pages/StoryMaker";
 import { Upload, UploadTemplate } from "./pages/Upload";
 
@@ -34,6 +35,8 @@ export function App() {
         <Route path="upload/story" element={<StoryMaker />} />
         {/* Digital greeting cards: a ready-made design, greeting, name and font, drawn in the browser. */}
         <Route path="upload/greeting" element={<GreetingMaker />} />
+        {/* Monograms: two letters, drawn merged into one by the AI. */}
+        <Route path="upload/monogram" element={<MonogramMaker />} />
         <Route path="upload/:template" element={<UploadTemplate />} />
         <Route path="upload/postcard/:design" element={<DesignEditor />} />
         <Route path="create" element={<RequireAccount><Create /></RequireAccount>} />

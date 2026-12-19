@@ -180,3 +180,13 @@ export function isFree(product: Product): boolean {
 export function formatKD(fils: number): string {
   return (fils / 1000).toFixed(3);
 }
+
+/**
+ * The two letters of a monogram, in any alphabet (spaces and "&" between them are ignored), or
+ * null unless there are exactly two letters.
+ */
+export function monogramLetters(input: string): [string, string] | null {
+  const letters = Array.from(input.normalize("NFC")).filter((c) => /\p{L}/u.test(c));
+  if (letters.length !== 2 || Array.from(input.normalize("NFC")).some((c) => !/[\p{L}\p{M}\s&+]/u.test(c))) return null;
+  return [letters[0]!, letters[1]!];
+}
