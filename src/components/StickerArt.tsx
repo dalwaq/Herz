@@ -73,6 +73,14 @@ export function StickerArt({ product, vibe, text, src, alt, scale = 1, circle = 
   if (product === "wrap-a2" && !circle) {
     return <WrapSheet src={src} alt={alt} finished={captioned} width={SHAPES["wrap-a2"].w * scale} />;
   }
+  // A digital greeting card is a finished picture (design, greeting and name drawn in), shown whole.
+  if (product === "card-digital" && !circle) {
+    return (
+      <motion.figure layout className="m-0 max-w-full overflow-hidden" style={{ width: SHAPES["card-digital"].w * scale, borderRadius: SHAPES["card-digital"].r, boxShadow: "0 10px 30px rgba(21,21,42,.12)" }}>
+        {src && <img src={src} alt={alt} className="block h-auto w-full" />}
+      </motion.figure>
+    );
+  }
   const isSticker = circle || product === "sticker";
   const base = circle ? SHAPES.sticker : SHAPES[product];
   const turned = tall && !isSticker && base.w > base.h;

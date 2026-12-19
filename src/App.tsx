@@ -15,6 +15,7 @@ import { Review } from "./pages/Review";
 import { Splash } from "./pages/Splash";
 import { Stats } from "./pages/Stats";
 import { Story } from "./pages/Story";
+import { GreetingMaker } from "./pages/GreetingMaker";
 import { StoryMaker } from "./pages/StoryMaker";
 import { Upload, UploadTemplate } from "./pages/Upload";
 
@@ -31,6 +32,8 @@ export function App() {
         <Route path="upload" element={<Upload />} />
         {/* Story postcards have their own page: layout, photo (sketched on the device), story and size in one place. */}
         <Route path="upload/story" element={<StoryMaker />} />
+        {/* Digital greeting cards: a ready-made design, greeting, name and font, drawn in the browser. */}
+        <Route path="upload/greeting" element={<GreetingMaker />} />
         <Route path="upload/:template" element={<UploadTemplate />} />
         <Route path="upload/postcard/:design" element={<DesignEditor />} />
         <Route path="create" element={<RequireAccount><Create /></RequireAccount>} />

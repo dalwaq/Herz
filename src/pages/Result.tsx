@@ -72,7 +72,7 @@ export function Result() {
     try {
       if (toPay) await payDownload({ guestId, stickerId: sticker._id });
       const blob = digital
-        ? sticker.url ? await greetingCardImage(sticker.url, sticker.text) : null
+        ? sticker.url ? await greetingCardImage(sticker.url) : null
         : await storyCardImage({ src: sticker.url, title: sticker.text, story: sticker.story, measure: sticker.measure, layout: sticker.layout });
       if (!blob) throw new Error("card couldn't be drawn");
       const fallback = digital ? "greeting-card" : "story-card";
