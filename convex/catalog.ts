@@ -151,7 +151,7 @@ export const MAX_TEXT = 80;
 export const MAX_PHOTOS = 4;
 export const MAX_INFO = 500;
 
-/** The Story postcard (21 × 12.5 cm, punched on the right): its two layouts and text limits. */
+/** The Story postcard (21 × 12.8 cm, punched on the right): its two layouts and text limits. */
 export const STORY_LAYOUTS = ["side", "top"] as const;
 export type StoryLayout = (typeof STORY_LAYOUTS)[number];
 export const MAX_STORY = 600;

@@ -15,6 +15,7 @@ import { Review } from "./pages/Review";
 import { Splash } from "./pages/Splash";
 import { Stats } from "./pages/Stats";
 import { Story } from "./pages/Story";
+import { StoryMaker } from "./pages/StoryMaker";
 import { Upload, UploadTemplate } from "./pages/Upload";
 
 export function App() {
@@ -28,6 +29,8 @@ export function App() {
         <Route path="feed" element={<Home />} />
         {/* Anyone can browse the templates; each template's page (/upload/<key>) and making it need an account. */}
         <Route path="upload" element={<Upload />} />
+        {/* Story postcards have their own page: layout, photo (sketched on the device), story and size in one place. */}
+        <Route path="upload/story" element={<StoryMaker />} />
         <Route path="upload/:template" element={<UploadTemplate />} />
         <Route path="upload/postcard/:design" element={<DesignEditor />} />
         <Route path="create" element={<RequireAccount><Create /></RequireAccount>} />
