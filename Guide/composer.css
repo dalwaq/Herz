@@ -1,0 +1,52 @@
+/* Match the Game Studio Guide dock. The host supplies the rail and project accent. */
+.gs-dock{
+ --pop:var(--active,var(--accent,#cbfa77));
+ position:fixed;inset:auto 12px max(14px,env(safe-area-inset-bottom)) calc(var(--rail,0px) + 12px);
+ z-index:2;margin-inline:auto;max-width:700px;border-radius:27px;
+ background:#161e28;box-shadow:0 7px 28px #03091742;color:#f6f7fa;
+ font:14px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;
+ display:flex;flex-direction:column;max-height:calc(100dvh - 34px)
+}
+.gs-dock .gs-bar{
+ display:flex;gap:8px;align-items:flex-end;flex:none;margin:0;padding:8px;
+ border:1px solid #495768;border-radius:inherit;background:#101720
+}
+.gs-dock .gs-bar:focus-within{padding:7px;border:2px solid var(--pop)}
+.gs-dock .gs-bar textarea{
+ flex:1;min-width:0;margin:0;padding:8px 3px;height:36px;min-height:36px;max-height:min(128px,30dvh);
+ font:450 14px/1.35 system-ui,sans-serif;resize:none;outline:none;color:white;background:none;border:0
+}
+.gs-dock .gs-bar textarea::placeholder{color:#aebac8;opacity:1}
+.gs-dock .gs-bar button{
+ display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;
+ background:#202b38;border:1px solid #384350;color:inherit;border-radius:50%
+}
+.gs-dock .gs-bar svg{width:20px;height:20px;stroke-width:2.2}
+.gs-dock .gs-more:hover{color:var(--pop);border-color:var(--pop)}
+.gs-dock .gs-more[aria-expanded=true],.gs-dock button.gs-go{background:var(--pop);border-color:transparent;color:#131a22}
+.gs-dock .gs-go:hover{background:white;color:#131a22}
+.gs-dock .gs-go:disabled{cursor:default;opacity:.5}
+.gs-dock .gs-hint{margin:0;padding:10px 17px 8px;color:#bdc8d5;font:13px/1.5 system-ui,sans-serif}
+.gs-dock:not(:has(.gs-bar textarea:focus)) .gs-idle,.gs-dock:has(.gs-tray:not([hidden])) .gs-idle{display:none}
+.gs-dock .gs-tray{padding:16px;max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+.gs-dock #actions{margin:0;border:0}
+.gs-dock #actions>.actions{margin:0}
+.gs-dock #actions:has(#editor:not([hidden])) .gs-history{display:none}
+.gs-dock .gs-history{margin-top:18px}
+.gs-dock .gs-saved{border-top:1px solid var(--edge,#384350);margin-top:12px;padding-top:12px}
+.gs-dock .gs-saved small{color:var(--dim,#bdc8d5)}
+.gs-dock .gs-saved>div:first-of-type{white-space:pre-wrap;overflow:auto;max-height:10em;margin:3px 0 10px}
+.gs-dock .gs-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.gs-dock .gs-saved button:first-child{background:var(--pop);color:#131a22;border-color:transparent}
+.gs-dock .gs-saved button:last-child{margin-left:auto}
+.gs-dock #rows>div{grid-template-columns:minmax(0,1fr) auto}
+.gs-dock #rows :is(input,textarea){min-width:0}
+.gs-dock #copy[readonly]{width:calc(100% - 32px);max-height:35dvh;margin:0 16px 12px;font-size:14px}
+html:has(#workspace) {scroll-padding-bottom:calc(var(--dock-height,54px) + 32px)}
+#workspace main{padding-bottom:calc(var(--dock-height,54px) + 40px + env(safe-area-inset-bottom))}
+@media(max-width:760px){
+ .gs-dock{--rail:0px}
+ .open .gs-dock{visibility:hidden}
+}
+@media(max-width:570px){.gs-dock .gs-bar textarea{font-size:13px}}
+@media print{.gs-dock{display:none}#workspace main{padding-bottom:0}}

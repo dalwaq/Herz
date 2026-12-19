@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>App Studio</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="composer.css">
+<script defer src="design.js"></script>
+<script defer src="guide.js"></script>
+<script defer src="composer.js"></script>
+</head>
+<body>
+<button id="shade" aria-label="Close navigation" hidden></button>
+<aside id="rail">
+ <a class="brand" href="#overview"><span id="icon"></span><b id="name"></b></a>
+ <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+ <input type="search" id="search" placeholder="Find a feature" aria-label="Find a feature"><kbd>⌘ K</kbd></label>
+ <nav aria-label="Studio sections"></nav>
+</aside>
+<div id="workspace">
+ <header><button type="button" id="menu" aria-label="Show navigation" aria-expanded="false" aria-controls="rail">☰</button>
+  <div id="crumb"></div>
+  <button type="button" id="inspect">Developer details</button>
+ </header>
+ <main>
+ <article tabindex="-1"></article>
+ <section id="actions" aria-label="Studio actions">
+  <div class="actions"><h3>Quick requests</h3><button id="customize">Edit actions</button></div>
+  <div id="presets"></div>
+  <div id="editor" hidden>
+   <p>Saved for this project on this device. Choose a request to start a draft.</p>
+   <div id="rows"></div>
+   <div class="actions"><button id="create">Add action</button><button id="defaults">Restore defaults</button>
+    <button id="cancel">Cancel</button><button id="save" class="primary">Save actions</button></div>
+   <p id="error" role="alert"></p>
+  </div>
+ </section>
+ <form>
+  <label for="change">What would you change?</label>
+  <textarea id="change" rows="3" placeholder="Describe the outcome you want…" required></textarea>
+  <div class="actions"><span id="status" role="status">Review the draft before sending.</span><button id="review" type="button" hidden>Open chat</button><button type="button" class="primary">Propose change ↗</button></div>
+  <textarea id="copy" rows="7" hidden readonly aria-label="Copy request for Codex"></textarea>
+ </form>
+ </main>
+</div>
+<dialog id="dev">
+ <button type="button" id="close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ <h2>Developer details</h2><div id="details"></div>
+</dialog>
+</body>
+</html>
