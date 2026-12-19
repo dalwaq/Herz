@@ -1,9 +1,9 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError, v } from "convex/values";
-import { mutation, query, type QueryCtx } from "./_generated/server";
+import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { product } from "./schema";
-import { DAILY_LOLLIPOPS, DAILY_LOLLIPOP_CAP, DOWNLOAD_COST, LOLLIPOP_PACKS, isDigital, isFree, isOffered, lollipopDay, unlockCost } from "./catalog";
+import { DAILY_LOLLIPOPS, DAILY_LOLLIPOP_CAP, DOWNLOAD_COST, LOLLIPOP_PACKS, MONOGRAM_REDRAW_COST, isDigital, isFree, isOffered, lollipopDay, unlockCost } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUser } from "./users";
 
@@ -28,7 +28,8 @@ export const get = query({
   args: { guestId },
   handler: async (ctx, args) => {
     const wallet = await findWallet(ctx, await owner(ctx, args.guestId));
-    return { balance: wallet?.balance ?? 0, unlocked: wallet?.unlocked ?? [] };
+    // monoDrawn: monogram letter pairs already drawn once, whose next drawing costs a lollipop.
+    return { balance: wallet?.balance ?? 0, unlocked: wallet?.unlocked ?? [], monoDrawn: wallet?.monoDrawn ?? [] };
   },
 });
 
@@ -86,6 +87,40 @@ export const payDownload = mutation({
     if (!wallet || wallet.balance < DOWNLOAD_COST) throw new ConvexError("Not enough lollipops.");
     await ctx.db.patch(wallet._id, { balance: wallet.balance - DOWNLOAD_COST });
     await ctx.db.patch(sticker._id, { downloaded: true });
+    return null;
+  },
+});
+
+/**
+ * Before a monogram is drawn: the first drawing of a letter pair is free and remembered; drawing a
+ * pair again costs MONOGRAM_REDRAW_COST. Returns whether it was charged, for refundMonogramDraw.
+ */
+export const payMonogramDraw = internalMutation({
+  args: { userId: v.id("users"), pair: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, args) => {
+    const wallet = await findWallet(ctx, { userId: args.userId });
+    const drawn = wallet?.monoDrawn ?? [];
+    if (!drawn.includes(args.pair)) {
+      if (wallet) await ctx.db.patch(wallet._id, { monoDrawn: [...drawn, args.pair] });
+      else await ctx.db.insert("wallets", { userId: args.userId, balance: 0, unlocked: [], monoDrawn: [args.pair] });
+      return false;
+    }
+    if (!wallet || wallet.balance < MONOGRAM_REDRAW_COST) throw new ConvexError("Not enough lollipops.");
+    await ctx.db.patch(wallet._id, { balance: wallet.balance - MONOGRAM_REDRAW_COST });
+    return true;
+  },
+});
+
+/** The drawing failed: gives the lollipop back, or keeps the pair's free first drawing. */
+export const refundMonogramDraw = internalMutation({
+  args: { userId: v.id("users"), pair: v.string(), charged: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const wallet = await findWallet(ctx, { userId: args.userId });
+    if (!wallet) return null;
+    if (args.charged) await ctx.db.patch(wallet._id, { balance: wallet.balance + MONOGRAM_REDRAW_COST });
+    else await ctx.db.patch(wallet._id, { monoDrawn: (wallet.monoDrawn ?? []).filter((p) => p !== args.pair) });
     return null;
   },
 });

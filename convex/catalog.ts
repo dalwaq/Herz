@@ -168,6 +168,9 @@ export const MAX_MEASURE = 40;
  */
 export const DOWNLOAD_COST = 1;
 
+/** Lollipops to draw a monogram's letters again. The first drawing of each letter pair is free. */
+export const MONOGRAM_REDRAW_COST = 1;
+
 /** Templates that are only ever digital: shared by link or saved to the phone, with no print order. */
 export function isDigital(product: Product): boolean {
   return product === "card-digital";

@@ -1,15 +1,16 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useAction, useMutation } from "convex/react";
+import { useAction, useMutation, useQuery } from "convex/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { MONOGRAM_LETTERS, NO_STYLE_VIBE, isFree, monogramLetter, type MonogramLetter } from "../../convex/catalog";
+import { MONOGRAM_LETTERS, MONOGRAM_REDRAW_COST, NO_STYLE_VIBE, isFree, monogramLetter, type MonogramLetter } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { cropPhoto } from "../lib/cropPhoto";
+import { monogramLooks } from "../lib/emboss";
 import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
-import { useLollipops } from "../components/Lollipops";
+import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { SignUpPrompt } from "../components/SignUpPrompt";
 import { useToast } from "../components/Toast";
 import { BackButton, Button } from "../components/ui";
@@ -20,11 +21,11 @@ const EXAMPLE = "/img/monograms/embossed.webp";
 const field = "box-border rounded-[25px] border border-[#777e6f] bg-moss px-5 text-base text-ink placeholder:text-[#5f6656]";
 
 /**
- * The two Arabic letters typed plainly, black on white and close enough to touch, for the AI to
- * redraw as one monogram. Arabic reads right to left, so the first letter goes on the right.
+ * One Arabic letter typed plainly, black on white, for the AI. Each letter gets its own picture so
+ * the AI sees exactly two letters, never a word it might add to.
  */
-async function typeLetters([a, b]: [MonogramLetter, MonogramLetter]): Promise<Blob> {
-  const size = 1024;
+async function typeLetter(l: MonogramLetter): Promise<ArrayBuffer> {
+  const size = 768;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d")!;
@@ -33,17 +34,20 @@ async function typeLetters([a, b]: [MonogramLetter, MonogramLetter]): Promise<Bl
   ctx.fillStyle = "#000";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `bold 420px "Noto Kufi Arabic", "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", sans-serif`;
-  ctx.fillText(a.letter, size * 0.6, size / 2);
-  ctx.fillText(b.letter, size * 0.4, size / 2);
+  ctx.font = `bold 440px "Noto Kufi Arabic", "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", sans-serif`;
+  ctx.fillText(l.letter, size / 2, size / 2);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
-  if (!blob) throw new Error("letters couldn't be drawn");
-  return blob;
+  if (!blob) throw new Error("letter couldn't be drawn");
+  return await blob.arrayBuffer();
 }
 
+type Look = "ink" | "embossed";
+type Drawing = { letters: string } & Record<Look, { blob: Blob; url: string }>;
+
 /**
- * The Monogram page (/upload/monogram): type two letters and the AI draws them merged into one
- * embossed monogram. They can draw it again until they like it, then keep it.
+ * The Monogram page (/upload/monogram): type two letters and the AI draws them woven into one
+ * monogram in black ink, which can also be shown embossed in white paper (done here, so the
+ * letters stay the same). The first drawing of a pair is free; drawing it again costs a lollipop.
  */
 export function MonogramMaker() {
   const { t } = useLang();
@@ -51,6 +55,7 @@ export function MonogramMaker() {
   const toast = useToast();
   const { signedOut, canAfford, openLollipops } = useAccess();
   const { balance, unlocked } = useLollipops();
+  const wallet = useQuery(api.wallet.get, signedOut ? "skip" : { guestId });
   const draw = useAction(api.styles.drawMonogram);
   const generateUploadUrl = useMutation(api.stickers.generateUploadUrl);
   const create = useMutation(api.stickers.create);
@@ -63,10 +68,14 @@ export function MonogramMaker() {
   const [tried, setTried] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const [saving, setSaving] = useState(false);
-  // The latest drawing, and the letters it was drawn from.
-  const [result, setResult] = useState<{ blob: Blob; url: string; letters: string } | null>(null);
+  // The latest drawing in both looks, and the letters it was drawn from.
+  const [result, setResult] = useState<Drawing | null>(null);
+  const [look, setLook] = useState<Look>("ink");
   const picked = [monogramLetter(boxes[0]), monogramLetter(boxes[1])] as const;
   const letters: [MonogramLetter, MonogramLetter] | null = picked[0] && picked[1] ? [picked[0], picked[1]] : null;
+  const pair = letters ? `${letters[0].letter} ${letters[1].letter}` : "";
+  // These letters were drawn before (on any visit), so drawing them again costs a lollipop.
+  const paid = !!letters && (wallet?.monoDrawn ?? []).includes(pair);
   // New letters need a new drawing. Once the first box holds a letter, move on to the second.
   function change(i: 0 | 1, value: string) {
     setBoxes((cur) => (i === 0 ? [value, cur[1]] : [cur[0], value]));
@@ -84,7 +93,9 @@ export function MonogramMaker() {
   }
 
   useEffect(() => () => {
-    if (result) URL.revokeObjectURL(result.url);
+    if (!result) return;
+    URL.revokeObjectURL(result.ink.url);
+    URL.revokeObjectURL(result.embossed.url);
   }, [result]);
 
   // Unlocked from its card on the Create page, like the greeting cards. Signed in but not unlocked
@@ -102,15 +113,23 @@ export function MonogramMaker() {
   async function onDraw() {
     setTried(true);
     if (!letters || drawing) return;
+    if (paid && balance !== undefined && balance < MONOGRAM_REDRAW_COST) {
+      openLollipops();
+      return;
+    }
     setDrawing(true);
     try {
-      const typed = await typeLetters(letters);
-      const pair = `${letters[0].letter} ${letters[1].letter}`;
-      const bytes = await draw({ guestId, letters: pair, photo: await typed.arrayBuffer() });
+      const [first, second] = await Promise.all([typeLetter(letters[0]), typeLetter(letters[1])]);
+      const bytes = await draw({ guestId, letters: pair, first, second });
       // Saved at the monogram's exact print size (10 × 10 cm), like every other piece.
       const blob = await cropPhoto(new Blob([bytes]), PRODUCT);
       if (!blob) throw new Error("monogram unreadable");
-      setResult({ blob, url: URL.createObjectURL(blob), letters: pair });
+      const looks = await monogramLooks(blob);
+      setResult({
+        letters: pair,
+        ink: { blob: looks.ink, url: URL.createObjectURL(looks.ink) },
+        embossed: { blob: looks.embossed, url: URL.createObjectURL(looks.embossed) },
+      });
     } catch (err) {
       toast(errorMessage(err, t.error));
     } finally {
@@ -123,7 +142,8 @@ export function MonogramMaker() {
     setSaving(true);
     try {
       const url = await generateUploadUrl({ guestId });
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": result.blob.type }, body: result.blob });
+      const { blob } = result[look];
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
       if (!res.ok) throw new Error("upload failed");
       const { storageId } = (await res.json()) as { storageId: Id<"_storage"> };
       const id = await create({
@@ -207,12 +227,29 @@ export function MonogramMaker() {
         </div>
       </form>
 
+      {/* Ink as drawn, or the same letters embossed in white paper. */}
+      {result && (
+        <div role="group" aria-label={t.monoLook} className="flex w-fit gap-1 rounded-full bg-moss p-1">
+          {(["ink", "embossed"] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={look === l}
+              onClick={() => setLook(l)}
+              className={`rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${look === l ? "bg-white text-ink shadow-sm" : "text-slate hover:text-ink"}`}
+            >
+              {l === "ink" ? t.monoInk : t.monoEmboss}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* The example until they've drawn their own, then their monogram. */}
       <div className="relative flex h-[340px] items-center justify-center overflow-hidden rounded-3xl bg-moss p-6 sm:h-[420px]">
         <AnimatePresence mode="wait">
           <motion.img
-            key={result?.url ?? EXAMPLE}
-            src={result?.url ?? EXAMPLE}
+            key={result?.[look].url ?? EXAMPLE}
+            src={result?.[look].url ?? EXAMPLE}
             alt={result ? t.monoPreviewAlt : t.monoExampleAlt}
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: drawing ? 0.35 : 1, scale: 1 }}
@@ -227,15 +264,32 @@ export function MonogramMaker() {
         )}
       </div>
 
+      <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-3">
         {result ? (
           <>
             <Button onClick={onKeep} disabled={busy}>{saving ? t.making : t.monoKeep}</Button>
-            <Button variant="secondary" onClick={onDraw} disabled={busy}>{t.monoAgain}</Button>
+            <Button variant="secondary" onClick={onDraw} disabled={busy}>
+              <span className="inline-flex items-center gap-2">
+                {t.monoAgain}
+                <LollipopCost n={MONOGRAM_REDRAW_COST} />
+              </span>
+            </Button>
           </>
         ) : (
-          <Button onClick={onDraw} disabled={busy} className="w-full">{drawing ? t.monoDrawing : t.monoDraw}</Button>
+          <Button onClick={onDraw} disabled={busy} className="w-full">
+            {drawing ? (
+              t.monoDrawing
+            ) : (
+              <span className="inline-flex items-center gap-2">
+                {paid ? t.monoAgain : t.monoDraw}
+                {paid && <LollipopCost n={MONOGRAM_REDRAW_COST} />}
+              </span>
+            )}
+          </Button>
         )}
+      </div>
+      {!result && !paid && <p className="m-0 text-[15px] text-slate">{t.monoFirstFree}</p>}
       </div>
 
       <AnimatePresence>{signedOut && <SignUpPrompt next="/upload/monogram" onClose={leave} title={t.signUpToMake(t.makeCards.monogram.name)} />}</AnimatePresence>

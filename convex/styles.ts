@@ -132,53 +132,97 @@ export const restyleDesign = action({
 });
 
 /**
- * How a monogram is drawn: the two letters merged into one embossed calligraphic mark, like the
- * house example (public/img/monograms/embossed.webp). Described in words only: THE RULE above.
+ * Gemini's standing rule for monograms, sent as its system instruction (and repeated in the prompt
+ * for ImagineArt, which has none).
+ */
+const MONOGRAM_RULE =
+  "You draw Arabic calligraphy monograms. Hard rule: a monogram is made of EXACTLY TWO Arabic " +
+  "letters, the two you are given, and nothing else. Never add a third letter, a word, a repeated " +
+  "or mirrored copy of a letter, extra dots, diacritics, a signature, a border or any decoration. " +
+  "Before you answer, count the letters in your drawing: there must be exactly two. The image is " +
+  "solid black ink on a flat pure white (#FFFFFF) background and nothing else: no paper, texture, " +
+  "tint, shadow, emboss or frame.";
+
+/**
+ * How a monogram is drawn: the two letters woven into one mark in flat black ink, like the owner's
+ * hand-made examples. Described in words only (THE RULE above): the examples hold other letters,
+ * which the model would copy in. The website embosses it afterwards (src/lib/emboss.ts).
  */
 const monogramPrompt = ([a, b]: [MonogramLetter, MonogramLetter]) => {
-  const same = a.letter === b.letter;
-  const letters = same
-    ? `the Arabic letter ${a.letter} (${a.name}, ${a.dots}) twice`
-    : `the Arabic letters ${a.letter} (${a.name}, ${a.dots}) and ${b.letter} (${b.name}, ${b.dots})`;
+  const one = (l: MonogramLetter) => `${l.letter} (${l.name}, ${l.dots})`;
+  const letters = a.letter === b.letter ? `the letter ${one(a)} twice` : `${one(a)} and ${one(b)}`;
   return (
-    `The image shows ${letters}, typed plainly. Redraw them as ONE monogram made of exactly these ` +
-    "two letters and nothing else. The two letters cross over and weave through each other, " +
-    (a.joinsNext ? "and may also join with one connecting stroke. " : "without being joined into a word. ") +
+    `${MONOGRAM_RULE}\n\n` +
+    `You get two pictures, each showing ONE Arabic letter typed plainly: picture 1 is the first ` +
+    `letter, picture 2 the second. Draw ${letters} woven into one monogram: exactly two letters. ` +
+    "The letters overlap, cross and wrap around each other, sharing the space, " +
+    (a.joinsNext ? "and may join with a single connecting stroke. " : "without joining into a word. ") +
     "Each letter keeps its correct isolated Arabic shape, stays easy to read, and has only its own " +
-    "dots. Add no other letters, words, numbers, dots, diacritics, flourishes or ornaments.\n\n" +
-    "Style: bold, smooth, rounded calligraphic strokes that taper to fine points. Blind-embossed: " +
-    "the letters are raised from the paper, white on white, no ink, no colour, shown only by soft " +
-    "shadows from light coming from the top left.\n\n" +
-    "Paper: one flat sheet of plain white matte paper with a fine, even texture, filling the whole " +
-    "image edge to edge, seen straight on. No paper edges, corners, folds, curls, cards, table, " +
-    "frame or background. The monogram is centred with plenty of empty paper around it."
+    "dots (none if it has none).\n\n" +
+    "Style, like a calligrapher's hand-cut monogram: bold, smooth strokes with thick and thin parts " +
+    "and tapered ends; flat solid black, no outline, shading or texture. Where one stroke passes over " +
+    "another, leave a thin white gap in the stroke underneath so the weave is visible. For example, " +
+    "the tail of ع can become the bowl of ب, or the loop of و can sit above ن with its tail crossing " +
+    "through the ن's bowl. Centre the monogram, filling about two thirds of the square, with plain " +
+    "white all around it."
   );
 };
 
 /**
- * Draws a monogram from two letters and returns the image's bytes. `photo` is the two letters typed
- * plainly (drawn by the website), which the model redraws merged into one embossed mark.
+ * Draws a monogram from two letters and returns the image's bytes: black ink on white. `first` and
+ * `second` are each letter typed plainly on its own (drawn by the website). The first drawing of a
+ * pair is free; drawing the same pair again costs MONOGRAM_REDRAW_COST lollipops.
  */
 export const drawMonogram = action({
-  args: { guestId, letters: v.string(), photo: v.bytes() },
+  args: { guestId, letters: v.string(), first: v.bytes(), second: v.bytes() },
   handler: async (ctx, args): Promise<ArrayBuffer> => {
     assertGuest(args.guestId);
-    await requireUserInAction(ctx);
+    const userId = await requireUserInAction(ctx);
     const letters = monogramLetters(args.letters);
     if (!letters) throw new ConvexError("Please type two Arabic letters.");
-    if (args.photo.byteLength === 0 || args.photo.byteLength > MAX_PHOTO_BYTES) throw new ConvexError("We couldn't draw these letters. Please try again.");
-    return await generate(ctx, args.guestId, monogramPrompt(letters), [args.photo], ASPECT["mono-10"]);
+    const photos = [args.first, args.second];
+    if (photos.some((p) => p.byteLength === 0 || p.byteLength > MAX_PHOTO_BYTES)) {
+      throw new ConvexError("We couldn't draw these letters. Please try again.");
+    }
+    const pair = `${letters[0].letter} ${letters[1].letter}`;
+    const charged = await ctx.runMutation(internal.wallet.payMonogramDraw, { userId, pair });
+    try {
+      return await generate(ctx, args.guestId, monogramPrompt(letters), photos, ASPECT["mono-10"], {
+        system: MONOGRAM_RULE,
+        preferGemini: true,
+        labels: ["Picture 1, the first letter:", "Picture 2, the second letter:"],
+      });
+    } catch (err) {
+      await ctx.runMutation(internal.wallet.refundMonogramDraw, { userId, pair, charged });
+      throw err;
+    }
   },
 });
 
+type GenerateOptions = {
+  /** Gemini's system instruction: rules that hold whatever the prompt says. */
+  system?: string;
+  /** Use Gemini when its key is set, even if ImagineArt is set up too. */
+  preferGemini?: boolean;
+  /** A label shown to Gemini before each picture, instead of the usual "the customer's photo". */
+  labels?: string[];
+};
+
 /** Counts the restyle against the daily limits, then redraws the pictures with ImagineArt or Gemini. */
-async function generate(ctx: ActionCtx, guest: string, prompt: string, photos: ArrayBuffer[], aspectRatio: string): Promise<ArrayBuffer> {
+async function generate(
+  ctx: ActionCtx,
+  guest: string,
+  prompt: string,
+  photos: ArrayBuffer[],
+  aspectRatio: string,
+  options: GenerateOptions = {},
+): Promise<ArrayBuffer> {
   const imagineKey = process.env.IMAGINE_API_KEY;
   const key = process.env.GEMINI_API_KEY;
   if (!imagineKey && !key) throw new ConvexError("Styling isn't set up yet. Please try again later.");
   await ctx.runMutation(internal.styles.claim, { guestId: guest });
 
-  if (imagineKey) {
+  if (imagineKey && !(options.preferGemini && key)) {
     return await restyleWithImagineArt(ctx.storage, {
       key: imagineKey,
       model: process.env.IMAGINE_IMAGE_MODEL || DEFAULT_IMAGINE_MODEL,
@@ -197,17 +241,22 @@ async function generate(ctx: ActionCtx, guest: string, prompt: string, photos: A
         parts: [
           { text: prompt },
           // Only the customer's pictures: see THE RULE above.
-          {
-            text:
-              photos.length === 1
-                ? "The customer's photo or sketch. Redraw only this image, in the style above:"
-                : `The customer's ${photos.length} photos or sketches. Combine them into one artwork in the style above, ` +
-                  "keeping the subjects of each together in a single scene, and add nothing that is not in them:",
-          },
-          ...photos.map((p) => ({ inlineData: { mimeType: "image/jpeg", data: toBase64(new Uint8Array(p)) } })),
+          ...(options.labels
+            ? photos.flatMap((p, i) => [{ text: options.labels?.[i] ?? "" }, inlineImage(p)])
+            : [
+                {
+                  text:
+                    photos.length === 1
+                      ? "The customer's photo or sketch. Redraw only this image, in the style above:"
+                      : `The customer's ${photos.length} photos or sketches. Combine them into one artwork in the style above, ` +
+                        "keeping the subjects of each together in a single scene, and add nothing that is not in them:",
+                },
+                ...photos.map(inlineImage),
+              ]),
         ],
       },
     ],
+    ...(options.system ? { systemInstruction: { parts: [{ text: options.system }] } } : {}),
     generationConfig: {
       responseModalities: ["IMAGE"],
       imageConfig: { aspectRatio },
@@ -241,6 +290,10 @@ async function generate(ctx: ActionCtx, guest: string, prompt: string, photos: A
     throw new ConvexError("We couldn't style this photo. Please try a different one.");
   }
   return fromBase64(image.data).buffer as ArrayBuffer;
+}
+
+function inlineImage(p: ArrayBuffer) {
+  return { inlineData: { mimeType: "image/jpeg", data: toBase64(new Uint8Array(p)) } };
 }
 
 type GeminiResponse = {

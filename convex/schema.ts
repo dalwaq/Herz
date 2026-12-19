@@ -119,6 +119,9 @@ export default defineSchema({
     // Accounts only: the last Kuwait day (YYYY-MM-DD) the daily lollipop was given, set to the
     // sign-up day at sign-up so the first one comes the next day. Missing = not given yet.
     dailyOn: v.optional(v.string()),
+    // Accounts only: monogram letter pairs ("ع ه") already drawn once. The first drawing of a
+    // pair is free; drawing it again costs MONOGRAM_REDRAW_COST (see styles.drawMonogram).
+    monoDrawn: v.optional(v.array(v.string())),
   })
     .index("by_guest", ["guestId"])
     .index("by_user", ["userId"]),
