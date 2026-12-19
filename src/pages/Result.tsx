@@ -11,6 +11,7 @@ import { errorMessage } from "../lib/errors";
 import { guestId } from "../lib/guest";
 import { StickerArt } from "../components/StickerArt";
 import { isStyled } from "../lib/styles";
+import { saveToDevice, storyCardImage } from "../lib/storyCardImage";
 import { useToast } from "../components/Toast";
 import { Arrow, BackButton, Button, ButtonLink } from "../components/ui";
 
@@ -22,6 +23,7 @@ export function Result() {
   const save = useMutation(api.stickers.save);
   const sendToFeed = useMutation(api.stickers.sendToFeed);
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
   const { clear } = useDraft();
   const fresh = (useLocation().state as { fresh?: boolean } | null)?.fresh === true;
 
@@ -53,6 +55,22 @@ export function Result() {
   }
 
   const alt = sticker.text || t.occasions[sticker.occasion];
+  const isStory = sticker.product === "pc-story";
+
+  // Story cards: the whole card (sketch, story, measurements, punched edge) as one picture for their phone.
+  async function onSaveToPhone() {
+    if (!sticker) return;
+    setSaving(true);
+    try {
+      const blob = await storyCardImage({ src: sticker.url, title: sticker.text, story: sticker.story, measure: sticker.measure, layout: sticker.layout });
+      if (!blob) throw new Error("card couldn't be drawn");
+      await saveToDevice(blob, `${(sticker.text || "story-card").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").toLowerCase() || "story-card"}.png`);
+    } catch (err) {
+      toast(errorMessage(err, t.error));
+    } finally {
+      setSaving(false);
+    }
+  }
   return (
     <div className="mx-auto max-w-[1200px] px-5 pt-6 pb-12 sm:px-10">
       <BackButton to="/feed" />
@@ -76,6 +94,11 @@ export function Result() {
                 {sticker.approved ? `✓ ${t.onFeed}` : sticker.sent ? `✓ ${t.shared}` : t.sendToFeed}
               </Button>
               {!sticker.approved && <p className="m-0 text-center text-sm text-slate">{t.reviewNote}</p>}
+              {isStory && (
+                <Button variant="secondary" disabled={saving} onClick={onSaveToPhone}>
+                  {saving ? t.savingToPhone : t.saveToPhone}
+                </Button>
+              )}
               <ButtonLink to={`/print/${sticker._id}`}>
                 {t.print} <Arrow />
               </ButtonLink>

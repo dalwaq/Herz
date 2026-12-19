@@ -27,8 +27,11 @@ const y = (cm: number) => `${(cm / H) * 100}%`;
 /** Type size in centimetres, scaled with the card's width. */
 const pt = (cm: number) => `${(cm / W) * 100}cqw`;
 
-/** The card's outline with its zig-zag right edge, with 10 rows of 3 chevron holes cut out of it. */
-const CARD_MASK = (() => {
+/**
+ * The card's outline with its zig-zag right edge, with 10 rows of 3 chevron holes cut out of it,
+ * as one even-odd SVG path in millimetres (210 × 128). Also used to draw the card as an image.
+ */
+export const CARD_PATH: string = (() => {
   const mm = (n: number) => n.toFixed(2);
   // Millimetres of the real card: 210 × 128, the punch strip from 175 to 210.
   const edge = [`0,0`, `210,0`];
@@ -45,8 +48,12 @@ const CARD_MASK = (() => {
       );
     }
   }
+  return paths.join(" ");
+})();
+
+const CARD_MASK = (() => {
   // One even-odd path: the holes are fully transparent, so the page shows through them.
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 128' preserveAspectRatio='none'><path fill='white' fill-rule='evenodd' d='${paths.join(" ")}'/></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 128' preserveAspectRatio='none'><path fill='white' fill-rule='evenodd' d='${CARD_PATH}'/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 })();
 

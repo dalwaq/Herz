@@ -315,17 +315,17 @@ export function StoryMaker() {
         </label>
       </fieldset>
 
-      <Button onClick={onUpload} disabled={busy || sketching} className="w-full">
-        {busy ? t.making : t.uploadStory}
-        {!busy && !isFree(PRODUCT) && !unlocked.includes(PRODUCT) && !signedOut && <LollipopCost n={unlockCost(PRODUCT)} />}
-      </Button>
-
-      {/* 5. What story cards look like. */}
+      {/* 5. What story cards look like, then the upload button underneath. */}
       <section className="flex flex-col items-center gap-3 text-center">
         <h2 className={heading}>{t.stories}</h2>
         <p className="m-0 text-[17px] text-slate">{t.storiesSub}</p>
         <StoryCarousel />
       </section>
+
+      <Button onClick={onUpload} disabled={busy || sketching} className="w-full">
+        {busy ? t.making : t.uploadStory}
+        {!busy && !isFree(PRODUCT) && !unlocked.includes(PRODUCT) && !signedOut && <LollipopCost n={unlockCost(PRODUCT)} />}
+      </Button>
 
       <AnimatePresence>{signedOut && <SignUpPrompt next="/upload/story" onClose={leave} title={t.signUpToMake(t.makeCards.story.name)} />}</AnimatePresence>
     </div>
