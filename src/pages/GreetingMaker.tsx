@@ -15,6 +15,8 @@ import { useToast } from "../components/Toast";
 import { BackButton, Button } from "../components/ui";
 import { useAccess } from "./Upload";
 
+/** The greeting choice that writes only the name. */
+const NONE = "none";
 const PRODUCT = "card-digital";
 const field = "box-border rounded-[25px] border border-[#777e6f] bg-moss px-5 text-base text-ink placeholder:text-[#5f6656]";
 const picked = "border-black bg-white ring-1 ring-black";
@@ -55,7 +57,13 @@ export function GreetingMaker() {
 
   const designs = GREETING_DESIGNS.filter((d) => images[d.id]);
   const design = designs.find((d) => d.id === designId) ?? designs[0];
-  const greeting = GREETINGS.find((g) => g.id === greetingId) ?? GREETINGS[0]!;
+  // "None" writes just the name. Designs with their greeting drawn in always use None.
+  const inPicture = GREETINGS.find((g) => g.id === design?.fixedGreeting);
+  const greeting = inPicture || greetingId === NONE ? null : (GREETINGS.find((g) => g.id === greetingId) ?? GREETINGS[0]!);
+  const words = greeting?.text ?? "";
+  // The greeting the card carries, written or drawn in: its occasion and description.
+  const said = greeting ?? inPicture;
+  const sample = (said ?? GREETINGS[0]!).text;
   const font = GREETING_FONTS.find((f) => f.id === fontId) ?? GREETING_FONTS[0]!;
 
   // The designs that are on the site, in their listed order.
@@ -80,13 +88,13 @@ export function GreetingMaker() {
     if (!design || !canvas.current) return;
     const img = images[design.id]!;
     let live = true;
-    void loadGreetingFont(font, greeting.text + name).then(() => {
-      if (live && canvas.current) drawGreetingCard(canvas.current, img, design, greeting.text, name, font.family);
+    void loadGreetingFont(font, words + name).then(() => {
+      if (live && canvas.current) drawGreetingCard(canvas.current, img, design, words, name, font.family);
     });
     return () => {
       live = false;
     };
-  }, [design, images, greeting, name, font, fontsReady]);
+  }, [design, images, words, name, font, fontsReady]);
 
   // Signed in without enough lollipops (and not unlocked yet): back to the templates, with the lollipop pop-up.
   const locked = !signedOut && !canAfford(PRODUCT);
@@ -119,8 +127,8 @@ export function GreetingMaker() {
     setBusy(true);
     try {
       // Drawn again with the font surely loaded, so the saved card matches the preview.
-      await loadGreetingFont(font, greeting.text + name);
-      drawGreetingCard(canvas.current, images[design.id]!, design, greeting.text, name, font.family);
+      await loadGreetingFont(font, words + name);
+      drawGreetingCard(canvas.current, images[design.id]!, design, words, name, font.family);
       const photo = await new Promise<Blob | null>((resolve) => canvas.current!.toBlob(resolve, "image/jpeg", 0.92));
       if (!photo) throw new Error("card couldn't be drawn");
       const url = await generateUploadUrl({ guestId });
@@ -131,10 +139,10 @@ export function GreetingMaker() {
         guestId,
         photo: storageId,
         product: PRODUCT,
-        occasion: greeting.occasion,
+        occasion: said?.occasion ?? "justBecause",
         vibe: NO_STYLE_VIBE,
         // The words are drawn into the picture; kept here as its description.
-        text: `${greeting.text} ${name.trim()}`.trim(),
+        text: `${said?.text ?? ""} ${name.trim()}`.trim(),
         info: "",
         captioned: true,
       });
@@ -202,15 +210,25 @@ export function GreetingMaker() {
               <button
                 key={g.id}
                 type="button"
-                aria-pressed={g.id === greeting.id}
+                aria-pressed={g.id === greeting?.id}
+                disabled={!!inPicture}
                 onClick={() => setGreetingId(g.id)}
-                className={`flex flex-col items-center gap-0.5 rounded-[20px] border-[1.5px] px-5 py-3 transition-colors ${g.id === greeting.id ? picked : unpicked}`}
+                className={`flex flex-col items-center gap-0.5 rounded-[20px] border-[1.5px] px-5 py-3 transition-colors disabled:opacity-40 ${g.id === greeting?.id ? picked : unpicked}`}
               >
                 <span lang="ar" dir="rtl" className="text-xl font-semibold" style={{ fontFamily: `"${font.family}", "Noto Kufi Arabic", sans-serif` }}>{g.text}</span>
                 {lang === "en" && <span className="text-[13px] text-slate">{g.label.en}</span>}
               </button>
             ))}
+            <button
+              type="button"
+              aria-pressed={!greeting}
+              onClick={() => setGreetingId(NONE)}
+              className={`flex items-center rounded-[20px] border-[1.5px] px-5 py-3 text-lg font-semibold transition-colors ${!greeting ? picked : unpicked}`}
+            >
+              {t.greetNone}
+            </button>
           </div>
+          {inPicture && <p className="mt-2 mb-0 text-[15px] text-slate">{t.greetInPicture}</p>}
         </fieldset>
 
         {/* 3. The name. */}
@@ -232,7 +250,7 @@ export function GreetingMaker() {
                 onClick={() => setFontId(f.id)}
                 className={`flex flex-col items-center gap-1 rounded-[20px] border-[1.5px] px-3 py-3 transition-colors ${f.id === font.id ? picked : unpicked}`}
               >
-                <span lang="ar" dir="rtl" className="text-2xl leading-normal" style={{ fontFamily: `"${f.family}", sans-serif`, fontWeight: 700 }}>{greeting.text}</span>
+                <span lang="ar" dir="rtl" className="text-2xl leading-normal" style={{ fontFamily: `"${f.family}", sans-serif`, fontWeight: 700 }}>{sample}</span>
                 <span className="text-[13px] text-slate">{f.label}</span>
               </button>
             ))}
