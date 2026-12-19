@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, OFFERED, STORY_LAYOUTS, isFree, unlockCost, type Occasion, type Product, type StoryLayout } from "../../convex/catalog";
+import { MAX_INFO, MAX_MEASURE, MAX_STORY, MAX_TEXT, OFFERED, isFree, unlockCost, type Occasion, type Product, type StoryLayout } from "../../convex/catalog";
 import { productKind, useLang } from "../i18n";
 import { useDraft } from "../lib/draft";
 import { templateOf, templatePath } from "../lib/templates";
@@ -17,7 +17,7 @@ import { DEFAULT_VIBE, isStyled } from "../lib/styles";
 import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { StickerArt } from "../components/StickerArt";
 import { useToast } from "../components/Toast";
-import { Arrow, BackButton, Button, Pill } from "../components/ui";
+import { Arrow, BackButton, Button } from "../components/ui";
 
 const field = "box-border rounded-[25px] border border-[#777e6f] bg-moss px-5 text-base text-ink placeholder:text-[#5f6656]";
 
@@ -41,7 +41,8 @@ export function Create() {
   const [info, setInfo] = useState(() => note.slice(0, MAX_INFO));
   const [story, setStory] = useState(() => note.slice(0, MAX_STORY));
   const [measure, setMeasure] = useState("");
-  const [layout, setLayout] = useState<StoryLayout>("side");
+  // Story cards are one template: the sketch beside the story.
+  const layout: StoryLayout = "side";
   const [busy, setBusy] = useState(false);
   const [styling, setStyling] = useState(false);
 
@@ -209,17 +210,6 @@ export function Create() {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="pointer-events-none absolute end-5 top-[17px]"><path d="M6 9l6 6 6-6" /></svg>
             </div>
           </div>
-
-          {isStory && (
-            <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
-              <legend className="mb-2.5 p-0 text-lg font-semibold">{t.storyLayoutQ}</legend>
-              <div className="flex flex-wrap gap-2">
-                {STORY_LAYOUTS.map((l) => (
-                  <Pill key={l} on={l === layout} onClick={() => setLayout(l)}>{t.storyLayouts[l]}</Pill>
-                ))}
-              </div>
-            </fieldset>
-          )}
 
           {/* Wrapping paper is the pattern alone, with no text on it. */}
           {!isWrap && !designed && (

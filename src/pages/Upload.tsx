@@ -12,6 +12,7 @@ import { LollipopCost, useLollipops } from "../components/Lollipops";
 import { SignUpPrompt } from "../components/SignUpPrompt";
 import { TemplateSketch } from "../components/TemplateSketch";
 import { VibePicker } from "../components/VibePicker";
+import { StoryCarousel } from "../components/StoryCarousel";
 import { Arrow, BackButton, Button } from "../components/ui";
 
 /** Each template's example, shown on its card. */
@@ -36,7 +37,7 @@ const ART: Record<TemplateKey, ReactNode> = {
       src="/img/postcards/un-birthday-present.webp"
       alt=""
       loading="lazy"
-      className="max-h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(21,21,42,.14)]"
+      className="max-h-full w-full object-contain brightness-[1.12] saturate-[.7] drop-shadow-[0_10px_18px_rgba(21,21,42,.14)]"
     />
   ),
   thankyou: <TemplateSketch kind="thankyou" />,
@@ -221,6 +222,12 @@ export function UploadTemplate() {
       {tp.key === "sticker" && <VibePicker vibe={vibe} onChange={setVibe} />}
       {/* Postcards can start from a ready-made design instead of a photo. */}
       {tp.key === "postcard" && <DesignGallery make={product} />}
+      {/* Story cards are one template: the Story of Space carousel shows what they look like. */}
+      {tp.key === "story" && (
+        <div className="flex justify-center">
+          <StoryCarousel />
+        </div>
+      )}
       <div>
         <h2 className="m-0 text-xl font-semibold sm:text-2xl">{tp.key === "postcard" ? t.ownPhotoTitle : t.uploadTitle}</h2>
         <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.uploadSub}</p>
