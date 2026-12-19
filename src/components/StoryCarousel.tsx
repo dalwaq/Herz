@@ -6,10 +6,21 @@ import { api } from "../../convex/_generated/api";
 import { useLang } from "../i18n";
 import { StickerArt } from "./StickerArt";
 
-/** Photos of the first printed Story postcards, shown ahead of the ones people share. */
+/**
+ * Photos of the first printed Story postcards, shown ahead of the ones people share. The photos in
+ * public/img/stories/cards/ are lightened so their paper matches the Italian Home card.
+ */
 const PROTOTYPES = [
   {
-    src: "/img/stories/twenty-three-lights.webp",
+    src: "/img/stories/cards/italian-home.webp",
+    title: { en: "The Italian Home Lamp", ar: "مصباح البيت الإيطالي" },
+    alt: {
+      en: "Story card for The Italian Home Lamp: sketches of a glass-petal table lamp, taken apart and refitted as a ceiling light, above its story, with a punched chevron edge",
+      ar: "بطاقة قصة: رسومات لمصباح طاولة ببتلات زجاجية، فُكّ وأُعيد تركيبه كمصباح سقف، فوق قصتها، بحافة مثقوبة",
+    },
+  },
+  {
+    src: "/img/stories/cards/twenty-three-lights.webp",
     title: { en: "Twenty-Three Lights", ar: "ثلاثة وعشرون ضوءاً" },
     alt: {
       en: "Printed story card for Twenty-Three Lights: sketches of an alabaster chandelier taken apart into single pendant lights, above its story, with a punched chevron edge",
@@ -17,7 +28,7 @@ const PROTOTYPES = [
     },
   },
   {
-    src: "/img/stories/better-late-than-ugly.webp",
+    src: "/img/stories/cards/better-late-than-ugly.webp",
     title: { en: "Better Late Than Ugly", ar: "أن تتأخر خيرٌ من أن تكون قبيحاً" },
     alt: {
       en: "Printed story card for Better Late Than Ugly: a watercolour of a hand-painted ceramic ashtray beside its story, with a punched chevron edge",
@@ -25,7 +36,7 @@ const PROTOTYPES = [
     },
   },
   {
-    src: "/img/stories/hand-me-up.webp",
+    src: "/img/stories/cards/hand-me-up.webp",
     title: { en: "Hand-Me-Up", ar: "إرثٌ يرتقي" },
     alt: {
       en: "Printed story card for Hand-Me-Up: sketches of a drop-leaf cabinet with mashrabiya doors, shown open and folded, above its story, with a punched chevron edge",
@@ -33,7 +44,7 @@ const PROTOTYPES = [
     },
   },
   {
-    src: "/img/stories/the-un-birthday-present.webp",
+    src: "/img/stories/cards/the-un-birthday-present.webp",
     title: { en: "The Un-Birthday Present", ar: "هدية عيد اللاميلاد" },
     alt: {
       en: "Printed story card for The Un-Birthday Present: a framed picture of two red brick squares, one set in white mortar and one in black, beside its story, with a punched chevron edge",

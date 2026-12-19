@@ -36,7 +36,7 @@ const ART: Record<TemplateKey, ReactNode> = {
       src="/img/postcards/un-birthday-present.webp"
       alt=""
       loading="lazy"
-      className="max-h-full w-full object-contain brightness-[1.12] saturate-[.7] drop-shadow-[0_10px_18px_rgba(21,21,42,.14)]"
+      className="max-h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(21,21,42,.14)]"
     />
   ),
   thankyou: <TemplateSketch kind="thankyou" />,
