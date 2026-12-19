@@ -8,6 +8,8 @@ const en = {
   feed: "Live feed",
   story: "Story of Space",
   splashStory: "What's your story?",
+  splashHintHeart: "Yes, you click here",
+  splashHintStory: "or here",
   create: "Create",
   about: "About 7erz",
   aboutPage: {
@@ -383,6 +385,8 @@ const ar: Dict = {
   feed: "البث المباشر",
   story: "Story of Space",
   splashStory: "شنو قصتك؟",
+  splashHintHeart: "إيه، إنت اضغط هني",
+  splashHintStory: "أو هني",
   create: "صمّم",
   about: "عن حِرز",
   aboutPage: {
