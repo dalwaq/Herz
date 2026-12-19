@@ -47,7 +47,10 @@ const ART: Record<TemplateKey, ReactNode> = {
   thankyou: <TemplateSketch kind="thankyou" />,
   newborn: <TemplateSketch kind="newborn" />,
   giftbag: <TemplateSketch kind="giftbag" />,
-  monogram: <TemplateSketch kind="monogram" />,
+  monogram: (
+    // An Arabic calligraphy monogram blind-embossed into white card.
+    <img src="/img/monograms/embossed.webp" alt="" loading="lazy" className="max-h-full w-auto rounded-xl object-contain shadow-[0_10px_30px_rgba(21,21,42,.12)]" />
+  ),
   giftbox: <TemplateSketch kind="giftbox" />,
   business: <TemplateSketch kind="business" />,
   envelope: <TemplateSketch kind="envelope" />,
