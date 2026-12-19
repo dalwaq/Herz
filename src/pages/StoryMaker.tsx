@@ -201,6 +201,7 @@ export function StoryMaker() {
         measure,
         layout,
       });
+      toast(t.storySentToast);
       navigate(`/sticker/${id}`, { state: { fresh: true } });
     } catch (err) {
       toast(errorMessage(err, t.error));

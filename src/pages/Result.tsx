@@ -93,7 +93,7 @@ export function Result() {
               <Button variant="secondary" disabled={busy || sticker.sent} onClick={() => run(sendToFeed, t.sentToast)}>
                 {sticker.approved ? `✓ ${t.onFeed}` : sticker.sent ? `✓ ${t.shared}` : t.sendToFeed}
               </Button>
-              {!sticker.approved && <p className="m-0 text-center text-sm text-slate">{t.reviewNote}</p>}
+              {!sticker.approved && <p className="m-0 text-center text-sm text-slate">{isStory ? t.storyReviewNote : t.reviewNote}</p>}
               {isStory && (
                 <Button variant="secondary" disabled={saving} onClick={onSaveToPhone}>
                   {saving ? t.savingToPhone : t.saveToPhone}

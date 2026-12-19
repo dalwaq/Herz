@@ -130,9 +130,12 @@ export const create = mutation({
             story: (args.story ?? "").trim().slice(0, MAX_STORY),
             measure: (args.measure ?? "").trim().slice(0, MAX_MEASURE),
             layout: args.layout ?? "side",
+            // Uploading a story card sends it straight to the moderators; once approved it
+            // joins the Stories carousel.
+            status: "pending" as const,
           }
         : {}),
-      // Private until its maker presses "Send to live feed" (see sendToFeed).
+      // Anything else stays private until its maker presses "Send to live feed" (see sendToFeed).
     });
   },
 });
