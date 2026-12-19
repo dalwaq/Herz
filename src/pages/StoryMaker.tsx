@@ -122,6 +122,10 @@ export function StoryMaker() {
   const leave = useCallback(() => navigate("/upload"), [navigate]);
   if (locked) return null;
 
+  // The template is unlocked once, before anything else; until then the steps below can be seen but not used.
+  const cost = unlockCost(PRODUCT);
+  const needsUnlock = !signedOut && balance !== undefined && !isFree(PRODUCT) && !unlocked.includes(PRODUCT);
+  const enough = (balance ?? 0) >= cost;
   const need = (l: StoryLayout) => (l === "side" ? t.storyNeedsVertical : t.storyNeedsHorizontal);
   const measure = noSize ? "" : measureText(size.w, size.h, size.d).slice(0, MAX_MEASURE);
 
@@ -160,13 +164,24 @@ export function StoryMaker() {
     void pick(e.dataTransfer.files[0]);
   }
 
-  async function onUpload() {
-    if (!sketch) return setError(t.storyAddPhotoFirst);
-    // Story cards cost lollipops once; unlock on the way if needed.
-    if (!isFree(PRODUCT) && !unlocked.includes(PRODUCT) && (balance ?? 0) < unlockCost(PRODUCT)) return open();
+  async function onUnlock() {
+    if (!enough) return open();
     setBusy(true);
     try {
-      if (!isFree(PRODUCT) && !unlocked.includes(PRODUCT)) await unlock({ guestId, product: PRODUCT });
+      await unlock({ guestId, product: PRODUCT });
+    } catch (err) {
+      toast(errorMessage(err, t.error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onUpload() {
+    // Uploading is free: the lollipops are spent once, when the template is unlocked at the top.
+    if (needsUnlock) return;
+    if (!sketch) return setError(t.storyAddPhotoFirst);
+    setBusy(true);
+    try {
       const photo = await cropPhoto(sketch.blob, PRODUCT);
       if (!photo) throw new Error("sketch unreadable");
       const url = await generateUploadUrl({ guestId });
@@ -202,130 +217,152 @@ export function StoryMaker() {
         <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.makeCards.story.desc}</p>
       </div>
 
-      {/* 1. Vertical or horizontal card. */}
-      <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
-        <legend className={`${heading} mb-3 p-0`}>{t.storyLayoutQ}</legend>
-        <div className="grid grid-cols-2 gap-3">
-          {STORY_LAYOUTS.map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={l === layout}
-              onClick={() => pickLayout(l)}
-              className={`flex flex-col items-center gap-2 rounded-[20px] border-[1.5px] p-4 text-center transition-colors ${l === layout ? "border-black bg-moss" : "border-field bg-white"}`}
-            >
-              <LayoutPicture layout={l} />
-              <b className="text-[17px]">{t.storyTypes[l].name}</b>
-              <span className="text-[14px] leading-snug text-slate">{t.storyTypes[l].desc}</span>
-            </button>
-          ))}
+      {needsUnlock && (
+        <div className="flex flex-col items-center gap-2.5 rounded-[20px] border-[1.5px] border-field bg-white px-4 py-6 text-center">
+          <img src="/img/lollipop.png" alt="" className="h-20 w-auto" />
+          <div className="text-xl font-semibold">{t.locked}</div>
+          <div className="flex items-center gap-1.5 text-slate">{t.unlockWith} <LollipopCost n={cost} className="font-semibold text-ink" /></div>
+          <Button onClick={onUnlock} disabled={busy} className="mt-1 !bg-wine">
+            {enough ? (
+              <>
+                {t.unlockFor} <LollipopCost n={cost} />
+              </>
+            ) : (
+              <>
+                <img src="/img/lollipop.png" alt="" className="h-[26px] w-auto" />
+                {t.getLollipops}
+              </>
+            )}
+          </Button>
         </div>
-      </fieldset>
+      )}
 
-      {/* 2. Their photo, sketched on the device. */}
-      <section className="flex flex-col gap-3">
-        <div>
-          <h2 className={heading}>{t.storyAddPhoto}</h2>
-          <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.storySketchNote}</p>
-        </div>
-        <input
-          ref={input}
-          type="file"
-          accept="image/jpeg,image/png,image/heic,image/heif,image/webp,.heic,.heif"
-          className="sr-only"
-          id="story-photo"
-          onChange={(e) => {
-            void pick(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-        <motion.label
-          htmlFor="story-photo"
-          onClick={(e) => signedOut && e.preventDefault()}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setOver(true);
-          }}
-          onDragLeave={() => setOver(false)}
-          onDrop={onDrop}
-          animate={{ scale: over ? 1.015 : 1, borderColor: over ? "#6b1d3a" : "#777e6f" }}
-          className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed bg-moss p-4 text-center sm:p-6"
-        >
-          {sketch ? (
-            <StoryCard src={sketch.url} alt={t.storyPreviewAlt} title={title} story={story} measure={measure} layout={layout} width={640} />
-          ) : (
-            <span className="flex flex-col items-center gap-2">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#555b4e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
-              <span className="text-lg font-medium">{sketching ? t.storySketching : t.dropHere}</span>
-              <span className="text-sm text-[#555b4e]">{layout === "side" ? t.storyVerticalHint : t.storyHorizontalHint}</span>
-            </span>
-          )}
-        </motion.label>
-        {sketch && (
-          <button type="button" onClick={() => input.current?.click()} className="h-10 self-start rounded-full border border-field px-4 text-sm">
-            {sketching ? t.storySketching : t.changePhoto}
-          </button>
-        )}
-        <AnimatePresence>
-          {error && (
-            <motion.p role="alert" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="m-0 rounded-2xl bg-[#fbf3f6] px-4 py-3 text-[15px] text-[#5a3344]">
-              {error}
-            </motion.p>
-          )}
-        </AnimatePresence>
-      </section>
+      <div inert={needsUnlock} className={`flex flex-col gap-8 transition-opacity ${needsUnlock ? "opacity-40" : ""}`}>
 
-      {/* 3. The story. */}
-      <section className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="story-title" className="text-lg font-semibold">{t.storyTitle}</label>
-          <input id="story-title" value={title} maxLength={MAX_TEXT} onChange={(e) => setTitle(e.target.value)} placeholder={t.storyTitlePh} className={`${field} h-[50px]`} />
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="story-text" className="text-lg font-semibold">{t.storyText}</label>
-          <textarea id="story-text" rows={6} value={story} maxLength={MAX_STORY} onChange={(e) => setStory(e.target.value)} placeholder={t.storyTextPh} className={`${field} resize-y rounded-[20px] py-3.5 leading-normal`} />
-        </div>
-      </section>
+        {/* 1. Vertical or horizontal card. */}
+        <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
+          <legend className={`${heading} mb-3 p-0`}>{t.storyLayoutQ}</legend>
+          <div className="grid grid-cols-2 gap-3">
+            {STORY_LAYOUTS.map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={l === layout}
+                onClick={() => pickLayout(l)}
+                className={`flex flex-col items-center gap-2 rounded-[20px] border-[1.5px] p-4 text-center transition-colors ${l === layout ? "border-black bg-white ring-1 ring-black" : "border-field bg-white"}`}
+              >
+                <LayoutPicture layout={l} />
+                <b className="text-[17px]">{t.storyTypes[l].name}</b>
+                <span className="text-[14px] leading-snug text-slate">{t.storyTypes[l].desc}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
-      {/* 4. Dimensions, or none. */}
-      <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
-        <legend className="mb-2 p-0 text-lg font-semibold">{t.storyMeasure}</legend>
-        <div className={`flex flex-wrap gap-3 ${noSize ? "opacity-45" : ""}`}>
-          {(["w", "h", "d"] as const).map((k) => (
-            <label key={k} className="flex items-center gap-2 text-[17px] font-semibold">
-              {k.toUpperCase()} =
-              <span className="relative">
-                <input
-                  value={size[k]}
-                  disabled={noSize}
-                  inputMode="decimal"
-                  maxLength={6}
-                  onChange={(e) => setSize((s) => ({ ...s, [k]: e.target.value }))}
-                  aria-label={t.storyDim[k]}
-                  className={`${field} h-[50px] w-[110px] pe-11`}
-                />
-                <span className="pointer-events-none absolute end-4 top-[13px] text-[15px] font-normal text-slate">cm</span>
+        {/* 2. Their photo, sketched on the device. */}
+        <section className="flex flex-col gap-3">
+          <div>
+            <h2 className={heading}>{t.storyAddPhoto}</h2>
+            <p className="mt-2 text-[17px] leading-relaxed text-slate">{t.storySketchNote}</p>
+          </div>
+          <input
+            ref={input}
+            type="file"
+            accept="image/jpeg,image/png,image/heic,image/heif,image/webp,.heic,.heif"
+            className="sr-only"
+            id="story-photo"
+            onChange={(e) => {
+              void pick(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <motion.label
+            htmlFor="story-photo"
+            onClick={(e) => signedOut && e.preventDefault()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setOver(true);
+            }}
+            onDragLeave={() => setOver(false)}
+            onDrop={onDrop}
+            animate={{ scale: over ? 1.015 : 1, borderColor: over ? "#6b1d3a" : "#777e6f" }}
+            className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed bg-moss p-4 text-center sm:p-6"
+          >
+            {sketch ? (
+              <StoryCard src={sketch.url} alt={t.storyPreviewAlt} title={title} story={story} measure={measure} layout={layout} width={640} />
+            ) : (
+              <span className="flex flex-col items-center gap-2">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#555b4e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+                <span className="text-lg font-medium">{sketching ? t.storySketching : t.dropHere}</span>
+                <span className="text-sm text-[#555b4e]">{layout === "side" ? t.storyVerticalHint : t.storyHorizontalHint}</span>
               </span>
-            </label>
-          ))}
-        </div>
-        <label className="flex items-center gap-2.5 text-[16px]">
-          <input type="checkbox" checked={noSize} onChange={(e) => setNoSize(e.target.checked)} className="size-5 accent-black" />
-          {t.storyNoDims}
-        </label>
-      </fieldset>
+            )}
+          </motion.label>
+          {sketch && (
+            <button type="button" onClick={() => input.current?.click()} className="h-10 self-start rounded-full border border-field px-4 text-sm">
+              {sketching ? t.storySketching : t.changePhoto}
+            </button>
+          )}
+          <AnimatePresence>
+            {error && (
+              <motion.p role="alert" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="m-0 rounded-2xl bg-[#fbf3f6] px-4 py-3 text-[15px] text-[#5a3344]">
+                {error}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </section>
 
-      {/* 5. What story cards look like, then the upload button underneath. */}
-      <section className="flex flex-col items-center gap-3 text-center">
-        <h2 className={heading}>{t.stories}</h2>
-        <p className="m-0 text-[17px] text-slate">{t.storiesSub}</p>
-        <StoryCarousel />
-      </section>
+        {/* 3. The story. */}
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="story-title" className="text-lg font-semibold">{t.storyTitle}</label>
+            <input id="story-title" value={title} maxLength={MAX_TEXT} onChange={(e) => setTitle(e.target.value)} placeholder={t.storyTitlePh} className={`${field} h-[50px]`} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="story-text" className="text-lg font-semibold">{t.storyText}</label>
+            <textarea id="story-text" rows={6} value={story} maxLength={MAX_STORY} onChange={(e) => setStory(e.target.value)} placeholder={t.storyTextPh} className={`${field} resize-y rounded-[20px] py-3.5 leading-normal`} />
+          </div>
+        </section>
 
-      <Button onClick={onUpload} disabled={busy || sketching} className="w-full">
-        {busy ? t.making : t.uploadStory}
-        {!busy && !isFree(PRODUCT) && !unlocked.includes(PRODUCT) && !signedOut && <LollipopCost n={unlockCost(PRODUCT)} />}
-      </Button>
+        {/* 4. Dimensions, or none. */}
+        <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
+          <legend className="mb-2 p-0 text-lg font-semibold">{t.storyMeasure}</legend>
+          <div className={`flex flex-wrap gap-3 ${noSize ? "opacity-45" : ""}`}>
+            {(["w", "h", "d"] as const).map((k) => (
+              <label key={k} className="flex items-center gap-2 text-[17px] font-semibold">
+                {k.toUpperCase()} =
+                <span className="relative">
+                  <input
+                    value={size[k]}
+                    disabled={noSize}
+                    inputMode="decimal"
+                    maxLength={6}
+                    onChange={(e) => setSize((s) => ({ ...s, [k]: e.target.value }))}
+                    aria-label={t.storyDim[k]}
+                    className={`${field} h-[50px] w-[110px] pe-11`}
+                  />
+                  <span className="pointer-events-none absolute end-4 top-[13px] text-[15px] font-normal text-slate">cm</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <label className="flex items-center gap-2.5 text-[16px]">
+            <input type="checkbox" checked={noSize} onChange={(e) => setNoSize(e.target.checked)} className="size-5 accent-black" />
+            {t.storyNoDims}
+          </label>
+        </fieldset>
+
+        {/* 5. What story cards look like, then the upload button underneath. */}
+        <section className="flex flex-col items-center gap-3 text-center">
+          <h2 className={heading}>{t.stories}</h2>
+          <p className="m-0 text-[17px] text-slate">{t.storiesSub}</p>
+          <StoryCarousel />
+        </section>
+
+        <Button onClick={onUpload} disabled={busy || sketching} className="w-full">
+          {busy ? t.making : t.uploadStory}
+        </Button>
+      </div>
 
       <AnimatePresence>{signedOut && <SignUpPrompt next="/upload/story" onClose={leave} title={t.signUpToMake(t.makeCards.story.name)} />}</AnimatePresence>
     </div>
