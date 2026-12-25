@@ -15,6 +15,11 @@ const VIBE_ICONS: Partial<Record<string, string>> = {
   dq: "/img/vibes/dq.webp",
   "poetic-beast": "/img/vibes/poetic-beast.webp",
   "boom-boom": "/img/vibes/boom-boom.webp",
+  snip: "/img/vibes/snip.webp",
+  "two-ink-tuesday": "/img/vibes/two-ink-tuesday.webp",
+  "miss-compass": "/img/vibes/miss-compass.webp",
+  khait: "/img/vibes/khait.webp",
+  "crayon-breakfast": "/img/vibes/crayon-breakfast.webp",
 };
 
 export function vibeIcon(vibe: number): string | undefined {

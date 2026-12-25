@@ -140,9 +140,20 @@ export const VIBES = [
   { name: "Poetic Beast", color: "#f1efe9" },
   // The photo as it is: no AI redraw, and white so the photo isn't tinted.
   { name: "No style", color: "#ffffff" },
-  // Added last so every earlier vibe, including "No style", keeps its saved index.
-  { name: "Boom Boom", color: "#ffe14d" },
+  // New styles go at the end so every earlier vibe, including "No style", keeps its saved index.
+  // ar: the name shown in Arabic (the English name is used when there is none).
+  { name: "Boom Boom", ar: "بوم بوم", color: "#ffd91a" },
+  { name: "Snip", ar: "قص ولصق", color: "#1b8d8f" },
+  { name: "Two Ink Tuesday", ar: "حبرين", color: "#ff5a6e" },
+  { name: "Miss Compass", ar: "الآنسة فرجار", color: "#f2b705" },
+  { name: "Khait", ar: "خيط", color: "#8e1b22" },
+  { name: "Crayon Breakfast", ar: "فطور ألوان", color: "#8fd3f0" },
 ] as const;
+
+/** A vibe's name in the given language: its Arabic name when it has one, otherwise its English name. */
+export function vibeName(vibe: (typeof VIBES)[number], lang: "en" | "ar"): string {
+  return lang === "ar" && "ar" in vibe ? vibe.ar : vibe.name;
+}
 
 /** Index of the "No style" vibe: the photo kept as it is. */
 export const NO_STYLE_VIBE: number = VIBES.findIndex((v) => v.name === "No style");

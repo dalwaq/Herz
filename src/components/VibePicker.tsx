@@ -1,11 +1,11 @@
 import { motion } from "framer-motion";
-import { NO_STYLE_VIBE, VIBES } from "../../convex/catalog";
+import { NO_STYLE_VIBE, VIBES, vibeName } from "../../convex/catalog";
 import { useLang } from "../i18n";
 import { PICKABLE_VIBES, vibeIcon } from "../lib/styles";
 
 /** The style picker: one circle per pickable vibe, with its picture (or colour) and name. */
 export function VibePicker({ vibe, onChange }: { vibe: number; onChange: (vibe: number) => void }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
       <legend className="mb-2.5 p-0 text-lg font-semibold">{t.vibeQ}</legend>
@@ -25,7 +25,7 @@ export function VibePicker({ vibe, onChange }: { vibe: number; onChange: (vibe: 
             >
               {i === NO_STYLE_VIBE && t.noStyle}
             </motion.span>
-            <span className="text-[13px] text-[#3a3f5c]">{i === NO_STYLE_VIBE ? t.asIs : v.name}</span>
+            <span className="text-[13px] text-[#3a3f5c]">{i === NO_STYLE_VIBE ? t.asIs : vibeName(v, lang)}</span>
           </button>
         ))}
       </div>
