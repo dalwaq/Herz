@@ -4,7 +4,7 @@ import { paper } from "./schema";
 import { MAX_QUANTITY, PRINT_PRICE_FILS, isDigital } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 
-const KUWAIT_MOBILE = /^[0-9]{8}$/;
+export const KUWAIT_MOBILE = /^[0-9]{8}$/;
 
 /** Places a print order. Payment is not connected yet, so it waits as pending_payment. */
 export const create = mutation({

@@ -9,6 +9,7 @@ import { DesignEditor } from "./pages/DesignEditor";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { NotFound } from "./pages/NotFound";
+import { OriginalDetail, Originals } from "./pages/Originals";
 import { Print } from "./pages/Print";
 import { Result } from "./pages/Result";
 import { Review } from "./pages/Review";
@@ -46,6 +47,9 @@ export function App() {
         <Route path="verify-email" element={<VerifyEmail />} />
         <Route path="reset-password" element={<ResetPassword />} />
         <Route path="confirm-email" element={<ConfirmEmail />} />
+        {/* Originals: prints of artists' finished artworks, framed or not. No AI here. */}
+        <Route path="originals" element={<Originals />} />
+        <Route path="originals/:id" element={<OriginalDetail />} />
         <Route path="story" element={<Story />} />
         <Route path="about" element={<About />} />
         <Route path="review" element={<RequireAdmin><Review /></RequireAdmin>} />

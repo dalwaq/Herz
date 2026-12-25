@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Occasion, Paper, Product } from "../convex/catalog";
+import type { Frame } from "../convex/originals";
 
 const en = {
   note: "Preview. Payments and sign-in aren't live yet.",
@@ -310,6 +311,20 @@ const en = {
   statsDay: "Day",
   statsLast30: "Last 30 days",
   statsNone: "No visits recorded yet.",
+  // originals
+  originals: "Originals",
+  originalsSub: "Prints of original artworks by our artists. Choose a size, and frame it if you like.",
+  originalsAll: "All artists",
+  originalsBy: (name: string) => `by ${name}`,
+  originalAlt: (title: string, name: string) => `${title}, a print by ${name}`,
+  originalFrom: "From",
+  originalNotFound: "We couldn't find this print.",
+  originalsBrowse: "See all prints",
+  aboutArtist: "About the artist",
+  printSize: "Size",
+  frameLabel: "Frame",
+  frames: { none: "No frame", oak: "Oak", walnut: "Walnut", black: "Black", white: "White" } satisfies Record<Frame, string>,
+  openEdition: "Open edition, printed to order.",
   // print
   printTitle: "Print your sticker",
   quantity: "Quantity",
@@ -702,6 +717,19 @@ const ar: Dict = {
   statsDay: "اليوم",
   statsLast30: "آخر ٣٠ يومًا",
   statsNone: "لا توجد زيارات بعد.",
+  originals: "أعمال أصلية",
+  originalsSub: "مطبوعات لأعمال فنية أصلية من فنانينا. اختر المقاس، وأضف إطاراً إن أحببت.",
+  originalsAll: "كل الفنانين",
+  originalsBy: (name: string) => `بريشة ${name}`,
+  originalAlt: (title: string, name: string) => `${title}، مطبوعة بريشة ${name}`,
+  originalFrom: "ابتداءً من",
+  originalNotFound: "لم نجد هذه المطبوعة.",
+  originalsBrowse: "كل المطبوعات",
+  aboutArtist: "عن الفنان",
+  printSize: "المقاس",
+  frameLabel: "الإطار",
+  frames: { none: "بدون إطار", oak: "بلوط", walnut: "جوز", black: "أسود", white: "أبيض" },
+  openEdition: "إصدار مفتوح، يُطبع عند الطلب.",
   printTitle: "اطبع ملصقك",
   quantity: "الكمية",
   fewer: "أقل",

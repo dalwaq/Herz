@@ -18,12 +18,12 @@ export function Arrow({ className = "" }: { className?: string }) {
   );
 }
 
-export function Button({ variant = "primary", className = "", ...rest }: HTMLMotionProps<"button"> & { variant?: "primary" | "secondary" }) {
+export function Button({ variant = "primary", className = "", ...rest }: HTMLMotionProps<"button"> & { variant?: "primary" | "secondary" | "sage" }) {
   return (
     <motion.button
       whileHover={{ y: -1 }}
       whileTap={{ scale: 0.97 }}
-      className={`${variant === "primary" ? primary : secondary} ${className}`}
+      className={`${variant === "primary" ? primary : variant === "sage" ? sage : secondary} ${className}`}
       {...rest}
     />
   );
@@ -56,13 +56,15 @@ export function BackButton({ to }: { to?: string }) {
   );
 }
 
-export function Pill({ on, children, ...rest }: HTMLMotionProps<"button"> & { on: boolean }) {
+/** A choice button; tone "sage" fills the chosen one in the 7erz sage instead of black. */
+export function Pill({ on, tone = "black", children, ...rest }: HTMLMotionProps<"button"> & { on: boolean; tone?: "black" | "sage" }) {
+  const chosen = tone === "sage" ? "border-sage bg-sage font-semibold text-white" : "border-black bg-black font-semibold text-white";
   return (
     <motion.button
       whileTap={{ scale: 0.95 }}
       aria-pressed={on}
       className={`h-11 rounded-full border px-[18px] text-[15px] transition-colors ${
-        on ? "border-black bg-black font-semibold text-white" : "border-field bg-white text-[#3a3f5c]"
+        on ? chosen : "border-field bg-white text-[#3a3f5c]"
       }`}
       {...rest}
     >

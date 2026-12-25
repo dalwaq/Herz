@@ -25,6 +25,10 @@ export const storyLayout = v.union(v.literal("side"), v.literal("top"));
 
 export const paper = v.union(v.literal("sticker"), v.literal("normal"), v.literal("cardstock"));
 
+// Originals: print sizes and frames (see originals.ts).
+export const printSize = v.union(v.literal("a4"), v.literal("a3"), v.literal("a2"));
+export const frame = v.union(v.literal("none"), v.literal("oak"), v.literal("walnut"), v.literal("black"), v.literal("white"));
+
 export const occasion = v.union(
   v.literal("justBecause"),
   v.literal("eid"),
@@ -132,6 +136,20 @@ export default defineSchema({
     stickerId: v.id("stickers"),
     quantity: v.number(),
     paper,
+    totalFils: v.number(),
+    name: v.string(),
+    phone: v.string(),
+    status: v.literal("pending_payment"),
+  }).index("by_guest", ["guestId"]),
+
+  // An order for an artist's original print (originals.ts), framed or not. Payment is not
+  // connected yet, so it waits as pending_payment like sticker print orders.
+  printOrders: defineTable({
+    guestId: v.string(),
+    printId: v.string(),
+    size: printSize,
+    frame,
+    quantity: v.number(),
     totalFils: v.number(),
     name: v.string(),
     phone: v.string(),

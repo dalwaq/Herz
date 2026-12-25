@@ -20,6 +20,8 @@ import type * as imagineArt from "../imagineArt.js";
 import type * as imagineRestyle from "../imagineRestyle.js";
 import type * as moderation from "../moderation.js";
 import type * as orders from "../orders.js";
+import type * as originals from "../originals.js";
+import type * as printOrders from "../printOrders.js";
 import type * as seed from "../seed.js";
 import type * as site from "../site.js";
 import type * as stickers from "../stickers.js";
@@ -48,6 +50,8 @@ declare const fullApi: ApiFromModules<{
   imagineRestyle: typeof imagineRestyle;
   moderation: typeof moderation;
   orders: typeof orders;
+  originals: typeof originals;
+  printOrders: typeof printOrders;
   seed: typeof seed;
   site: typeof site;
   stickers: typeof stickers;

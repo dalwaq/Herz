@@ -6,3 +6,7 @@ dist/
 .env.local
 .env.*.local
 *.tsbuildinfo
+
+# Verified Flows output (the replay cache in .e2e/cache/ is kept)
+.e2e/*
+!.e2e/cache/
