@@ -11,7 +11,11 @@ export function isStyled(vibe: number): boolean {
  * Pictures shown on a vibe's circle in the picker, keyed by vibeKey (files in public/).
  * The vibe's colour shows behind the picture, and alone if the picture is missing.
  */
-const VIBE_ICONS: Partial<Record<string, string>> = { dq: "/img/vibes/dq.webp", "poetic-beast": "/img/vibes/poetic-beast.webp" };
+const VIBE_ICONS: Partial<Record<string, string>> = {
+  dq: "/img/vibes/dq.webp",
+  "poetic-beast": "/img/vibes/poetic-beast.webp",
+  "boom-boom": "/img/vibes/boom-boom.webp",
+};
 
 export function vibeIcon(vibe: number): string | undefined {
   const name = VIBES[vibe]?.name;

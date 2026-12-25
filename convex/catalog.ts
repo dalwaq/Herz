@@ -140,6 +140,8 @@ export const VIBES = [
   { name: "Poetic Beast", color: "#f1efe9" },
   // The photo as it is: no AI redraw, and white so the photo isn't tinted.
   { name: "No style", color: "#ffffff" },
+  // Added last so every earlier vibe, including "No style", keeps its saved index.
+  { name: "Boom Boom", color: "#ffe14d" },
 ] as const;
 
 /** Index of the "No style" vibe: the photo kept as it is. */
