@@ -110,7 +110,9 @@ export const restyle = action({
       throw new ConvexError("Please choose a smaller photo.");
     }
     const prompt = style.prompt + (args.product === "wrap-a2" ? WRAP_NOTE : "");
-    return await generate(ctx, args.guestId, prompt, photos, ASPECT[args.product]);
+    // Vibes are tuned and checked in Gemini, so they use Gemini whenever its key is set; ImagineArt
+    // redrew them differently (merging pictures, adding notebooks and props).
+    return await generate(ctx, args.guestId, prompt, photos, ASPECT[args.product], { preferGemini: true });
   },
 });
 
