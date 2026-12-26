@@ -4,7 +4,7 @@ window.APP_GUIDE = {
   "name": "7erz",
   "accent": "#6B8F71",
   "intro": "7erz turns your photos, stories and greetings into stickers, postcards and cards that you can keep, print or share on the live feed.",
-  "overview": "\u003csection\u003e\u003ch2\u003eMake something from a moment\u003c/h2\u003e\u003cp\u003e7erz turns a photo, a favorite piece or a few kind words into something you can hold or share. You pick a template, add your pictures and story, and 7erz makes a sticker, postcard or greeting card. Then you decide what happens to it.\u003c/p\u003e\u003col class=\"flow\"\u003e\u003cli\u003e\u003ca href=\"#templates\"\u003ePick a template\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\"#add-template-photos\"\u003eAdd your pictures and story\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\"#generate-sticker\"\u003eGenerate it\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\"#creation-page\"\u003eKeep, share or print it\u003c/a\u003e\u003c/li\u003e\u003c/ol\u003e\u003c/section\u003e\u003csection class=\"grid\"\u003e\u003cdiv\u003e\u003ch3\u003eJust looking?\u003c/h3\u003e\u003cp\u003eTap the heart at the top to open the \u003ca href=\"#live-feed\"\u003elive feed\u003c/a\u003e, or read the \u003ca href=\"#story-of-space\"\u003eStory of Space\u003c/a\u003e.\u003c/p\u003e\u003c/div\u003e\u003cdiv\u003e\u003ch3\u003eReady to make\u003c/h3\u003e\u003cp\u003eTry a \u003ca href=\"#make-story-postcard\"\u003estory postcard\u003c/a\u003e, a \u003ca href=\"#make-greeting-card\"\u003edigital greeting card\u003c/a\u003e or your own version of a \u003ca href=\"#edit-postcard-design\"\u003epostcard design\u003c/a\u003e.\u003c/p\u003e\u003c/div\u003e\u003cdiv\u003e\u003ch3\u003eAlready made one\u003c/h3\u003e\u003cp\u003eFind it in \u003ca href=\"#your-library\"\u003eYour library\u003c/a\u003e, \u003ca href=\"#send-to-live-feed\"\u003esend it to the live feed\u003c/a\u003e or \u003ca href=\"#order-prints\"\u003eorder prints\u003c/a\u003e.\u003c/p\u003e\u003c/div\u003e\u003c/section\u003e\u003caside class=\"callout\"\u003e\u003cp\u003e\u003cstrong\u003eLollipops\u003c/strong\u003e are what you spend in 7erz. Some templates cost lollipops to unlock, and you can see your balance in the pill at the top. \u003ca href=\"#lollipops\"\u003eLearn how lollipops work\u003c/a\u003e.\u003c/p\u003e\u003c/aside\u003e\u003cp\u003e\u003csmall\u003eRunning 7erz? The \u003ca href=\"#review-submissions\"\u003ereview\u003c/a\u003e, \u003ca href=\"#accounts\"\u003eaccounts\u003c/a\u003e and \u003ca href=\"#visit-stats\"\u003estats\u003c/a\u003e pages are admin-only.\u003c/small\u003e\u003c/p\u003e",
+  "overview": "\u003csection\u003e\u003ch2\u003ePersonalize your moments\u003c/h2\u003e\u003cp\u003e7erz turns a photo, a favorite piece or a few kind words into something you can hold or share. You pick a template, add your pictures and story, and 7erz makes a sticker, postcard or greeting card. Then you decide what happens to it.\u003c/p\u003e\u003col class=\"flow\"\u003e\u003cli\u003e\u003ca href=\"#templates\"\u003ePick a template\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\"#add-template-photos\"\u003eAdd your pictures and story\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\"#generate-sticker\"\u003eGenerate it\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\"#creation-page\"\u003eKeep, share or print it\u003c/a\u003e\u003c/li\u003e\u003c/ol\u003e\u003c/section\u003e\u003csection class=\"grid\"\u003e\u003cdiv\u003e\u003ch3\u003eJust looking?\u003c/h3\u003e\u003cp\u003eTap the heart at the top to open the \u003ca href=\"#live-feed\"\u003elive feed\u003c/a\u003e, or read the \u003ca href=\"#story-of-space\"\u003eStory of Space\u003c/a\u003e.\u003c/p\u003e\u003c/div\u003e\u003cdiv\u003e\u003ch3\u003eReady to make\u003c/h3\u003e\u003cp\u003eTry a \u003ca href=\"#make-story-postcard\"\u003estory postcard\u003c/a\u003e, a \u003ca href=\"#make-greeting-card\"\u003edigital greeting card\u003c/a\u003e or your own version of a \u003ca href=\"#edit-postcard-design\"\u003epostcard design\u003c/a\u003e.\u003c/p\u003e\u003c/div\u003e\u003cdiv\u003e\u003ch3\u003eAlready made one\u003c/h3\u003e\u003cp\u003eFind it in \u003ca href=\"#your-library\"\u003eYour library\u003c/a\u003e, \u003ca href=\"#send-to-live-feed\"\u003esend it to the live feed\u003c/a\u003e or \u003ca href=\"#order-prints\"\u003eorder prints\u003c/a\u003e.\u003c/p\u003e\u003c/div\u003e\u003c/section\u003e\u003caside class=\"callout\"\u003e\u003cp\u003e\u003cstrong\u003eLollipops\u003c/strong\u003e are what you spend in 7erz. Some templates cost lollipops to unlock, and you can see your balance in the pill at the top. \u003ca href=\"#lollipops\"\u003eLearn how lollipops work\u003c/a\u003e.\u003c/p\u003e\u003c/aside\u003e\u003cp\u003e\u003csmall\u003eRunning 7erz? The \u003ca href=\"#review-submissions\"\u003ereview\u003c/a\u003e, \u003ca href=\"#accounts\"\u003eaccounts\u003c/a\u003e and \u003ca href=\"#visit-stats\"\u003estats\u003c/a\u003e pages are admin-only.\u003c/small\u003e\u003c/p\u003e",
   "chapters": [
     {
       "icon": "heart",
@@ -324,14 +324,259 @@ window.APP_GUIDE = {
         "about"
       ],
       "routes": [],
-      "content": "\u003csection\u003e\u003ch2\u003eOne tap, same page\u003c/h2\u003e\u003cp\u003eThe pill at the top right of every page has two buttons: \u003cstrong\u003eEN\u003c/strong\u003e and \u003cstrong\u003eع\u003c/strong\u003e. The selected one is shown in black.\u003c/p\u003e\u003cdiv class=\"compare\"\u003e\u003cdiv\u003e\u003ch3\u003eEN\u003c/h3\u003e\u003cul\u003e\u003cli\u003eLeft to right\u003c/li\u003e\u003cli\u003eMenu: Create · Story of Space · About 7erz\u003c/li\u003e\u003cli\u003eOrder button: \u003cem\u003ePlace order\u003c/em\u003e\u003c/li\u003e\u003cli\u003eCurrency: KD\u003c/li\u003e\u003c/ul\u003e\u003c/div\u003e\u003cdiv\u003e\u003ch3\u003eع\u003c/h3\u003e\u003cul\u003e\u003cli\u003eRight to left, so the whole layout mirrors\u003c/li\u003e\u003cli\u003eMenu: صمّم · Story of Space · عن حِرز\u003c/li\u003e\u003cli\u003eOrder button: \u003cem\u003eإتمام الطلب\u003c/em\u003e\u003c/li\u003e\u003cli\u003eCurrency: د.ك\u003c/li\u003e\u003c/ul\u003e\u003c/div\u003e\u003c/div\u003e\u003c/section\u003e\u003csection\u003e\u003ch3\u003eWhat changes and what stays\u003c/h3\u003e\u003cdl class=\"metrics\"\u003e\u003cdiv\u003e\u003cdt\u003ePage\u003c/dt\u003e\u003cdd\u003eStays put\u003c/dd\u003e\u003c/div\u003e\u003cdiv\u003e\u003cdt\u003eLabels and messages\u003c/dt\u003e\u003cdd\u003eTranslated\u003c/dd\u003e\u003c/div\u003e\u003cdiv\u003e\u003cdt\u003eText direction\u003c/dt\u003e\u003cdd\u003eFlips\u003c/dd\u003e\u003c/div\u003e\u003cdiv\u003e\u003cdt\u003eRemembered\u003c/dt\u003e\u003cdd\u003eOn this browser\u003c/dd\u003e\u003c/div\u003e\u003c/dl\u003e\u003cp\u003eYour choice is saved in this browser, so it's still in force next time, including on the \u003ca href=\"#welcome-screen\"\u003ewelcome screen\u003c/a\u003e, which has no toggle of its own. New visitors start in English.\u003c/p\u003e\u003cp\u003e\u003csmall\u003eYour own words aren't translated: sticker captions, story text and the +965 phone field stay as typed.\u003c/small\u003e\u003c/p\u003e\u003c/section\u003e",
+      "content": "\u003csection\u003e\u003ch2\u003eOne tap, same page\u003c/h2\u003e\u003cp\u003eThe pill at the top of every page with the site header has two buttons: \u003cstrong\u003eEN\u003c/strong\u003e and \u003cstrong\u003eع\u003c/strong\u003e. The selected one is shown in black.\u003c/p\u003e\u003cdiv class=\"compare\"\u003e\u003cdiv\u003e\u003ch3\u003eEN\u003c/h3\u003e\u003cul\u003e\u003cli\u003eLeft to right\u003c/li\u003e\u003cli\u003eMenu: Create · Originals · Story of Space · About 7erz\u003c/li\u003e\u003cli\u003eOrder button: \u003cem\u003ePlace order\u003c/em\u003e\u003c/li\u003e\u003cli\u003eCurrency: KD\u003c/li\u003e\u003c/ul\u003e\u003c/div\u003e\u003cdiv\u003e\u003ch3\u003eع\u003c/h3\u003e\u003cul\u003e\u003cli\u003eRight to left, so the whole layout mirrors\u003c/li\u003e\u003cli\u003eMenu: صمّم · أعمال أصلية · Story of Space · عن حِرز\u003c/li\u003e\u003cli\u003eOrder button: \u003cem\u003eإتمام الطلب\u003c/em\u003e\u003c/li\u003e\u003cli\u003eCurrency: د.ك\u003c/li\u003e\u003c/ul\u003e\u003c/div\u003e\u003c/div\u003e\u003c/section\u003e\u003csection\u003e\u003ch3\u003eWhat changes and what stays\u003c/h3\u003e\u003cdl class=\"metrics\"\u003e\u003cdiv\u003e\u003cdt\u003ePage\u003c/dt\u003e\u003cdd\u003eStays put\u003c/dd\u003e\u003c/div\u003e\u003cdiv\u003e\u003cdt\u003eLabels and messages\u003c/dt\u003e\u003cdd\u003eTranslated, with a few exceptions\u003c/dd\u003e\u003c/div\u003e\u003cdiv\u003e\u003cdt\u003eText direction\u003c/dt\u003e\u003cdd\u003eFlips\u003c/dd\u003e\u003c/div\u003e\u003cdiv\u003e\u003cdt\u003eRemembered\u003c/dt\u003e\u003cdd\u003eOn this browser\u003c/dd\u003e\u003c/div\u003e\u003c/dl\u003e\u003cp\u003eYour choice is saved in this browser, so it's still in force next time, including on the \u003ca href=\"#welcome-screen\"\u003ewelcome screen\u003c/a\u003e, which has no toggle of its own. New visitors start in English.\u003c/p\u003e\u003cp\u003e\u003csmall\u003eYour own words aren't translated: sticker captions and story text stay in the language you typed. Drawn sticker captions and story postcard titles and text appear in capitals. The +965 phone field stays left to right in both languages. A few things stay in English when the site is in Arabic: the Story of Space menu label; the style names DQ and Poetic Beast, which have no Arabic version; the cm on Originals print sizes; the W, H, D and cm beside the story postcard size boxes and in the measurements printed on the card; the sample words Happy holidays and Thank you in the drawings on two Create cards; the names screen readers announce for the main menu and the monogram letter buttons; and some error messages sent by the server, such as the daily photo styling limit. Dates on the admin Review and Accounts pages follow the browser's own language, not this toggle.\u003c/small\u003e\u003c/p\u003e\u003c/section\u003e",
       "checks": [
         "Pressing ع on the About page keeps you on the About page, now in Arabic and right to left.",
         "After choosing ع and reloading, the site is still in Arabic."
       ],
+      "codeLinks": [
+        {
+          "rule": "Every page with the site header shows the language toggle.",
+          "source": "src/components/Layout.tsx",
+          "match": "<LangSwitch />"
+        },
+        {
+          "rule": "The toggle has two buttons, EN and ع.",
+          "source": "src/components/Layout.tsx",
+          "match": "const opts: [Lang, string][] = [[\"en\", \"EN\"], [\"ar\", \"ع\"]];"
+        },
+        {
+          "rule": "The selected language is shown in black.",
+          "source": "src/components/Layout.tsx",
+          "match": "layoutId=\"lang-pill\" className=\"absolute inset-0 -z-10 rounded-full bg-black\""
+        },
+        {
+          "rule": "The selected button is announced as pressed.",
+          "source": "src/components/Layout.tsx",
+          "match": "aria-pressed={lang === l}"
+        },
+        {
+          "rule": "Pressing a button only changes the language, so the page stays put.",
+          "source": "src/components/Layout.tsx",
+          "match": "onClick={() => setLang(l)}"
+        },
+        {
+          "rule": "The interface updates as soon as a language is chosen.",
+          "source": "src/i18n.tsx",
+          "match": "setLangState(l);"
+        },
+        {
+          "rule": "Labels and messages come from the chosen language's dictionary.",
+          "source": "src/i18n.tsx",
+          "match": "t: DICTS[lang]"
+        },
+        {
+          "rule": "Arabic reads right to left and English left to right.",
+          "source": "src/i18n.tsx",
+          "match": "document.documentElement.dir = lang === \"ar\" ? \"rtl\" : \"ltr\";"
+        },
+        {
+          "rule": "The choice is saved in this browser.",
+          "source": "src/i18n.tsx",
+          "match": "localStorage.setItem(KEY, l);"
+        },
+        {
+          "rule": "The saved choice is read when the site opens.",
+          "source": "src/i18n.tsx",
+          "match": "const saved = localStorage.getItem(KEY);"
+        },
+        {
+          "rule": "New visitors start in English.",
+          "source": "src/i18n.tsx",
+          "match": "return saved === \"ar\" ? \"ar\" : \"en\";"
+        },
+        {
+          "rule": "The menu's Originals label follows the chosen language.",
+          "source": "src/components/Layout.tsx",
+          "match": "{t.originals}</NavItem>"
+        },
+        {
+          "rule": "The menu includes Story of Space.",
+          "source": "src/components/Layout.tsx",
+          "match": "<NavItem to=\"/story\">{t.story}</NavItem>"
+        },
+        {
+          "rule": "In English the first menu link is Create.",
+          "source": "src/i18n.tsx",
+          "match": "create: \"Create\""
+        },
+        {
+          "rule": "In Arabic the first menu link is صمّم.",
+          "source": "src/i18n.tsx",
+          "match": "create: \"صمّم\""
+        },
+        {
+          "rule": "In English the prints menu link is Originals.",
+          "source": "src/i18n.tsx",
+          "match": "originals: \"Originals\""
+        },
+        {
+          "rule": "In Arabic the prints menu link is أعمال أصلية.",
+          "source": "src/i18n.tsx",
+          "match": "originals: \"أعمال أصلية\""
+        },
+        {
+          "rule": "In English the About menu link is About 7erz.",
+          "source": "src/i18n.tsx",
+          "match": "about: \"About 7erz\""
+        },
+        {
+          "rule": "In Arabic the About menu link is عن حِرز.",
+          "source": "src/i18n.tsx",
+          "match": "about: \"عن حِرز\""
+        },
+        {
+          "rule": "In English the order button says Place order.",
+          "source": "src/i18n.tsx",
+          "match": "checkout: \"Place order\""
+        },
+        {
+          "rule": "In Arabic the order button says إتمام الطلب.",
+          "source": "src/i18n.tsx",
+          "match": "checkout: \"إتمام الطلب\""
+        },
+        {
+          "rule": "In English the currency is KD.",
+          "source": "src/i18n.tsx",
+          "match": "kd: \"KD\""
+        },
+        {
+          "rule": "In Arabic the currency is د.ك.",
+          "source": "src/i18n.tsx",
+          "match": "kd: \"د.ك\""
+        },
+        {
+          "rule": "The welcome screen sits outside the site header, so it has no toggle.",
+          "source": "src/App.tsx",
+          "match": "<Route index element={<Splash />} />"
+        },
+        {
+          "rule": "Drawn sticker captions use the typed words, in capitals.",
+          "source": "src/components/StickerArt.tsx",
+          "match": "const caption = captioned ? \"\" : text?.trim().toUpperCase() ?? \"\";"
+        },
+        {
+          "rule": "Story postcard titles and text appear in capitals.",
+          "source": "src/components/StoryCard.tsx",
+          "match": "textTransform: \"uppercase\","
+        },
+        {
+          "rule": "The +965 phone field on the sticker print page stays left to right.",
+          "source": "src/pages/Print.tsx",
+          "match": "<div dir=\"ltr\" className=\"flex h-[50px]"
+        },
+        {
+          "rule": "The +965 phone field on an Originals print stays left to right.",
+          "source": "src/pages/Originals.tsx",
+          "match": "<div dir=\"ltr\" className=\"flex h-[50px]"
+        },
+        {
+          "rule": "Originals print sizes show cm in both languages.",
+          "source": "src/pages/Originals.tsx",
+          "match": "{PRINT_SIZE_CM[s]} cm</span>"
+        },
+        {
+          "rule": "Captions drawn into finished stickers use the typed words, in capitals.",
+          "source": "src/lib/finishSticker.ts",
+          "match": "const caption = text.trim().toUpperCase();"
+        },
+        {
+          "rule": "The story postcard size boxes are marked W, H and D in both languages.",
+          "source": "src/pages/StoryMaker.tsx",
+          "match": "{k.toUpperCase()} ="
+        },
+        {
+          "rule": "The story postcard size boxes show cm in both languages.",
+          "source": "src/pages/StoryMaker.tsx",
+          "match": "text-slate\">cm</span>"
+        },
+        {
+          "rule": "A message sent by the server is shown as written, without translation.",
+          "source": "src/lib/errors.ts",
+          "match": "if (err instanceof ConvexError && typeof err.data === \"string\") return err.data;"
+        },
+        {
+          "rule": "The daily photo styling limit message is written in English only.",
+          "source": "convex/styles.ts",
+          "match": "You've styled a lot of photos today. Please try again tomorrow."
+        },
+        {
+          "rule": "The style picker offers only styles with example images, plus No style.",
+          "source": "src/lib/styles.ts",
+          "match": "export const PICKABLE_VIBES: readonly number[] = [...FREE, NO_STYLE_VIBE, ...LOCKED];"
+        },
+        {
+          "rule": "DQ and Poetic Beast have example images, so they are offered. Sprinkles has none, so it is not.",
+          "source": "src/lib/styledVibes.generated.ts",
+          "match": "export const STYLED_VIBES: readonly string[] = [\"boom-boom\",\"crayon-breakfast\",\"dq\",\"miss-compass\",\"poetic-beast\",\"snip\",\"two-ink-tuesday\"];"
+        },
+        {
+          "rule": "Measurements on a story postcard are written with cm and W, H or D in both languages.",
+          "source": "src/pages/StoryMaker.tsx",
+          "match": ".map(([n, unit]) => `${n}cm ${unit}`)"
+        },
+        {
+          "rule": "The digital greeting card drawing on Create says Happy holidays in both languages.",
+          "source": "src/components/TemplateSketch.tsx",
+          "match": "<tspan x=\"80\">Happy</tspan>"
+        },
+        {
+          "rule": "The thank you card drawing on Create says Thank you in both languages.",
+          "source": "src/components/TemplateSketch.tsx",
+          "match": "style={script}>Thank you</text>"
+        },
+        {
+          "rule": "Screen readers announce the main menu as Main in both languages.",
+          "source": "src/components/Layout.tsx",
+          "match": "<nav aria-label=\"Main\""
+        },
+        {
+          "rule": "Screen readers announce the monogram letter buttons by the same letter names in both languages.",
+          "source": "src/pages/MonogramMaker.tsx",
+          "match": "aria-label={l.name}"
+        },
+        {
+          "rule": "Dates on the Review page follow the browser's language.",
+          "source": "src/pages/Review.tsx",
+          "match": "new Date(item._creationTime).toLocaleString()"
+        },
+        {
+          "rule": "Dates on the Accounts page follow the browser's language.",
+          "source": "src/pages/Accounts.tsx",
+          "match": "new Date(a.joinedAt).toLocaleString()"
+        },
+        {
+          "rule": "A style with no Arabic name keeps its English name.",
+          "source": "convex/catalog.ts",
+          "match": "return lang === \"ar\" && \"ar\" in vibe ? vibe.ar : vibe.name;"
+        }
+      ],
+      "evidence": [
+        "Observed in code: the rules in codeLinks were traced to the listed source files. Each match is one line of text found once in its file.",
+        "Reconciled by reading source on 2026-12-26: added code links for the welcome screen, captions, story postcards, the +965 phone field, print sizes and style names. The labels that stay in English are recorded as current behavior, not as a confirmed design decision.",
+        "Rechecked by reading source on 2026-12-26: added the Story of Space label, story postcard size boxes and server error messages to what stays in English, and linked captions drawn into finished stickers. These are recorded as current behavior, not as a confirmed design decision.",
+        "Reconciled by reading source on 2026-12-26: replaced Sprinkles, which the style picker does not offer, with DQ. Added printed story postcard measurements, sample words in Create card drawings, screen reader names and admin page dates. These are recorded as current behavior, not as a confirmed design decision.",
+        "Not run: switching language, reloading and the right-to-left layout were read in source only."
+      ],
       "sources": [
+        "src/lib/styles.ts",
+        "src/lib/styledVibes.generated.ts",
+        "src/components/TemplateSketch.tsx",
+        "src/pages/MonogramMaker.tsx",
+        "src/pages/Review.tsx",
+        "src/pages/Accounts.tsx",
+        "src/lib/finishSticker.ts",
+        "src/pages/StoryMaker.tsx",
+        "src/lib/errors.ts",
+        "convex/styles.ts",
         "src/components/Layout.tsx",
-        "src/i18n.tsx"
+        "src/i18n.tsx",
+        "src/App.tsx",
+        "src/components/StickerArt.tsx",
+        "src/components/StoryCard.tsx",
+        "src/pages/Print.tsx",
+        "src/pages/Originals.tsx",
+        "convex/catalog.ts"
       ]
     },
     {
@@ -1430,15 +1675,146 @@ window.APP_GUIDE = {
       "routes": [
         "/accounts"
       ],
-      "content": "\u003ch2\u003eEveryone who signed up\u003c/h2\u003e\u003cp\u003eAccounts is the admin's view of the people behind the stickers. It opens from the \u003cb\u003eAccounts\u003c/b\u003e header link, or from the link at the top of \u003ca href=\"#review-submissions\"\u003eReview stickers\u003c/a\u003e. The newest accounts come first.\u003c/p\u003e\u003ctable class=\"example\"\u003e\u003ccaption\u003eFictional example\u003c/caption\u003e\u003cthead\u003e\u003ctr\u003e\u003cth\u003eEmail\u003c/th\u003e\u003cth\u003eSigned up\u003c/th\u003e\u003cth\u003eLollipops\u003c/th\u003e\u003cth\u003eRole\u003c/th\u003e\u003c/tr\u003e\u003c/thead\u003e\u003ctbody\u003e\u003ctr\u003e\u003ctd\u003enoura@example.com (you)\u003c/td\u003e\u003ctd\u003e02/03/2026, 10:14\u003c/td\u003e\u003ctd\u003e12\u003c/td\u003e\u003ctd\u003eAdmin\u003c/td\u003e\u003c/tr\u003e\u003ctr\u003e\u003ctd\u003esara@example.com\u003cbr\u003e\u003csmall\u003esara.k@example.com\u003c/small\u003e\u003c/td\u003e\u003ctd\u003e18/12/2026, 21:40\u003c/td\u003e\u003ctd\u003e5\u003c/td\u003e\u003ctd\u003eMake admin · Delete account\u003c/td\u003e\u003c/tr\u003e\u003ctr\u003e\u003ctd\u003e\u003csmall\u003eEmail not confirmed yet\u003c/small\u003e\u003c/td\u003e\u003ctd\u003e19/12/2026, 08:02\u003c/td\u003e\u003ctd\u003e0\u003c/td\u003e\u003ctd\u003eMake admin · Delete account\u003c/td\u003e\u003c/tr\u003e\u003c/tbody\u003e\u003c/table\u003e\u003cdl\u003e\u003cdt\u003eEmail\u003c/dt\u003e\u003cdd\u003eThe main address, marked “(you)” on your own row. Any other addresses linked to the account appear smaller underneath. Accounts that haven't finished \u003ca href=\"#verify-email\"\u003eemail verification\u003c/a\u003e say “Email not confirmed yet”.\u003c/dd\u003e\u003cdt\u003eSigned up\u003c/dt\u003e\u003cdd\u003eThe date and time the account was created.\u003c/dd\u003e\u003cdt\u003eLollipops\u003c/dt\u003e\u003cdd\u003eThe account's current balance.\u003c/dd\u003e\u003cdt\u003eRole\u003c/dt\u003e\u003cdd\u003eAn \u003cb\u003eAdmin\u003c/b\u003e badge, plus the controls described below.\u003c/dd\u003e\u003c/dl\u003e\u003ch3\u003eBuilt-in safeguards\u003c/h3\u003e\u003cul\u003e\u003cli\u003eYour own row has no controls, so you can't remove your own admin role and the site always has at least one admin.\u003c/li\u003e\u003cli\u003eAdmins can't be deleted. Remove their admin role first.\u003c/li\u003e\u003c/ul\u003e\u003cdiv class=\"grid\"\u003e\u003csection\u003e\u003ch4\u003e\u003ca href=\"#make-admin\"\u003eMake someone an admin\u003c/a\u003e\u003c/h4\u003e\u003cp\u003eGrant or remove the role.\u003c/p\u003e\u003c/section\u003e\u003csection\u003e\u003ch4\u003e\u003ca href=\"#delete-account\"\u003eDelete someone's account\u003c/a\u003e\u003c/h4\u003e\u003cp\u003eErase a non-admin user permanently.\u003c/p\u003e\u003c/section\u003e\u003csection\u003e\u003ch4\u003e\u003ca href=\"#show-more-accounts\"\u003eLoad more accounts\u003c/a\u003e\u003c/h4\u003e\u003cp\u003eShows 50 accounts at a time.\u003c/p\u003e\u003c/section\u003e\u003c/div\u003e\u003cp\u003e\u003csmall\u003eIf nobody has signed up, the page says “Nobody has signed up yet.”\u003c/small\u003e\u003c/p\u003e",
+      "content": "\u003ch2\u003eEveryone who signed up\u003c/h2\u003e\u003cp\u003eAccounts is the admin's view of the people behind the stickers. It opens from the \u003cb\u003eAccounts\u003c/b\u003e header link, or from the link at the top of \u003ca href=\"#review-submissions\"\u003eReview stickers\u003c/a\u003e. The newest accounts come first.\u003c/p\u003e\u003ctable class=\"example\"\u003e\u003ccaption\u003eFictional example\u003c/caption\u003e\u003cthead\u003e\u003ctr\u003e\u003cth\u003eEmail\u003c/th\u003e\u003cth\u003eSigned up\u003c/th\u003e\u003cth\u003eLollipops\u003c/th\u003e\u003cth\u003eRole\u003c/th\u003e\u003c/tr\u003e\u003c/thead\u003e\u003ctbody\u003e\u003ctr\u003e\u003ctd\u003enoura@example.com (you)\u003c/td\u003e\u003ctd\u003e02/03/2026, 10:14\u003c/td\u003e\u003ctd\u003e12\u003c/td\u003e\u003ctd\u003eAdmin\u003c/td\u003e\u003c/tr\u003e\u003ctr\u003e\u003ctd\u003esara@example.com\u003cbr\u003e\u003csmall\u003esara.k@example.com\u003c/small\u003e\u003c/td\u003e\u003ctd\u003e18/12/2026, 21:40\u003c/td\u003e\u003ctd\u003e5\u003c/td\u003e\u003ctd\u003eMake admin · Delete account\u003c/td\u003e\u003c/tr\u003e\u003ctr\u003e\u003ctd\u003e\u003csmall\u003eEmail not confirmed yet\u003c/small\u003e\u003c/td\u003e\u003ctd\u003e19/12/2026, 08:02\u003c/td\u003e\u003ctd\u003e0\u003c/td\u003e\u003ctd\u003eMake admin · Delete account\u003c/td\u003e\u003c/tr\u003e\u003c/tbody\u003e\u003c/table\u003e\u003cdl\u003e\u003cdt\u003eEmail\u003c/dt\u003e\u003cdd\u003eThe main address, marked “(you)” on your own row. Any other addresses linked to the account appear smaller underneath. Accounts that haven't finished \u003ca href=\"#verify-email\"\u003eemail verification\u003c/a\u003e say “Email not confirmed yet”.\u003c/dd\u003e\u003cdt\u003eSigned up\u003c/dt\u003e\u003cdd\u003eThe date and time the account was created.\u003c/dd\u003e\u003cdt\u003eLollipops\u003c/dt\u003e\u003cdd\u003eThe account's current balance.\u003c/dd\u003e\u003cdt\u003eRole\u003c/dt\u003e\u003cdd\u003eAn \u003cb\u003eAdmin\u003c/b\u003e badge, plus the controls described below.\u003c/dd\u003e\u003c/dl\u003e\u003ch3\u003eBuilt-in safeguards\u003c/h3\u003e\u003cul\u003e\u003cli\u003eYour own row has no controls, so you can't remove your own admin role and the site always has at least one admin.\u003c/li\u003e\u003cli\u003eAdmins can't be deleted. Remove their admin role first.</li><li>Only admins can open this page. Signed-out visitors go to the sign-up page first, and anyone else sees “Admins only”.</li><li>An admin whose Google address is in the site's ADMIN_EMAILS setting can't be demoted here. Remove the address from that setting instead.\u003c/li\u003e\u003c/ul\u003e\u003cdiv class=\"grid\"\u003e\u003csection\u003e\u003ch4\u003e\u003ca href=\"#make-admin\"\u003eMake someone an admin\u003c/a\u003e\u003c/h4\u003e\u003cp\u003eGrant or remove the role.\u003c/p\u003e\u003c/section\u003e\u003csection\u003e\u003ch4\u003e\u003ca href=\"#delete-account\"\u003eDelete someone's account\u003c/a\u003e\u003c/h4\u003e\u003cp\u003eErase a non-admin user permanently.\u003c/p\u003e\u003c/section\u003e\u003csection\u003e\u003ch4\u003e\u003ca href=\"#show-more-accounts\"\u003eLoad more accounts\u003c/a\u003e\u003c/h4\u003e\u003cp\u003eShows 50 accounts at a time.\u003c/p\u003e\u003c/section\u003e\u003c/div\u003e\u003cp\u003e\u003csmall\u003eIf nobody has signed up, the page says “Nobody has signed up yet.”\u003c/small\u003e\u003c/p\u003e",
       "checks": [
         "As an admin, open /accounts and confirm your own row shows (you) with no Make admin or Delete account link.",
-        "Confirm the table has Email, Signed up, Lollipops and Role columns."
+        "Confirm the table has Email, Signed up, Lollipops and Role columns.",
+        "Signed in without the admin role, open /accounts and confirm it says Admins only and shows no accounts."
       ],
       "sources": [
         "src/pages/Accounts.tsx",
         "src/lib/auth.tsx",
-        "src/components/Layout.tsx"
+        "src/components/Layout.tsx",
+        "src/App.tsx",
+        "src/pages/Review.tsx",
+        "convex/admin.ts",
+        "convex/users.ts"
+      ],
+      "codeLinks": [
+        {
+          "rule": "The Accounts page is wrapped in the admin check.",
+          "source": "src/App.tsx",
+          "match": "<RequireAdmin><Accounts /></RequireAdmin>"
+        },
+        {
+          "rule": "Signed-out visitors go to the sign-up page first.",
+          "source": "src/lib/auth.tsx",
+          "match": "if (!isAuthenticated) {"
+        },
+        {
+          "rule": "Signed-in people who aren't admins see Admins only.",
+          "source": "src/lib/auth.tsx",
+          "match": "if (!me?.isAdmin) {"
+        },
+        {
+          "rule": "The backend refuses account requests from anyone who isn't an admin.",
+          "source": "convex/users.ts",
+          "match": "if (userId === null) throw new ConvexError(ADMINS_ONLY);"
+        },
+        {
+          "rule": "Admin header links are hidden from everyone else.",
+          "source": "src/components/Layout.tsx",
+          "match": "if (!me?.isAdmin) return null;"
+        },
+        {
+          "rule": "The Accounts header link opens the page.",
+          "source": "src/components/Layout.tsx",
+          "match": "{t.accountsTitle}</NavItem>"
+        },
+        {
+          "rule": "Review stickers links to Accounts.",
+          "source": "src/pages/Review.tsx",
+          "match": "{t.accountsTitle}</Link>"
+        },
+        {
+          "rule": "The newest accounts come first.",
+          "source": "convex/admin.ts",
+          "match": ".order(\"desc\")"
+        },
+        {
+          "rule": "Accounts load 50 at a time.",
+          "source": "src/pages/Accounts.tsx",
+          "match": "const PAGE = 50;"
+        },
+        {
+          "rule": "Show more loads the next page of accounts.",
+          "source": "src/pages/Accounts.tsx",
+          "match": "onClick={() => loadMore(PAGE)}"
+        },
+        {
+          "rule": "Your own row is marked (you).",
+          "source": "src/pages/Accounts.tsx",
+          "match": "{a.isYou && <span"
+        },
+        {
+          "rule": "Other linked addresses appear under the main one.",
+          "source": "src/pages/Accounts.tsx",
+          "match": "{a.otherEmails.length > 0 &&"
+        },
+        {
+          "rule": "Accounts without a confirmed address say Email not confirmed yet.",
+          "source": "src/pages/Accounts.tsx",
+          "match": "{t.accUnconfirmed}</span>}"
+        },
+        {
+          "rule": "Signed up shows the date and time the account was created.",
+          "source": "src/pages/Accounts.tsx",
+          "match": "{new Date(a.joinedAt).toLocaleString()}"
+        },
+        {
+          "rule": "Lollipops shows the current balance, or 0 without a wallet.",
+          "source": "convex/admin.ts",
+          "match": "lollipops: wallet?.balance ?? 0,"
+        },
+        {
+          "rule": "Admins have an Admin badge.",
+          "source": "src/pages/Accounts.tsx",
+          "match": "{isAdmin && <span"
+        },
+        {
+          "rule": "Your own row has no role control.",
+          "source": "src/pages/Accounts.tsx",
+          "match": "{!isYou && ("
+        },
+        {
+          "rule": "Other rows offer Make admin or Remove admin.",
+          "source": "src/pages/Accounts.tsx",
+          "match": "{isAdmin ? t.removeAdmin : t.makeAdmin}"
+        },
+        {
+          "rule": "Delete account is hidden on your own row and on admin rows.",
+          "source": "src/pages/Accounts.tsx",
+          "match": "{!isYou && !isAdmin && ("
+        },
+        {
+          "rule": "The backend stops you removing your own admin role.",
+          "source": "convex/admin.ts",
+          "match": "if (args.userId === me && !args.admin)"
+        },
+        {
+          "rule": "An admin listed in ADMIN_EMAILS can't be demoted here.",
+          "source": "convex/admin.ts",
+          "match": "if (!args.admin && isListedAdminEmail(user.email)) {"
+        },
+        {
+          "rule": "The backend refuses to delete an admin.",
+          "source": "convex/admin.ts",
+          "match": "if (isAdminUser(user)) throw new ConvexError("
+        },
+        {
+          "rule": "Deleting an account removes the user permanently.",
+          "source": "convex/admin.ts",
+          "match": "await ctx.db.delete(user._id);"
+        },
+        {
+          "rule": "An empty list says Nobody has signed up yet.",
+          "source": "src/pages/Accounts.tsx",
+          "match": "{t.noAccounts}"
+        }
+      ],
+      "evidence": [
+        "Observed in code: the rules on this page were traced to the listed source files and recorded in codeLinks. Each match is one line of text found once in its file.",
+        "Not run: the Accounts page, its access checks and its backend refusals were read in source only."
       ]
     },
     {
