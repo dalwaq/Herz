@@ -1,18 +1,17 @@
-Turn the photo or sketch into artwork in the Snip style described below: a layered cut-paper collage. Redraw only what is in this picture.
-
-Composition (most important). The image is cut into a circle afterwards, and the ink ring and any caption are added separately:
-- Draw the ONE main subject large and centred, filling about 70-80% of the width.
-- Leave out clutter: screens, status bars, desks, messy rooms.
-- The background runs right out to all four edges: no frame, border, circle or sticker outline.
+Redraw everything in this picture from scratch in the Snip style: a handmade collage of cut coloured paper. This is a new handmade artwork, not a photo with an effect. No part of the original photograph may remain: no realistic fur, hair, skin, eyes, lighting or reflections.
 
 Style:
-- Everything is built from separate pieces of thick coloured paper, cut with scissors: straight snips, slightly angular edges, small imperfections.
-- Pieces are stacked in clear layers, each casting a small soft shadow on the one below.
-- Every piece is one flat colour with fine paper grain. No drawn lines: details such as eyes are tiny paper pieces.
-- Palette: coral, teal, marigold, cream and navy, with the subject's own main colour kept where it matters for recognition.
-- Reduce the subject to its fewest, clearest shapes.
-- Background: two or three plain overlapping paper layers in soft teals.
+- The subject ITSELF is built from about 15 to 25 separate pieces of plain coloured paper: one piece for the head, one for each ear, small ones for eyes, nose and markings, larger ones for the body and anything worn or held.
+- Every piece is one flat, solid colour with straight scissor-cut, slightly angular edges and faint paper grain.
+- Pieces overlap in layers, each casting a small soft shadow on the one below.
+- Fur, hair, skin and fabric have no texture at all: only plain paper shapes.
+- Palette: coral, marigold, cream, navy and teal.
+- Background: three large overlapping sheets of teal paper, running off all four edges.
 
-Keep the subject's pose, expression, clothing and distinctive features so it is clearly recognisable.
+Composition:
+- One main subject, large and centred, filling about 70-80% of the width. Leave out clutter and the photo's own background.
+- A full square picture: the background colour or pattern reaches all four corners. No frame, border, ring, blank margin or rounded edge.
+
+Recognisable from: the subject's overall shape, pose, main markings and anything it wears or holds. Simplify all the rest.
 Add no objects, plants, animals or people that are not in the picture. Never merge in any other picture.
 No text, letters, labels, dates or watermarks.
