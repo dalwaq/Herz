@@ -1,4 +1,4 @@
-import { NO_STYLE_VIBE, VIBES, vibeKey } from "../../convex/catalog";
+import { NO_STYLE_VIBE, VIBES, vibeKey, vibeUnlockCost } from "../../convex/catalog";
 import { STYLED_VIBES } from "./styledVibes.generated";
 
 /** True when this vibe redraws the photo with AI (its styles/ folder has example images). */
@@ -30,14 +30,21 @@ export function vibeIcon(vibe: number): string | undefined {
 /** Vibes with example images (they redraw the photo with AI). */
 const STYLED: readonly number[] = VIBES.map((_, i) => i).filter(isStyled);
 
+/** Styled vibes that are free, and the ones locked until bought with lollipops (vibeUnlockCost). */
+const FREE: readonly number[] = (STYLED.length > 0 ? STYLED : VIBES.map((_, i) => i).filter((i) => i !== NO_STYLE_VIBE)).filter(
+  (i) => vibeUnlockCost(i) === 0,
+);
+const LOCKED: readonly number[] = STYLED.filter((i) => vibeUnlockCost(i) > 0);
+
 /**
- * Vibes offered in the picker, as indexes into VIBES (indexes stay stable for saved stickers):
- * the vibes with example images, then "No style" always last; the rest are hidden until their styles/ folder has images.
+ * Vibes offered in the sticker picker, as indexes into VIBES (indexes stay stable for saved
+ * stickers): the free vibes with example images, then "No style", then the locked ones at the end.
+ * The rest are hidden until their styles/ folder has images.
  */
-export const PICKABLE_VIBES: readonly number[] = [
-  ...(STYLED.length > 0 ? STYLED : VIBES.map((_, i) => i).filter((i) => i !== NO_STYLE_VIBE)),
-  NO_STYLE_VIBE,
-];
+export const PICKABLE_VIBES: readonly number[] = [...FREE, NO_STYLE_VIBE, ...LOCKED];
 
 /** The style used when none is picked: only stickers offer the picker, everything else is drawn in this. */
 export const DEFAULT_VIBE: number = STYLED[0] ?? 0;
+
+/** The sticker picker's starting style: the first free one, so nobody starts on a locked style. */
+export const STICKER_DEFAULT_VIBE: number = FREE[0] ?? NO_STYLE_VIBE;

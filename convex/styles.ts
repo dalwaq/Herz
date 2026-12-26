@@ -99,7 +99,11 @@ export const restyle = action({
   args: { guestId, vibe: v.number(), product, photo: v.bytes(), extras: v.optional(v.array(v.bytes())) },
   handler: async (ctx, args): Promise<ArrayBuffer> => {
     assertGuest(args.guestId);
-    await requireUserInAction(ctx);
+    const userId = await requireUserInAction(ctx);
+    // Locked sticker styles draw only once bought; other products always use the house style.
+    if (args.product === "sticker" && !(await ctx.runQuery(internal.wallet.ownsVibe, { userId, vibe: args.vibe }))) {
+      throw new ConvexError("Unlock this style with lollipops first.");
+    }
     const vibe = vibeKey(VIBES[args.vibe]?.name ?? "");
     const style = STYLE_REFS[vibe];
     if (!style || style.images.length === 0) throw new ConvexError("This vibe doesn't restyle photos yet.");

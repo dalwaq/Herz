@@ -1,9 +1,9 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError, v } from "convex/values";
-import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
+import { internalMutation, internalQuery, mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { product } from "./schema";
-import { DAILY_LOLLIPOPS, DAILY_LOLLIPOP_CAP, DOWNLOAD_COST, LOLLIPOP_PACKS, MONOGRAM_REDRAW_COST, isDigital, isFree, isOffered, lollipopDay, unlockCost } from "./catalog";
+import { DAILY_LOLLIPOPS, DAILY_LOLLIPOP_CAP, DOWNLOAD_COST, LOLLIPOP_PACKS, MONOGRAM_REDRAW_COST, VIBES, isDigital, isFree, isOffered, lollipopDay, unlockCost, vibeKey, vibeUnlockCost } from "./catalog";
 import { assertGuest, guestId } from "./guest";
 import { requireUser } from "./users";
 
@@ -29,7 +29,12 @@ export const get = query({
   handler: async (ctx, args) => {
     const wallet = await findWallet(ctx, await owner(ctx, args.guestId));
     // monoDrawn: monogram letter pairs already drawn once, whose next drawing costs a lollipop.
-    return { balance: wallet?.balance ?? 0, unlocked: wallet?.unlocked ?? [], monoDrawn: wallet?.monoDrawn ?? [] };
+    return {
+      balance: wallet?.balance ?? 0,
+      unlocked: wallet?.unlocked ?? [],
+      unlockedVibes: wallet?.unlockedVibes ?? [],
+      monoDrawn: wallet?.monoDrawn ?? [],
+    };
   },
 });
 
@@ -69,6 +74,33 @@ export const unlock = mutation({
       unlocked: [...wallet.unlocked, args.product],
     });
     return null;
+  },
+});
+
+/** Buys a locked sticker style (vibeUnlockCost) for good. Free styles and ones already bought cost nothing. */
+export const unlockVibe = mutation({
+  args: { guestId, vibe: v.number() },
+  handler: async (ctx, args) => {
+    const cost = vibeUnlockCost(args.vibe);
+    if (cost === 0) return null;
+    const key = vibeKey(VIBES[args.vibe]!.name);
+    const wallet = await findWallet(ctx, await owner(ctx, args.guestId));
+    const owned = wallet?.unlockedVibes ?? [];
+    if (owned.includes(key)) return null;
+    if (!wallet || wallet.balance < cost) throw new ConvexError("Not enough lollipops.");
+    await ctx.db.patch(wallet._id, { balance: wallet.balance - cost, unlockedVibes: [...owned, key] });
+    return null;
+  },
+});
+
+/** Whether an account may draw stickers in this style: free styles always, locked ones once bought. */
+export const ownsVibe = internalQuery({
+  args: { userId: v.id("users"), vibe: v.number() },
+  returns: v.boolean(),
+  handler: async (ctx, args) => {
+    if (vibeUnlockCost(args.vibe) === 0) return true;
+    const wallet = await findWallet(ctx, { userId: args.userId });
+    return (wallet?.unlockedVibes ?? []).includes(vibeKey(VIBES[args.vibe]!.name));
   },
 });
 
@@ -165,9 +197,16 @@ export const claimGuestWallet = mutation({
       await ctx.db.patch(mine._id, {
         balance: mine.balance + guest.balance,
         unlocked: [...new Set([...mine.unlocked, ...guest.unlocked])],
+        unlockedVibes: [...new Set([...(mine.unlockedVibes ?? []), ...(guest.unlockedVibes ?? [])])],
       });
     } else {
-      await ctx.db.insert("wallets", { userId, balance: guest.balance, unlocked: guest.unlocked, dailyOn: lollipopDay(Date.now()) });
+      await ctx.db.insert("wallets", {
+        userId,
+        balance: guest.balance,
+        unlocked: guest.unlocked,
+        unlockedVibes: guest.unlockedVibes,
+        dailyOn: lollipopDay(Date.now()),
+      });
     }
     await ctx.db.delete(guest._id);
     return null;

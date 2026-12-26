@@ -9,7 +9,7 @@ import { guestId } from "../lib/guest";
 import { errorMessage } from "../lib/errors";
 import { useToast } from "./Toast";
 
-type Ctx = { open: () => void; balance: number | undefined; unlocked: readonly string[] };
+type Ctx = { open: () => void; balance: number | undefined; unlocked: readonly string[]; unlockedVibes: readonly string[] };
 // Kept across hot reloads (as in i18n.tsx): a reload of this file must not swap in a new context
 // while the app is still wrapped in the old provider ("useLollipops must be used inside...").
 const SheetContext: React.Context<Ctx | null> =
@@ -44,7 +44,7 @@ export function LollipopProvider({ children }: { children: ReactNode }) {
   const open = useCallback(() => setOpen(true), []);
   const close = useCallback(() => setOpen(false), []);
   const value = useMemo(
-    () => ({ open, balance: wallet?.balance, unlocked: wallet?.unlocked ?? [] }),
+    () => ({ open, balance: wallet?.balance, unlocked: wallet?.unlocked ?? [], unlockedVibes: wallet?.unlockedVibes ?? [] }),
     [open, wallet],
   );
   return (

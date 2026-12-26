@@ -120,6 +120,8 @@ export default defineSchema({
     userId: v.optional(v.id("users")),
     balance: v.number(),
     unlocked: v.array(product),
+    // Sticker styles bought with lollipops (see vibeUnlockCost), by vibeKey. Missing = none.
+    unlockedVibes: v.optional(v.array(v.string())),
     // Accounts only: the last Kuwait day (YYYY-MM-DD) the daily lollipop was given, set to the
     // sign-up day at sign-up so the first one comes the next day. Missing = not given yet.
     dailyOn: v.optional(v.string()),

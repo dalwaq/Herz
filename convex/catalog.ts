@@ -150,6 +150,19 @@ export const VIBES = [
   { name: "Crayon Breakfast", ar: "فطور ألوان", color: "#8fd3f0" },
 ] as const;
 
+/**
+ * Sticker styles that are locked until bought with lollipops, by vibeKey, and their price. Every
+ * other style is free. Only the sticker's style picker is locked: other products are drawn in the
+ * house style (DQ) for free.
+ */
+const VIBE_UNLOCK_COST: Partial<Record<string, number>> = { dq: 5, "poetic-beast": 5 };
+
+/** Lollipops to unlock a sticker style for good; 0 when it is free. */
+export function vibeUnlockCost(vibe: number): number {
+  const name = VIBES[vibe]?.name;
+  return name === undefined ? 0 : (VIBE_UNLOCK_COST[vibeKey(name)] ?? 0);
+}
+
 /** A vibe's name in the given language: its Arabic name when it has one, otherwise its English name. */
 export function vibeName(vibe: (typeof VIBES)[number], lang: "en" | "ar"): string {
   return lang === "ar" && "ar" in vibe ? vibe.ar : vibe.name;

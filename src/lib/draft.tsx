@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MAX_PHOTOS } from "../../convex/catalog";
-import { DEFAULT_VIBE } from "./styles";
+import { STICKER_DEFAULT_VIBE } from "./styles";
 
 // The pictures picked on the upload page, kept in memory until "Generate" uploads them.
 // Everything made here starts from the person's own photos or sketches: the first is the main
@@ -42,7 +42,8 @@ export function isAcceptedPhoto(f: File): boolean {
 export function DraftProvider({ children }: { children: ReactNode }) {
   const [photos, setPhotos] = useState<readonly Photo[]>([]);
   const [note, setNote] = useState("");
-  const [vibe, setVibe] = useState(DEFAULT_VIBE);
+  // The sticker's picked style (other products are drawn in DEFAULT_VIBE, see Create).
+  const [vibe, setVibe] = useState(STICKER_DEFAULT_VIBE);
   const [design, setDesign] = useState<string | null>(null);
   const count = useRef(0);
   count.current = photos.length;
