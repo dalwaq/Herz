@@ -17,8 +17,8 @@ test("the sticker style picker lists the free styles first, then As is, then DQ 
     /Poetic Beast/,
   ]);
   // The two locked styles say so, with their lollipop price.
-  await expect(screen.getByRole("button", { name: "DQ: locked, unlock for 5 lollipops" })).toBeVisible();
-  await expect(screen.getByRole("button", { name: "Poetic Beast: locked, unlock for 5 lollipops" })).toBeVisible();
+  await expect(screen.getByRole("button", { name: "DQ: locked, unlock for 1 lollipop" })).toBeVisible();
+  await expect(screen.getByRole("button", { name: "Poetic Beast: locked, unlock for 1 lollipop" })).toBeVisible();
 });
 
 test("the new sticker styles show their Arabic names in Arabic", async ({ app, screen }) => {

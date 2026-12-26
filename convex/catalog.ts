@@ -155,7 +155,7 @@ export const VIBES = [
  * other style is free. Only the sticker's style picker is locked: other products are drawn in the
  * house style (DQ) for free.
  */
-const VIBE_UNLOCK_COST: Partial<Record<string, number>> = { dq: 5, "poetic-beast": 5 };
+const VIBE_UNLOCK_COST: Partial<Record<string, number>> = { dq: 1, "poetic-beast": 1 };
 
 /** Lollipops to unlock a sticker style for good; 0 when it is free. */
 export function vibeUnlockCost(vibe: number): number {

@@ -280,7 +280,7 @@ window.APP_GUIDE = {
         "logo",
         "Listen to our soundtracks",
         "safekeeping space",
-        "print shop with a soundtrack"
+        "personalize your moments"
       ],
       "related": [
         "live-feed"
@@ -288,7 +288,7 @@ window.APP_GUIDE = {
       "routes": [
         "/about"
       ],
-      "content": "\u003csection\u003e\u003ch2\u003eحِرز (7erz)\u003c/h2\u003e\u003cblockquote\u003e\u003cp\u003eArabic, noun: a safekeeping space. A place where precious things are kept close and out of harm's way.\u003c/p\u003e\u003c/blockquote\u003e\u003c/section\u003e\u003csection\u003e\u003ch3\u003eReading the logo\u003c/h3\u003e\u003cdl\u003e\u003cdt\u003eThe heart\u003c/dt\u003e\u003cdd\u003eBuilt brick by brick over an architect's sketch, a nod to the founder, an architect by trade.\u003c/dd\u003e\u003cdt\u003eThe lock\u003c/dt\u003e\u003cdd\u003eAt the centre, the safekeeping space where ideas and memories wait.\u003c/dd\u003e\u003cdt\u003eThe key\u003c/dt\u003e\u003cdd\u003eThere isn't one. A soundwave lifts the pins instead, because music unlocks the making.\u003c/dd\u003e\u003c/dl\u003e\u003c/section\u003e\u003caside class=\"callout\"\u003e\u003cp\u003e\u003cstrong\u003e“7erz is a print shop with a soundtrack.”\u003c/strong\u003e\u003c/p\u003e\u003c/aside\u003e\u003csection\u003e\u003ch3\u003eThen what?\u003c/h3\u003e\u003cp\u003eThe page ends with two short paragraphs about making things to give away, and a \u003cstrong\u003eListen to our soundtracks\u003c/strong\u003e button that opens the music in a new tab. It's the same music as the \u003cem\u003eSoundtrack\u003c/em\u003e link on the \u003ca href=\"#live-feed\"\u003elive feed\u003c/a\u003e.\u003c/p\u003e\u003cp\u003e\u003csmall\u003eThe whole page is translated. Switching with \u003ca href=\"#language-switch\"\u003eEN/ع\u003c/a\u003e refreshes it in Arabic.\u003c/small\u003e\u003c/p\u003e\u003c/section\u003e",
+      "content": "\u003csection\u003e\u003ch2\u003eحِرز (7erz)\u003c/h2\u003e\u003cblockquote\u003e\u003cp\u003eArabic, noun: a safekeeping space. A place where precious things are kept close and out of harm's way.\u003c/p\u003e\u003c/blockquote\u003e\u003c/section\u003e\u003csection\u003e\u003ch3\u003eReading the logo\u003c/h3\u003e\u003cdl\u003e\u003cdt\u003eThe heart\u003c/dt\u003e\u003cdd\u003eBuilt brick by brick over an architect's sketch, a nod to the founder, an architect by trade.\u003c/dd\u003e\u003cdt\u003eThe lock\u003c/dt\u003e\u003cdd\u003eAt the centre, the safekeeping space where ideas and memories wait.\u003c/dd\u003e\u003cdt\u003eThe key\u003c/dt\u003e\u003cdd\u003eThere isn't one. A soundwave lifts the pins instead, because music unlocks the making.\u003c/dd\u003e\u003c/dl\u003e\u003c/section\u003e\u003caside class=\"callout\"\u003e\u003cp\u003e\u003cstrong\u003e“Personalize your moments.”\u003c/strong\u003e\u003c/p\u003e\u003c/aside\u003e\u003csection\u003e\u003ch3\u003eThen what?\u003c/h3\u003e\u003cp\u003eThe page ends with two short paragraphs about making things to give away, and a \u003cstrong\u003eListen to our soundtracks\u003c/strong\u003e button that opens the music in a new tab. It's the same music as the \u003cem\u003eSoundtrack\u003c/em\u003e link on the \u003ca href=\"#live-feed\"\u003elive feed\u003c/a\u003e.\u003c/p\u003e\u003cp\u003e\u003csmall\u003eThe whole page is translated. Switching with \u003ca href=\"#language-switch\"\u003eEN/ع\u003c/a\u003e refreshes it in Arabic.\u003c/small\u003e\u003c/p\u003e\u003c/section\u003e",
       "checks": [
         "The About page opens with the word حِرز (7erz) and its meaning under the logo.",
         "Listen to our soundtracks opens in a new tab."
@@ -1636,12 +1636,14 @@ window.APP_GUIDE = {
         "preview my site",
         "why can't I preview the site from the guide",
         "open the running site from a guide page",
-        "see the real screen behind a topic"
+        "see the real screen behind a topic",
+        "fix a preview that won't start",
+        "get past a browser debugging error"
       ],
       "icon": "monitor",
       "id": "preview-site",
       "title": "Preview the site (proposed)",
-      "summary": "Proposed: show a working Preview button on the Overview and on every topic, and explain why when a preview can't open.",
+      "summary": "Proposed: show a working Preview button on the Overview and on every topic, explain why when a preview can't open, and tell a stopped site apart from a preview browser that can't connect.",
       "parent": "",
       "keywords": [
         "Preview this screen",
@@ -1652,6 +1654,10 @@ window.APP_GUIDE = {
         "dev server",
         "can't preview",
         "preview button missing",
+        "preview won't start",
+        "browser debugging",
+        "debugger",
+        "bun install",
         "proposal"
       ],
       "related": [

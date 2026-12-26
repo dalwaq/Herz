@@ -6,6 +6,7 @@ import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { api } from "../../convex/_generated/api";
 import { useLang } from "../i18n";
 import { nextPath, useAuthError } from "../lib/auth";
+import { suggestEmail } from "../lib/emailTypo";
 import { BackButton, Button } from "../components/ui";
 import { GoogleSignIn } from "../components/GoogleSignIn";
 
@@ -34,6 +35,7 @@ export function Login() {
   const [sent, setSent] = useState<string | null>(null);
   const gated = params.get("gate") === "1";
   const busy = signingIn || sending;
+  const suggestion = suggestEmail(email);
 
   if (isAuthenticated) return <Navigate to={nextPath(location.search)} replace />;
 
@@ -106,7 +108,16 @@ export function Login() {
             <motion.div key={mode} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-col gap-5">
               <div className="flex flex-col gap-2">
                 <label htmlFor="email" className="font-semibold">{t.email}</label>
-                <input id="email" type="email" dir="ltr" autoComplete={mode === "signup" ? "email" : "username"} required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t.emailPh} disabled={busy} className={field} />
+                <input id="email" type="email" dir="ltr" autoComplete={mode === "signup" ? "email" : "username"} required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t.emailPh} disabled={busy} aria-describedby={suggestion ? "email-suggestion" : undefined} className={field} />
+                {suggestion && (
+                  <p id="email-suggestion" role="status" className="m-0 px-2 text-[15px] text-slate">
+                    {t.didYouMean}{" "}
+                    <button type="button" dir="ltr" onClick={() => setEmail(suggestion)} disabled={busy} className="font-semibold text-ink underline underline-offset-4">
+                      {suggestion}
+                    </button>
+                    {t.didYouMeanEnd}
+                  </p>
+                )}
               </div>
               {mode !== "forgot" && (
                 <div className="flex flex-col gap-2">

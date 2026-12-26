@@ -12,7 +12,7 @@ import { useToast } from "./Toast";
 
 /**
  * The style picker: one circle per pickable vibe, with its picture (or colour) and name. Locked
- * styles (vibeUnlockCost) sit at the end, greyed out with their lollipop price: tapping one spends
+ * styles (vibeUnlockCost) sit at the end, greyed out with their lollipop price (just a lollipop when it costs one): tapping one spends
  * the lollipops and picks it, or opens the lollipop pop-up when there aren't enough.
  */
 export function VibePicker({ vibe, onChange }: { vibe: number; onChange: (vibe: number) => void }) {
@@ -82,7 +82,8 @@ export function VibePicker({ vibe, onChange }: { vibe: number; onChange: (vibe: 
                     aria-hidden="true"
                     className="absolute -end-1.5 -bottom-1 inline-flex items-center gap-0.5 rounded-full bg-[#fbf3f6] px-1.5 py-0.5 text-[12px] font-semibold text-[#3a3f5c] shadow-sm"
                   >
-                    {vibeUnlockCost(i)}
+                    {/* A single lollipop is shown on its own, without a "1". */}
+                    {vibeUnlockCost(i) > 1 && vibeUnlockCost(i)}
                     <img src="/img/lollipop.png" alt="" className="h-[15px] w-auto" />
                   </span>
                 )}
